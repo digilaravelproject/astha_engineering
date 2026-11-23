@@ -1,0 +1,333 @@
+import 'package:flutter/material.dart';
+import 'package:astha_engineering/core/constants/app_colors.dart';
+import 'package:astha_engineering/core/constants/app_sizes.dart';
+import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/utils/date_time_utils.dart';
+import 'package:astha_engineering/core/widgets/kpi_card.dart';
+import 'package:astha_engineering/core/widgets/section_header.dart';
+import 'package:astha_engineering/core/widgets/status_badge.dart';
+import 'package:astha_engineering/routes/app_routes.dart';
+
+class OfficerDashboardScreen extends StatelessWidget {
+  const OfficerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surfaceContainerLow,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(AppSizes.appBarHeight),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(bottom: BorderSide(color: AppColors.outlineVariant, width: 1)),
+          ),
+          child: SafeArea(
+            child: Container(
+              height: AppSizes.appBarHeight,
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.pageMargin),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                        ),
+                        child: const Icon(Icons.engineering, size: 20, color: AppColors.onPrimary),
+                      ),
+                      const SizedBox(width: 10),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Rajesh Nair', style: TextStyles.titleLg),
+                          Text('AE-OFF-018 • Field Online', style: TextStyles.monoSm.copyWith(color: AppColors.success)),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Stack(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.notifications_none, size: 24, color: AppColors.onSurface),
+                            onPressed: () => Navigator.pushNamed(context, AppRoutes.officerNotifications),
+                          ),
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(
+                                color: AppColors.error,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '3',
+                                style: TextStyles.labelSm.copyWith(
+                                  color: AppColors.onError,
+                                  fontSize: 9,
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const CircleAvatar(
+                        radius: 16,
+                        backgroundColor: AppColors.secondaryContainer,
+                        child: Text(
+                          'RN',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSizes.pageMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Quick Start Hero Banner
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        DateTimeUtils.formatFullDate(DateTime.now()),
+                        style: TextStyles.bodySm.copyWith(color: AppColors.primaryContainer),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '3 Visits Scheduled Today',
+                        style: TextStyles.headlineSm.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.officerStartInspection),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primary,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusSm)),
+                    ),
+                    icon: const Icon(Icons.play_arrow, size: 18),
+                    label: Text('Quick Start', style: TextStyles.labelMd.copyWith(color: AppColors.primary)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // Resume Incomplete Draft Banner
+            InkWell(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.officerChecklist),
+              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.warningContainer,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.warning,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      child: const Icon(Icons.edit_note, size: 24, color: AppColors.onWarning),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Resume Draft • INSP-892', style: TextStyles.titleMd.copyWith(color: AppColors.onWarningContainer)),
+                          Text('Rotary Compressor • Autosaved 4m ago', style: TextStyles.bodySm.copyWith(color: AppColors.onWarningContainer)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, size: 20, color: AppColors.warning),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 4-Card KPI Grid
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.35,
+              children: [
+                KpiCard(
+                  title: "Today's Visits",
+                  count: '3',
+                  subtitle: 'Next at 10:00 AM',
+                  icon: Icons.today,
+                  subtitleColor: AppColors.secondary,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.officerTodaysInspections),
+                ),
+                KpiCard(
+                  title: 'Pending',
+                  count: '5',
+                  subtitle: '1 offline draft',
+                  icon: Icons.pending_actions,
+                  iconColor: AppColors.warning,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.officerPendingInspections),
+                ),
+                KpiCard(
+                  title: 'Completed',
+                  count: '14',
+                  subtitle: 'This month',
+                  icon: Icons.task_alt,
+                  iconColor: AppColors.success,
+                  subtitleColor: AppColors.success,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.officerCompletedInspections),
+                ),
+                KpiCard(
+                  title: 'Upcoming',
+                  count: '4',
+                  subtitle: 'Next 7 days',
+                  icon: Icons.calendar_month,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.officerUpcomingInspections),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Field Tools Row
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.officerEquipmentList),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                        border: Border.all(color: AppColors.outlineVariant),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: const BoxDecoration(
+                              color: AppColors.secondaryContainer,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.qr_code_scanner, size: 20, color: AppColors.secondary),
+                          ),
+                          const SizedBox(width: 10),
+                          Text('Scan QR', style: TextStyles.titleMd),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.officerSiteMap),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                        border: Border.all(color: AppColors.outlineVariant),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: const BoxDecoration(
+                              color: AppColors.secondaryContainer,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.near_me, size: 20, color: AppColors.secondary),
+                          ),
+                          const SizedBox(width: 10),
+                          Text('Site Map', style: TextStyles.titleMd),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Recent Reports Card
+            SectionHeader(
+              title: 'Recent Reports',
+              actionLabel: 'View History',
+              onActionTap: () => Navigator.pushNamed(context, AppRoutes.officerHistory),
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.officerGeneratedReport),
+              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.outlineVariant),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('High-Pressure Steam Boiler', style: TextStyles.titleMd),
+                        const SizedBox(height: 2),
+                        Text('RPT-2026-881 • 21 Nov 2026', style: TextStyles.monoSm),
+                      ],
+                    ),
+                    const StatusBadge(label: 'Synced', type: BadgeType.success),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

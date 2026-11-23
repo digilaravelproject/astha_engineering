@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+
+import 'app_routes.dart';
+
+// Common / Auth Screens
+import '../features/common/splash/presentation/screens/splash_screen.dart';
+import '../features/common/auth/presentation/screens/login_screen.dart';
+import '../features/common/auth/presentation/screens/admin_signup_screen.dart';
+import '../features/common/auth/presentation/screens/forgot_password_screen.dart';
+import '../features/common/auth/presentation/screens/otp_verification_screen.dart';
+import '../features/common/auth/presentation/screens/reset_password_screen.dart';
+
+// Admin Entities
+import '../features/admin/customers/domain/entities/customer_entity.dart';
+import '../features/admin/sites/domain/entities/site_entity.dart';
+import '../features/admin/equipment/domain/entities/equipment_entity.dart';
+import '../features/admin/officers/domain/entities/officer_entity.dart';
+import '../features/admin/inspections/domain/entities/inspection_entity.dart';
+import '../features/admin/reports/domain/entities/report_entity.dart';
+
+// Admin Screens
+import '../features/admin/main_navigation/presentation/screens/admin_main_screen.dart';
+import '../features/admin/dashboard/presentation/screens/admin_dashboard_screen.dart';
+import '../features/admin/customers/presentation/screens/customer_list_screen.dart';
+import '../features/admin/customers/presentation/screens/add_customer_screen.dart';
+import '../features/admin/customers/presentation/screens/customer_details_screen.dart';
+import '../features/admin/customers/presentation/screens/edit_customer_screen.dart';
+import '../features/admin/sites/presentation/screens/site_list_screen.dart';
+import '../features/admin/sites/presentation/screens/add_site_screen.dart';
+import '../features/admin/sites/presentation/screens/site_details_screen.dart';
+import '../features/admin/sites/presentation/screens/edit_site_screen.dart';
+import '../features/admin/equipment/presentation/screens/equipment_list_screen.dart';
+import '../features/admin/equipment/presentation/screens/add_equipment_screen.dart';
+import '../features/admin/equipment/presentation/screens/equipment_details_screen.dart';
+import '../features/admin/equipment/presentation/screens/edit_equipment_screen.dart';
+import '../features/admin/equipment/presentation/screens/equipment_inspection_history_screen.dart';
+import '../features/admin/officers/presentation/screens/inspection_officer_list_screen.dart';
+import '../features/admin/officers/presentation/screens/add_inspection_officer_screen.dart';
+import '../features/admin/officers/presentation/screens/officer_details_screen.dart';
+import '../features/admin/officers/presentation/screens/edit_officer_screen.dart';
+import '../features/admin/inspections/presentation/screens/assign_inspection_screen.dart';
+import '../features/admin/inspections/presentation/screens/inspection_assignment_details_screen.dart';
+import '../features/admin/inspections/presentation/screens/all_inspections_screen.dart';
+import '../features/admin/inspections/presentation/screens/inspection_details_screen.dart';
+import '../features/admin/inspections/presentation/screens/pending_inspections_screen.dart';
+import '../features/admin/inspections/presentation/screens/completed_inspections_screen.dart';
+import '../features/admin/inspections/presentation/screens/reschedule_inspection_screen.dart';
+import '../features/admin/reports/presentation/screens/inspection_reports_list_screen.dart';
+import '../features/admin/reports/presentation/screens/report_details_preview_screen.dart';
+import '../features/admin/notifications/presentation/screens/admin_notifications_screen.dart';
+import '../features/admin/profile/presentation/screens/admin_profile_screen.dart';
+import '../features/admin/profile/presentation/screens/edit_admin_profile_screen.dart';
+import '../features/admin/profile/presentation/screens/admin_settings_screen.dart';
+import '../features/admin/profile/presentation/screens/admin_change_password_screen.dart';
+
+// Inspection Officer Screens
+import '../features/inspection_officer/main_navigation/presentation/screens/officer_main_screen.dart';
+import '../features/inspection_officer/dashboard/presentation/screens/officer_dashboard_screen.dart';
+import '../features/inspection_officer/assigned_inspections/presentation/screens/my_assigned_inspections_screen.dart';
+import '../features/inspection_officer/assigned_inspections/presentation/screens/site_location_map_screen.dart';
+import '../features/inspection_officer/assigned_inspections/presentation/screens/start_inspection_confirmation_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/inspection_checklist_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/parameter_inspection_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/add_observation_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/capture_photos_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/before_after_photos_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/parts_replaced_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/overall_condition_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/customer_rep_details_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/digital_signature_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/inspection_summary_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/submit_inspection_confirmation_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/inspection_submitted_success_screen.dart';
+import '../features/inspection_officer/reports/presentation/screens/officer_generated_report_preview_screen.dart';
+import '../features/inspection_officer/history/presentation/screens/officer_inspection_history_screen.dart';
+import '../features/inspection_officer/notifications/presentation/screens/officer_notifications_screen.dart';
+import '../features/inspection_officer/profile/presentation/screens/officer_profile_screen.dart';
+
+// Customer Screens
+import '../features/customer/main_navigation/presentation/screens/customer_main_screen.dart';
+import '../features/customer/dashboard/presentation/screens/customer_dashboard_screen.dart';
+import '../features/customer/sites/presentation/screens/customer_my_sites_screen.dart';
+import '../features/customer/sites/presentation/screens/customer_site_details_screen.dart';
+import '../features/customer/equipment/presentation/screens/customer_equipment_list_screen.dart';
+import '../features/customer/equipment/presentation/screens/customer_equipment_details_screen.dart';
+import '../features/customer/equipment/presentation/screens/critical_equipment_screen.dart';
+import '../features/customer/reports/presentation/screens/customer_report_list_screen.dart';
+import '../features/customer/reports/presentation/screens/customer_pdf_preview_screen.dart';
+import '../features/customer/profile/presentation/screens/customer_profile_screen.dart';
+import '../features/customer/support/presentation/screens/help_support_screen.dart';
+
+class RouteGenerator {
+  static Route<dynamic> generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      // ---------------- Auth ----------------
+      case AppRoutes.splash:
+        return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case AppRoutes.login:
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
+      case AppRoutes.forgotPassword:
+        return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
+      case AppRoutes.otpVerification:
+        String email = 'user@asthaengineering.in';
+        bool isRegistration = false;
+        if (settings.arguments is String) {
+          email = settings.arguments as String;
+        } else if (settings.arguments is Map) {
+          final map = settings.arguments as Map;
+          email = map['email'] as String? ?? email;
+          isRegistration = map['isRegistration'] as bool? ?? false;
+        }
+        return MaterialPageRoute(
+          builder: (_) => OtpVerificationScreen(
+            email: email,
+            isRegistration: isRegistration,
+          ),
+        );
+      case AppRoutes.resetPassword:
+        final email = (settings.arguments as String?) ?? 'user@asthaengineering.in';
+        return MaterialPageRoute(builder: (_) => ResetPasswordScreen(email: email));
+
+      // ---------------- Admin ----------------
+      case AppRoutes.adminSignup:
+        return MaterialPageRoute(builder: (_) => const AdminSignupScreen());
+      case AppRoutes.adminHome:
+        return MaterialPageRoute(builder: (_) => const AdminMainScreen());
+      case AppRoutes.adminDashboard:
+        return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
+      case AppRoutes.adminCustomers:
+        return MaterialPageRoute(builder: (_) => const CustomerListScreen());
+      case AppRoutes.adminAddCustomer:
+        return MaterialPageRoute(builder: (_) => const AddCustomerScreen());
+      case AppRoutes.adminCustomerDetails:
+        final customer = settings.arguments as CustomerEntity?;
+        return MaterialPageRoute(builder: (_) => CustomerDetailsScreen(customer: customer));
+      case AppRoutes.adminEditCustomer:
+        final customer = settings.arguments as CustomerEntity?;
+        return MaterialPageRoute(builder: (_) => EditCustomerScreen(customer: customer));
+
+      case AppRoutes.adminSites:
+        return MaterialPageRoute(builder: (_) => const SiteListScreen());
+      case AppRoutes.adminAddSite:
+        return MaterialPageRoute(builder: (_) => const AddSiteScreen());
+      case AppRoutes.adminSiteDetails:
+        final site = settings.arguments as SiteEntity?;
+        return MaterialPageRoute(builder: (_) => SiteDetailsScreen(site: site));
+      case AppRoutes.adminEditSite:
+        final site = settings.arguments as SiteEntity?;
+        return MaterialPageRoute(builder: (_) => EditSiteScreen(site: site));
+
+      case AppRoutes.adminEquipment:
+        return MaterialPageRoute(builder: (_) => const EquipmentListScreen());
+      case AppRoutes.adminAddEquipment:
+        return MaterialPageRoute(builder: (_) => const AddEquipmentScreen());
+      case AppRoutes.adminEquipmentDetails:
+        final equipment = settings.arguments as EquipmentEntity?;
+        return MaterialPageRoute(builder: (_) => EquipmentDetailsScreen(equipment: equipment));
+      case AppRoutes.adminEditEquipment:
+        final equipment = settings.arguments as EquipmentEntity?;
+        return MaterialPageRoute(builder: (_) => EditEquipmentScreen(equipment: equipment));
+      case AppRoutes.adminEquipmentHistory:
+        return MaterialPageRoute(builder: (_) => const EquipmentInspectionHistoryScreen());
+
+      case AppRoutes.adminOfficers:
+        return MaterialPageRoute(builder: (_) => const InspectionOfficerListScreen());
+      case AppRoutes.adminAddOfficer:
+        return MaterialPageRoute(builder: (_) => const AddInspectionOfficerScreen());
+      case AppRoutes.adminOfficerDetails:
+        final officer = settings.arguments as OfficerEntity?;
+        return MaterialPageRoute(builder: (_) => OfficerDetailsScreen(officer: officer));
+      case AppRoutes.adminEditOfficer:
+        final officer = settings.arguments as OfficerEntity?;
+        return MaterialPageRoute(builder: (_) => EditOfficerScreen(officer: officer));
+
+      case AppRoutes.adminAssignInspection:
+        return MaterialPageRoute(builder: (_) => const AssignInspectionScreen());
+      case AppRoutes.adminAssignmentDetails:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => InspectionAssignmentDetailsScreen(inspection: inspection));
+      case AppRoutes.adminInspections:
+        return MaterialPageRoute(builder: (_) => const AllInspectionsScreen());
+      case AppRoutes.adminInspectionDetails:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => InspectionDetailsScreen(inspection: inspection));
+      case AppRoutes.adminPendingInspections:
+        return MaterialPageRoute(builder: (_) => const PendingInspectionsScreen());
+      case AppRoutes.adminCompletedInspections:
+        return MaterialPageRoute(builder: (_) => const CompletedInspectionsScreen());
+      case AppRoutes.adminRescheduleInspection:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => RescheduleInspectionScreen(inspection: inspection));
+
+      case AppRoutes.adminReports:
+        return MaterialPageRoute(builder: (_) => const InspectionReportsListScreen());
+      case AppRoutes.adminReportDetails:
+        final report = settings.arguments as ReportEntity?;
+        return MaterialPageRoute(builder: (_) => ReportDetailsPreviewScreen(report: report));
+
+      case AppRoutes.adminNotifications:
+        return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
+
+      case AppRoutes.adminProfile:
+        return MaterialPageRoute(builder: (_) => const AdminProfileScreen());
+      case AppRoutes.adminEditProfile:
+        return MaterialPageRoute(builder: (_) => const EditAdminProfileScreen());
+      case AppRoutes.adminSettings:
+        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+      case AppRoutes.adminChangePassword:
+        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
+
+      // ---------------- Inspection Officer ----------------
+      case AppRoutes.officerHome:
+        return MaterialPageRoute(builder: (_) => const OfficerMainScreen());
+      case AppRoutes.officerDashboard:
+        return MaterialPageRoute(builder: (_) => const OfficerDashboardScreen());
+      case AppRoutes.officerAssignedInspections:
+      case AppRoutes.officerTodaysInspections:
+      case AppRoutes.officerUpcomingInspections:
+      case AppRoutes.officerPendingInspections:
+        return MaterialPageRoute(builder: (_) => const MyAssignedInspectionsScreen());
+      case AppRoutes.officerSiteMap:
+        return MaterialPageRoute(builder: (_) => const SiteLocationMapScreen());
+      case AppRoutes.officerStartInspection:
+        return MaterialPageRoute(builder: (_) => const StartInspectionConfirmationScreen());
+      case AppRoutes.officerChecklist:
+        return MaterialPageRoute(builder: (_) => const InspectionChecklistScreen());
+      case AppRoutes.officerParameterInspection:
+        return MaterialPageRoute(builder: (_) => const ParameterInspectionScreen());
+      case AppRoutes.officerAddObservation:
+        return MaterialPageRoute(builder: (_) => const AddObservationScreen());
+      case AppRoutes.officerCapturePhotos:
+        return MaterialPageRoute(builder: (_) => const CapturePhotosScreen());
+      case AppRoutes.officerBeforeAfterPhotos:
+        return MaterialPageRoute(builder: (_) => const BeforeAfterPhotosScreen());
+      case AppRoutes.officerPartsReplaced:
+        return MaterialPageRoute(builder: (_) => const PartsReplacedScreen());
+      case AppRoutes.officerOverallCondition:
+        return MaterialPageRoute(builder: (_) => const OverallConditionScreen());
+      case AppRoutes.officerCustomerRep:
+        return MaterialPageRoute(builder: (_) => const CustomerRepDetailsScreen());
+      case AppRoutes.officerDigitalSignature:
+        return MaterialPageRoute(builder: (_) => const DigitalSignatureScreen());
+      case AppRoutes.officerInspectionSummary:
+        return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
+      case AppRoutes.officerSubmitConfirmation:
+        return MaterialPageRoute(builder: (_) => const SubmitInspectionConfirmationScreen());
+      case AppRoutes.officerSubmissionSuccess:
+        return MaterialPageRoute(builder: (_) => const InspectionSubmittedSuccessScreen());
+      case AppRoutes.officerGeneratedReport:
+        return MaterialPageRoute(builder: (_) => const OfficerGeneratedReportPreviewScreen());
+      case AppRoutes.officerHistory:
+      case AppRoutes.officerCompletedInspections:
+        return MaterialPageRoute(builder: (_) => const OfficerInspectionHistoryScreen());
+      case AppRoutes.officerNotifications:
+        return MaterialPageRoute(builder: (_) => const OfficerNotificationsScreen());
+      case AppRoutes.officerProfile:
+        return MaterialPageRoute(builder: (_) => const OfficerProfileScreen());
+
+      // ---------------- Customer ----------------
+      case AppRoutes.customerHome:
+        return MaterialPageRoute(builder: (_) => const CustomerMainScreen());
+      case AppRoutes.customerDashboard:
+        return MaterialPageRoute(builder: (_) => const CustomerDashboardScreen());
+      case AppRoutes.customerSites:
+        return MaterialPageRoute(builder: (_) => const CustomerMySitesScreen());
+      case AppRoutes.customerSiteDetails:
+        return MaterialPageRoute(builder: (_) => const CustomerSiteDetailsScreen());
+      case AppRoutes.customerEquipment:
+        return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
+      case AppRoutes.customerEquipmentDetails:
+        return MaterialPageRoute(builder: (_) => const CustomerEquipmentDetailsScreen());
+      case AppRoutes.customerReports:
+        return MaterialPageRoute(builder: (_) => const CustomerReportListScreen());
+      case AppRoutes.customerPdfPreview:
+        return MaterialPageRoute(builder: (_) => const CustomerPdfPreviewScreen());
+      case AppRoutes.customerProfile:
+        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+      case AppRoutes.customerCriticalEquipment:
+        return MaterialPageRoute(builder: (_) => const CriticalEquipmentScreen());
+      case AppRoutes.customerHelpSupport:
+        return MaterialPageRoute(builder: (_) => const HelpSupportScreen());
+
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(
+              child: Text('No route defined for ${settings.name}'),
+            ),
+          ),
+        );
+    }
+  }
+}

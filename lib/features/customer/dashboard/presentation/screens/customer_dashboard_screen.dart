@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+import 'package:astha_engineering/core/constants/app_colors.dart';
+import 'package:astha_engineering/core/constants/app_sizes.dart';
+import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/widgets/kpi_card.dart';
+import 'package:astha_engineering/core/widgets/section_header.dart';
+import 'package:astha_engineering/core/widgets/status_badge.dart';
+import 'package:astha_engineering/routes/app_routes.dart';
+
+class CustomerDashboardScreen extends StatelessWidget {
+  const CustomerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surfaceContainerLow,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(AppSizes.appBarHeight),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(bottom: BorderSide(color: AppColors.outlineVariant, width: 1)),
+          ),
+          child: SafeArea(
+            child: Container(
+              height: AppSizes.appBarHeight,
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.pageMargin),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                        ),
+                        child: const Icon(Icons.domain, size: 20, color: AppColors.onPrimary),
+                      ),
+                      const SizedBox(width: 10),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Tata Steel Systems', style: TextStyles.titleLg),
+                          Text('Customer Portal • 3 Sites', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Stack(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.notifications_none, size: 24, color: AppColors.onSurface),
+                            onPressed: () => Navigator.pushNamed(context, AppRoutes.customerNotifications),
+                          ),
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(
+                                color: AppColors.error,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '3',
+                                style: TextStyles.labelSm.copyWith(
+                                  color: AppColors.onError,
+                                  fontSize: 9,
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const CircleAvatar(
+                        radius: 16,
+                        backgroundColor: AppColors.secondaryContainer,
+                        child: Text(
+                          'VR',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSizes.pageMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Critical Alert Banner
+            InkWell(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.customerCriticalEquipment),
+              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.errorContainer,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      child: const Icon(Icons.warning_amber_rounded, size: 22, color: AppColors.onError),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('3 Critical Equipment Alerts', style: TextStyles.titleMd.copyWith(color: AppColors.onErrorContainer)),
+                          Text('Immediate maintenance review advised', style: TextStyles.bodySm.copyWith(color: AppColors.onErrorContainer)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, size: 20, color: AppColors.error),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 4 KPI Cards
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.35,
+              children: [
+                KpiCard(
+                  title: 'Total Sites',
+                  count: '3',
+                  subtitle: 'All plants active',
+                  icon: Icons.factory_outlined,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.customerSites),
+                ),
+                KpiCard(
+                  title: 'Total Equipment',
+                  count: '42',
+                  subtitle: 'Registered assets',
+                  icon: Icons.precision_manufacturing,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.customerEquipment),
+                ),
+                KpiCard(
+                  title: 'Operational',
+                  count: '34',
+                  subtitle: '81% compliant',
+                  icon: Icons.check_circle_outline,
+                  iconColor: AppColors.success,
+                  subtitleColor: AppColors.success,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.customerEquipment),
+                ),
+                KpiCard(
+                  title: 'Maintenance',
+                  count: '5',
+                  subtitle: 'Action due soon',
+                  icon: Icons.build_circle_outlined,
+                  iconColor: AppColors.warning,
+                  subtitleColor: AppColors.warning,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.customerMaintenanceRequired),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Upcoming Inspections
+            SectionHeader(
+              title: 'Upcoming Inspections',
+              actionLabel: 'View All',
+              onActionTap: () => Navigator.pushNamed(context, AppRoutes.customerUpcomingInspections),
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.customerInspectionDetails),
+              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.outlineVariant),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Rotary Screw Compressor', style: TextStyles.titleMd),
+                        const SizedBox(height: 2),
+                        Text('Jamshedpur Plant B • 25 Nov 2026', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+                      ],
+                    ),
+                    const StatusBadge(label: 'Scheduled', type: BadgeType.info),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Recent Reports
+            SectionHeader(
+              title: 'Recent Reports',
+              actionLabel: 'All Reports',
+              onActionTap: () => Navigator.pushNamed(context, AppRoutes.customerReports),
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.customerPdfPreview),
+              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.outlineVariant),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      child: const Icon(Icons.picture_as_pdf, color: AppColors.primary, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('RPT-2026-881 • Boiler Audit', style: TextStyles.titleMd),
+                          Text('21 Nov 2026 • PDF Ready (2.4 MB)', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.download, color: AppColors.primary, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
