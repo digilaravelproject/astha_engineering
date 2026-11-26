@@ -111,26 +111,30 @@ class OfficerDashboardScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DateTimeUtils.formatFullDate(DateTime.now()),
-                        style: TextStyles.bodySm.copyWith(color: AppColors.primaryContainer),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '3 Visits Scheduled Today',
-                        style: TextStyles.headlineSm.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold),
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          DateTimeUtils.formatFullDate(DateTime.now()),
+                          style: TextStyles.bodySm.copyWith(color: AppColors.primaryContainer),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '3 Visits Scheduled Today',
+                          style: TextStyles.headlineSm.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: () => Navigator.pushNamed(context, AppRoutes.officerStartInspection),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.primary,
                       elevation: 0,
+                      minimumSize: const Size(90, 36),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusSm)),
                     ),
@@ -312,14 +316,17 @@ class OfficerDashboardScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('High-Pressure Steam Boiler', style: TextStyles.titleMd),
-                        const SizedBox(height: 2),
-                        Text('RPT-2026-881 • 21 Nov 2026', style: TextStyles.monoSm),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('High-Pressure Steam Boiler', style: TextStyles.titleMd),
+                          const SizedBox(height: 2),
+                          Text('RPT-2026-881 • 21 Nov 2026', style: TextStyles.monoSm),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     const StatusBadge(label: 'Synced', type: BadgeType.success),
                   ],
                 ),
