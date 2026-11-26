@@ -45,7 +45,30 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
     super.dispose();
   }
 
-  void _openSignatureDialog({
+  // Opens either Full-Screen Signature Screen or Bottom Sheet
+  void _openFullScreenSignature({
+    required String title,
+    required String signerName,
+    required String role,
+    required List<Offset?> currentPoints,
+    required Function(List<Offset?> points, bool autoSealed) onSave,
+  }) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => FullScreenSignaturePage(
+          title: title,
+          signerName: signerName,
+          role: role,
+          initialPoints: currentPoints,
+          onSave: onSave,
+        ),
+      ),
+    );
+  }
+
+  void _openSignatureBottomSheet({
     required String title,
     required String signerName,
     required String role,
@@ -57,7 +80,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return _SignatureDialogWidget(
+        return _SignatureBottomSheetWidget(
           title: title,
           signerName: signerName,
           role: role,
@@ -65,6 +88,16 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
           onSave: (points, autoSealed) {
             onSave(points, autoSealed);
             Navigator.pop(ctx);
+          },
+          onExpandFullScreen: () {
+            Navigator.pop(ctx);
+            _openFullScreenSignature(
+              title: title,
+              signerName: signerName,
+              role: role,
+              currentPoints: currentPoints,
+              onSave: onSave,
+            );
           },
         );
       },
@@ -115,17 +148,47 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                         'Customer Digital Signature',
                         style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      if (_customerSigned)
-                        TextButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _customerSignaturePoints.clear();
-                              _customerSigned = false;
-                            });
-                          },
-                          icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
-                          label: Text('Clear & Re-sign', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Explicit Fullscreen Button
+                          TextButton.icon(
+                            onPressed: () {
+                              _openFullScreenSignature(
+                                title: 'Customer / Site Witness Signature',
+                                signerName: _customerNameController.text,
+                                role: 'Customer Representative',
+                                currentPoints: _customerSignaturePoints,
+                                onSave: (points, autoSealed) {
+                                  setState(() {
+                                    _customerSignaturePoints.clear();
+                                    _customerSignaturePoints.addAll(points);
+                                    _customerSigned = true;
+                                  });
+                                },
+                              );
+                            },
+                            icon: const Icon(Icons.fullscreen, size: 16, color: AppColors.primary),
+                            label: Text(
+                              'Full Screen Sign',
+                              style: TextStyles.labelSm.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          if (_customerSigned) ...[
+                            const SizedBox(width: 4),
+                            TextButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _customerSignaturePoints.clear();
+                                  _customerSigned = false;
+                                });
+                              },
+                              icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
+                              label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -135,7 +198,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                     signerName: _customerNameController.text,
                     roleLabel: 'Customer Representative',
                     onTapToSign: () {
-                      _openSignatureDialog(
+                      _openSignatureBottomSheet(
                         title: 'Customer / Site Witness Signature',
                         signerName: _customerNameController.text,
                         role: 'Customer Representative',
@@ -190,17 +253,47 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                         'Inspector Digital Signature',
                         style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      if (_inspectorSigned)
-                        TextButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _inspectorSignaturePoints.clear();
-                              _inspectorSigned = false;
-                            });
-                          },
-                          icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
-                          label: Text('Clear & Re-sign', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Explicit Fullscreen Button
+                          TextButton.icon(
+                            onPressed: () {
+                              _openFullScreenSignature(
+                                title: 'Certified Inspector Signature',
+                                signerName: _inspectorNameController.text,
+                                role: 'Inspection Officer (Lead Auditor)',
+                                currentPoints: _inspectorSignaturePoints,
+                                onSave: (points, autoSealed) {
+                                  setState(() {
+                                    _inspectorSignaturePoints.clear();
+                                    _inspectorSignaturePoints.addAll(points);
+                                    _inspectorSigned = true;
+                                  });
+                                },
+                              );
+                            },
+                            icon: const Icon(Icons.fullscreen, size: 16, color: AppColors.primary),
+                            label: Text(
+                              'Full Screen Sign',
+                              style: TextStyles.labelSm.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          if (_inspectorSigned) ...[
+                            const SizedBox(width: 4),
+                            TextButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _inspectorSignaturePoints.clear();
+                                  _inspectorSigned = false;
+                                });
+                              },
+                              icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
+                              label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -210,7 +303,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                     signerName: _inspectorNameController.text,
                     roleLabel: 'Inspection Officer (Lead Auditor)',
                     onTapToSign: () {
-                      _openSignatureDialog(
+                      _openSignatureBottomSheet(
                         title: 'Certified Inspector Signature',
                         signerName: _inspectorNameController.text,
                         role: 'Inspection Officer (Lead Auditor)',
@@ -414,19 +507,19 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                           color: AppColors.primary.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.draw, size: 28, color: AppColors.primary),
+                        child: const Icon(Icons.fullscreen, size: 28, color: AppColors.primary),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Click / Tap here to Sign',
+                        'Click to Sign (Full Screen Available)',
                         style: TextStyles.titleMd.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
-                        'Tap to open digital signature pad or draw with finger',
+                        'Tap here to open dedicated full screen canvas',
                         style: TextStyles.bodySm.copyWith(color: AppColors.outline),
                       ),
                     ],
@@ -462,26 +555,25 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                   ),
                 ),
 
-              // Action button in top-right corner
+              // Top right Action button: Full Screen Icon
               Positioned(
-                top: 6,
-                right: 6,
+                top: 8,
+                right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.9),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.outlineVariant),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(isSigned ? Icons.edit : Icons.touch_app, size: 14, color: AppColors.primary),
+                      const Icon(Icons.open_in_full, size: 14, color: Colors.white),
                       const SizedBox(width: 4),
                       Text(
-                        isSigned ? 'Edit Signature' : 'Tap to Sign',
+                        'Full Screen',
                         style: TextStyles.labelSm.copyWith(
-                          color: AppColors.primary,
+                          color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -498,16 +590,17 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
 }
 
 // -------------------------------------------------------------
-// Dedicated Full-Screen Signature Modal Dialog
+// DEDICATED FULL-SCREEN SIGNATURE PAGE (Solves Small Screen Issue)
 // -------------------------------------------------------------
-class _SignatureDialogWidget extends StatefulWidget {
+class FullScreenSignaturePage extends StatefulWidget {
   final String title;
   final String signerName;
   final String role;
   final List<Offset?> initialPoints;
   final Function(List<Offset?> points, bool autoSealed) onSave;
 
-  const _SignatureDialogWidget({
+  const FullScreenSignaturePage({
+    super.key,
     required this.title,
     required this.signerName,
     required this.role,
@@ -516,10 +609,288 @@ class _SignatureDialogWidget extends StatefulWidget {
   });
 
   @override
-  State<_SignatureDialogWidget> createState() => _SignatureDialogWidgetState();
+  State<FullScreenSignaturePage> createState() => _FullScreenSignaturePageState();
 }
 
-class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
+class _FullScreenSignaturePageState extends State<FullScreenSignaturePage> {
+  late List<Offset?> _points;
+  bool _isAutoSealed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _points = List.from(widget.initialPoints);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              '${widget.signerName} • ${widget.role}',
+              style: const TextStyle(fontSize: 11, color: Colors.white70),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Clear canvas',
+            icon: const Icon(Icons.delete_outline, color: Colors.white),
+            onPressed: () {
+              setState(() {
+                _points.clear();
+                _isAutoSealed = false;
+              });
+            },
+          ),
+          IconButton(
+            tooltip: 'Close without saving',
+            icon: const Icon(Icons.close, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top instructions banner
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              color: AppColors.surfaceContainerLow,
+              child: Row(
+                children: [
+                  const Icon(Icons.touch_app, size: 20, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Full Screen Signature Pad: Sign freely using your finger or stylus across the entire area.',
+                      style: TextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // MASSIVE FULL-SCREEN CANVAS
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primary, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Stack(
+                    children: [
+                      // Direct drawing gesture detector with localPosition
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanStart: (details) {
+                          setState(() {
+                            _isAutoSealed = false;
+                            _points.add(details.localPosition);
+                          });
+                        },
+                        onPanUpdate: (details) {
+                          setState(() {
+                            _points.add(details.localPosition);
+                          });
+                        },
+                        onPanEnd: (_) {
+                          setState(() {
+                            _points.add(null);
+                          });
+                        },
+                        child: CustomPaint(
+                          painter: _SignaturePainter(points: _points, strokeWidth: 3.5),
+                          size: Size.infinite,
+                        ),
+                      ),
+
+                      // Watermark / Placeholder when empty
+                      if (_points.isEmpty && !_isAutoSealed)
+                        Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.gesture, size: 64, color: AppColors.primary.withValues(alpha: 0.25)),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Sign Here (Full Screen)',
+                                style: TextStyles.headlineMd.copyWith(
+                                  color: AppColors.outline.withValues(alpha: 0.6),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Your signature will be scaled and cryptographically stamped on the report',
+                                style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Auto seal preview stamp
+                      if (_points.isEmpty && _isAutoSealed)
+                        Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.verified, size: 54, color: AppColors.success),
+                              const SizedBox(height: 8),
+                              Text(
+                                '~ ${widget.signerName} ~',
+                                style: TextStyles.displayLgMobile.copyWith(
+                                  color: AppColors.primary,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Biometric & Cryptographically Sealed Stamp',
+                                style: TextStyles.monoSm.copyWith(color: AppColors.success),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Signature Guideline Rule Line
+                      Positioned(
+                        bottom: 60,
+                        left: 40,
+                        right: 40,
+                        child: Container(
+                          height: 1.5,
+                          color: AppColors.outlineVariant.withValues(alpha: 0.7),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 35,
+                        right: 44,
+                        child: Text(
+                          'Authorized Signature Line ________________',
+                          style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Bottom Full Screen Toolbar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+              ),
+              child: Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _points.clear();
+                        _isAutoSealed = false;
+                      });
+                    },
+                    icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                    label: Text('Clear', style: TextStyles.labelMd.copyWith(color: AppColors.error)),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.error),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _points.clear();
+                        _isAutoSealed = true;
+                      });
+                    },
+                    icon: const Icon(Icons.auto_awesome, size: 18, color: AppColors.primary),
+                    label: Text('Quick Stamp', style: TextStyles.labelMd.copyWith(color: AppColors.primary)),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                  const Spacer(),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      if (_points.isEmpty && !_isAutoSealed) {
+                        widget.onSave([], true);
+                      } else {
+                        widget.onSave(_points, _isAutoSealed);
+                      }
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.check, size: 20),
+                    label: Text(
+                      'Confirm Signature',
+                      style: TextStyles.labelLg.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// -------------------------------------------------------------
+// BOTTOM SHEET WIDGET WITH "FULL SCREEN" EXPAND BUTTON
+// -------------------------------------------------------------
+class _SignatureBottomSheetWidget extends StatefulWidget {
+  final String title;
+  final String signerName;
+  final String role;
+  final List<Offset?> initialPoints;
+  final Function(List<Offset?> points, bool autoSealed) onSave;
+  final VoidCallback onExpandFullScreen;
+
+  const _SignatureBottomSheetWidget({
+    required this.title,
+    required this.signerName,
+    required this.role,
+    required this.initialPoints,
+    required this.onSave,
+    required this.onExpandFullScreen,
+  });
+
+  @override
+  State<_SignatureBottomSheetWidget> createState() => _SignatureBottomSheetWidgetState();
+}
+
+class _SignatureBottomSheetWidgetState extends State<_SignatureBottomSheetWidget> {
   late List<Offset?> _points;
   bool _isAutoSealed = false;
 
@@ -537,7 +908,7 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(
-        top: 16,
+        top: 14,
         left: 16,
         right: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
@@ -557,11 +928,10 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          // Header
+          // Header with FULL SCREEN EXPAND BUTTON
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Column(
@@ -572,6 +942,19 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                   ],
                 ),
               ),
+              // Prominent Fullscreen Button
+              ElevatedButton.icon(
+                onPressed: widget.onExpandFullScreen,
+                icon: const Icon(Icons.fullscreen, size: 16),
+                label: const Text('Full Screen', style: TextStyle(fontSize: 12)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+              const SizedBox(width: 8),
               IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
@@ -580,7 +963,7 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
           ),
           const SizedBox(height: 12),
 
-          // Drawing Canvas Container
+          // Canvas Container
           Container(
             height: 240,
             width: double.infinity,
@@ -593,7 +976,6 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
               borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
               child: Stack(
                 children: [
-                  // Smooth drawing gesture detector with localPosition
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onPanStart: (details) {
@@ -618,26 +1000,26 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                     ),
                   ),
 
-                  // Background guidelines & instruction
                   if (_points.isEmpty && !_isAutoSealed)
                     Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.gesture, size: 40, color: AppColors.primary.withValues(alpha: 0.4)),
-                          const SizedBox(height: 8),
+                          Icon(Icons.gesture, size: 36, color: AppColors.primary.withValues(alpha: 0.3)),
+                          const SizedBox(height: 6),
                           Text(
-                            'Draw your signature here with finger or stylus',
-                            style: TextStyles.bodySm.copyWith(
-                              color: AppColors.outline,
-                              fontStyle: FontStyle.italic,
-                            ),
+                            'Draw signature here with finger or stylus',
+                            style: TextStyles.bodySm.copyWith(color: AppColors.outline, fontStyle: FontStyle.italic),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Or tap "Full Screen" above for bigger canvas',
+                            style: TextStyles.monoSm.copyWith(color: AppColors.primary, fontSize: 10),
                           ),
                         ],
                       ),
                     ),
 
-                  // Auto seal preview
                   if (_points.isEmpty && _isAutoSealed)
                     Center(
                       child: Column(
@@ -661,15 +1043,11 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                       ),
                     ),
 
-                  // Baseline rule line
                   Positioned(
-                    bottom: 40,
+                    bottom: 35,
                     left: 20,
                     right: 20,
-                    child: Container(
-                      height: 1,
-                      color: AppColors.outlineVariant.withValues(alpha: 0.6),
-                    ),
+                    child: Container(height: 1, color: AppColors.outlineVariant.withValues(alpha: 0.6)),
                   ),
                 ],
               ),
@@ -677,7 +1055,7 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
           ),
           const SizedBox(height: 12),
 
-          // Action bar (Clear, Auto-Sign, Confirm)
+          // Action bar
           Row(
             children: [
               OutlinedButton.icon(
@@ -691,7 +1069,7 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                 label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.error),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 ),
               ),
               const SizedBox(width: 8),
@@ -706,14 +1084,13 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                 label: Text('Quick Stamp', style: TextStyles.labelSm.copyWith(color: AppColors.primary)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 ),
               ),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: () {
                   if (_points.isEmpty && !_isAutoSealed) {
-                    // Default to auto stamp if user taps confirm without drawing
                     widget.onSave([], true);
                   } else {
                     widget.onSave(_points, _isAutoSealed);
@@ -724,7 +1101,7 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
               ),
             ],
@@ -737,8 +1114,9 @@ class _SignatureDialogWidgetState extends State<_SignatureDialogWidget> {
 
 class _SignaturePainter extends CustomPainter {
   final List<Offset?> points;
+  final double strokeWidth;
 
-  _SignaturePainter({required this.points});
+  _SignaturePainter({required this.points, this.strokeWidth = 3.0});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -746,14 +1124,13 @@ class _SignaturePainter extends CustomPainter {
       ..color = AppColors.primary
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 3.0;
+      ..strokeWidth = strokeWidth;
 
     for (int i = 0; i < points.length - 1; i++) {
       if (points[i] != null && points[i + 1] != null) {
         canvas.drawLine(points[i]!, points[i + 1]!, paint);
       } else if (points[i] != null && points[i + 1] == null) {
-        // Draw single dot for touch tap
-        canvas.drawCircle(points[i]!, 1.5, paint);
+        canvas.drawCircle(points[i]!, strokeWidth / 2, paint);
       }
     }
   }
