@@ -104,7 +104,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: CustomAppBar(
         title: _activeTemplate!.name,
-        subtitle: '${_activeTemplate!.documentCode} • Step 1 of 3',
+        subtitle: '${_activeTemplate!.documentCode} • Step 1 of 2',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
@@ -338,7 +338,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
             // 7. Proceed Button
             CustomButton(
-              text: 'Save & Proceed to Overall Condition (Step 2 of 3)',
+              text: 'Save & Proceed to Overall Condition (Step 2 of 2)',
               icon: Icons.assignment_turned_in_outlined,
               onPressed: () {
                 debugPrint('Evaluated $_loadTestKg kg on ${_activeTemplate!.name}');
@@ -351,7 +351,6 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                 Navigator.pushNamed(context, AppRoutes.officerOverallCondition);
               },
             ),
-            const SizedBox(height: 48),
           ],
         ),
       ),
