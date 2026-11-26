@@ -17,47 +17,50 @@ class InspectionSummaryScreen extends StatelessWidget {
         title: 'Review Audit Summary',
         subtitle: 'Final Verification & Report Submission',
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSizes.pageMargin),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                border: Border.all(color: AppColors.outlineVariant),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.pageMargin),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                  border: Border.all(color: AppColors.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('AE-INSP-2026-892', style: TextStyles.titleLg),
+                        const StatusBadge(label: 'Ready to Submit', type: BadgeType.success),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
+                    _buildSummaryItem('Asset / Equipment:', 'Tower Crane / Luffing Crane (Potain MC 205 B)'),
+                    _buildSummaryItem('Document Code:', 'ASLE-CHK-TC-01'),
+                    _buildSummaryItem('Client & Site:', 'Tata Steel Systems • Jamshedpur Plant B'),
+                    _buildSummaryItem('Inspected By:', 'Rajesh Nair (AE-OFF-018)'),
+                    _buildSummaryItem('Checkpoints Evaluated:', '29 Criteria Points Verified'),
+                    _buildSummaryItem('Dynamic Load Test:', 'Safe Working Load (SWL) Certified'),
+                    _buildSummaryItem('Overall Grade:', 'Operational (Grade A - Pass)'),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('AE-INSP-892', style: TextStyles.titleLg),
-                      const StatusBadge(label: 'Ready to Submit', type: BadgeType.success),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
-                  _buildSummaryItem('Asset:', 'Rotary Screw Compressor (AE-EQ-1042)'),
-                  _buildSummaryItem('Client:', 'Tata Steel Systems • Jamshedpur Plant B'),
-                  _buildSummaryItem('Inspected By:', 'Rajesh Nair (AE-OFF-018)'),
-                  _buildSummaryItem('Overall Grade:', 'Operational (Grade A)'),
-                  _buildSummaryItem('Readings:', 'Discharge Pressure: 9.8 Bar • Temp: 78.5°C'),
-                  _buildSummaryItem('Parts Replaced:', '2 Nitrile Flange Gaskets, 5L Lub Oil'),
-                  _buildSummaryItem('Client Witness:', 'Anand Sharma (Signed)'),
-                ],
+              const SizedBox(height: 28),
+              CustomButton(
+                text: 'Submit Official Inspection',
+                icon: Icons.check_circle,
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.officerSubmitConfirmation),
               ),
-            ),
-            const SizedBox(height: 28),
-            CustomButton(
-              text: 'Submit Official Inspection',
-              icon: Icons.check_circle,
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerSubmitConfirmation),
-            ),
-          ],
+              const SizedBox(height: 28),
+            ],
+          ),
         ),
       ),
     );

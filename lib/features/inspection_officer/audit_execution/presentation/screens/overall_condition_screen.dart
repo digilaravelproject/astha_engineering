@@ -19,28 +19,34 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Overall Condition Rating', subtitle: 'Step 4 of 5'),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSizes.pageMargin),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Overall Equipment Operational Health', style: TextStyles.titleLg),
-            const SizedBox(height: 6),
-            Text('Assign an authoritative industrial classification.', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
-            const SizedBox(height: 20),
-            _buildRadioOption('A - Operational (Good)', 'Passed all mechanical & pressure tolerances without defect.', AppColors.success),
-            const SizedBox(height: 10),
-            _buildRadioOption('B - Maintenance Required', 'Functional, but preventative maintenance recommended within 30 days.', AppColors.warning),
-            const SizedBox(height: 10),
-            _buildRadioOption('C - Critical Risk (Immediate Action)', 'Dangerous failure risk or non-compliance detected.', AppColors.error),
-            const Spacer(),
-            CustomButton(
-              text: 'Proceed to Customer Sign-off (Step 5 of 5)',
-              icon: Icons.draw_outlined,
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerCustomerRep),
-            ),
-          ],
+      appBar: const CustomAppBar(
+        title: 'Overall Condition Rating',
+        subtitle: 'Step 2 of 2 • Operational Health',
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.pageMargin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Overall Equipment Operational Health', style: TextStyles.titleLg),
+              const SizedBox(height: 6),
+              Text('Assign an authoritative industrial classification.', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+              const SizedBox(height: 20),
+              _buildRadioOption('A - Operational (Good)', 'Passed all mechanical & pressure tolerances without defect.', AppColors.success),
+              const SizedBox(height: 10),
+              _buildRadioOption('B - Maintenance Required', 'Functional, but preventative maintenance recommended within 30 days.', AppColors.warning),
+              const SizedBox(height: 10),
+              _buildRadioOption('C - Critical Risk (Immediate Action)', 'Dangerous failure risk or non-compliance detected.', AppColors.error),
+              const Spacer(),
+              CustomButton(
+                text: 'Proceed to Audit Summary',
+                icon: Icons.summarize_outlined,
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.officerInspectionSummary),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );

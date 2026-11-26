@@ -73,9 +73,9 @@ class _ParameterInspectionScreenState extends State<ParameterInspectionScreen> {
             ),
             const SizedBox(height: 28),
             CustomButton(
-              text: 'Next: Observations & Notes',
+              text: 'Next: Overall Equipment Condition',
               icon: Icons.arrow_forward,
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerAddObservation),
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerOverallCondition),
             ),
           ],
         ),

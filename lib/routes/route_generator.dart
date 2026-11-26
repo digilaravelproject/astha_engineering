@@ -61,13 +61,9 @@ import '../features/inspection_officer/assigned_inspections/presentation/screens
 import '../features/inspection_officer/assigned_inspections/presentation/screens/start_inspection_confirmation_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_checklist_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/parameter_inspection_screen.dart';
-import '../features/inspection_officer/audit_execution/presentation/screens/add_observation_screen.dart';
-import '../features/inspection_officer/audit_execution/presentation/screens/capture_photos_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/before_after_photos_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/parts_replaced_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/overall_condition_screen.dart';
-import '../features/inspection_officer/audit_execution/presentation/screens/customer_rep_details_screen.dart';
-import '../features/inspection_officer/audit_execution/presentation/screens/digital_signature_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_summary_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/submit_inspection_confirmation_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_submitted_success_screen.dart';
@@ -245,25 +241,17 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const ParameterInspectionScreen());
       case AppRoutes.officerAddObservation:
       case AppRoutes.officerDefectDetails:
-        return MaterialPageRoute(builder: (_) => const AddObservationScreen());
       case AppRoutes.officerCapturePhotos:
-        return MaterialPageRoute(builder: (_) => const CapturePhotosScreen());
+      case AppRoutes.officerOverallCondition:
+        return MaterialPageRoute(builder: (_) => const OverallConditionScreen());
       case AppRoutes.officerBeforeAfterPhotos:
         return MaterialPageRoute(builder: (_) => const BeforeAfterPhotosScreen());
       case AppRoutes.officerPartsReplaced:
       case AppRoutes.officerRepairDetails:
         return MaterialPageRoute(builder: (_) => const PartsReplacedScreen());
-      case AppRoutes.officerOverallCondition:
-        return MaterialPageRoute(builder: (_) => const OverallConditionScreen());
-      case AppRoutes.officerRecommendations:
-        return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
-      case AppRoutes.officerNextSchedule:
-        final inspection = settings.arguments as InspectionEntity?;
-        return MaterialPageRoute(builder: (_) => RescheduleInspectionScreen(inspection: inspection));
       case AppRoutes.officerCustomerRep:
-        return MaterialPageRoute(builder: (_) => const CustomerRepDetailsScreen());
       case AppRoutes.officerDigitalSignature:
-        return MaterialPageRoute(builder: (_) => const DigitalSignatureScreen());
+      case AppRoutes.officerRecommendations:
       case AppRoutes.officerInspectionSummary:
         return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
       case AppRoutes.officerSubmitConfirmation:
