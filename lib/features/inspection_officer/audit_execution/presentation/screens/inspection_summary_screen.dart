@@ -13,7 +13,10 @@ class InspectionSummaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Review Audit Summary'),
+      appBar: const CustomAppBar(
+        title: 'Review Audit Summary',
+        subtitle: 'Final Verification & Report Submission',
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(

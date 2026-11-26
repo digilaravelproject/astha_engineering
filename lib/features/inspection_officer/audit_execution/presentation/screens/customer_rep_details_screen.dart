@@ -28,7 +28,10 @@ class _CustomerRepDetailsScreenState extends State<CustomerRepDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Customer Representative Verification'),
+      appBar: const CustomAppBar(
+        title: 'Customer Representative Verification',
+        subtitle: 'Step 5 of 5 • Witness Details',
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(

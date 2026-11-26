@@ -29,7 +29,7 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Add Observations', subtitle: 'Step 3 of 6'),
+      appBar: const CustomAppBar(title: 'Observations & Defects', subtitle: 'Step 3 of 5'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
@@ -58,9 +58,9 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
             ),
             const SizedBox(height: 28),
             CustomButton(
-              text: 'Next: Capture Equipment Photos',
-              icon: Icons.camera_alt_outlined,
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerCapturePhotos),
+              text: 'Next: Overall Condition Rating (Step 4 of 5)',
+              icon: Icons.arrow_forward,
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.officerOverallCondition),
             ),
           ],
         ),

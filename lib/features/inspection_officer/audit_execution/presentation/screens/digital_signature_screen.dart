@@ -12,7 +12,10 @@ class DigitalSignatureScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Digital Signature Sign-off'),
+      appBar: const CustomAppBar(
+        title: 'Digital Signature Sign-off',
+        subtitle: 'Step 5 of 5 • Digital Signatures',
+      ),
       body: Padding(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(

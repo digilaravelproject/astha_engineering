@@ -12,7 +12,7 @@ class CapturePhotosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Equipment Photos', subtitle: 'Step 4 of 6 • Visual Proof'),
+      appBar: const CustomAppBar(title: 'Equipment Photos', subtitle: 'Step 2 of 5 • Visual Evidence'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
@@ -49,9 +49,9 @@ class CapturePhotosScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: CustomButton(
-                    text: 'Next: Repaired Parts',
+                    text: 'Next: Field Observations',
                     icon: Icons.arrow_forward,
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.officerPartsReplaced),
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.officerAddObservation),
                   ),
                 ),
               ],

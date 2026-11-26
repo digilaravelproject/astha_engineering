@@ -12,7 +12,7 @@ class PartsReplacedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Parts Replaced & Serviced', subtitle: 'Step 5 of 6'),
+      appBar: const CustomAppBar(title: 'Parts Replaced & Serviced', subtitle: 'Maintenance & Serviced Parts'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(

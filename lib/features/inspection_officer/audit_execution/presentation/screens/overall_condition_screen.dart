@@ -19,7 +19,7 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Overall Condition Rating', subtitle: 'Step 6 of 6'),
+      appBar: const CustomAppBar(title: 'Overall Condition Rating', subtitle: 'Step 4 of 5'),
       body: Padding(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
@@ -36,7 +36,7 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
             _buildRadioOption('C - Critical Risk (Immediate Action)', 'Dangerous failure risk or non-compliance detected.', AppColors.error),
             const Spacer(),
             CustomButton(
-              text: 'Proceed to Customer Sign-off',
+              text: 'Proceed to Customer Sign-off (Step 5 of 5)',
               icon: Icons.draw_outlined,
               onPressed: () => Navigator.pushNamed(context, AppRoutes.officerCustomerRep),
             ),

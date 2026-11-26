@@ -43,7 +43,7 @@ class StartInspectionConfirmationScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
-      appBar: const CustomAppBar(title: 'Pre-Audit Verification'),
+      appBar: const CustomAppBar(title: 'Start Inspection'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
@@ -271,45 +271,12 @@ class StartInspectionConfirmationScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
-            // 4. Pre-Audit Safety & LOTO Isolation Protocol
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.warningContainer.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.shield_outlined, size: 20, color: AppColors.warning),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Mandatory Safety Protocol (IS / OSHA)',
-                        style: TextStyles.titleMd.copyWith(color: AppColors.onWarningContainer, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '• Lockout / Tagout (LOTO) isolation verified with client safety engineer.\n'
-                    '• Mandatory PPE: Safety Helmet, Full Body Harness, Steel-toe Boots.\n'
-                    '• Site Weather: Clear sky • Wind: 8.4 km/h (Safe for inspection).',
-                    style: TextStyles.bodySm.copyWith(color: AppColors.onWarningContainer, height: 1.4),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // 5. Main Action Button: Confirm & Begin Checklist
+            // Start Inspection Action Button
             CustomButton(
-              text: 'Confirm & Begin Checklist (Step 1 of 6)',
-              icon: Icons.checklist_outlined,
+              text: 'Start Inspection',
+              icon: Icons.play_arrow_rounded,
               onPressed: () {
                 Navigator.pushNamed(
                   context,

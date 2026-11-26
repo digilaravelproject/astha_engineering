@@ -32,7 +32,7 @@ class _ParameterInspectionScreenState extends State<ParameterInspectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Parameter Readings', subtitle: 'Step 2 of 6 • Quantitative Data'),
+      appBar: const CustomAppBar(title: 'Parameter Readings', subtitle: 'Quantitative Data Readings'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
