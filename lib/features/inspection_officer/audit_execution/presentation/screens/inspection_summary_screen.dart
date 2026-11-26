@@ -49,6 +49,8 @@ class InspectionSummaryScreen extends StatelessWidget {
                     _buildSummaryItem('Checkpoints Evaluated:', '29 Criteria Points Verified'),
                     _buildSummaryItem('Dynamic Load Test:', 'Safe Working Load (SWL) Certified'),
                     _buildSummaryItem('Overall Grade:', 'Operational (Grade A - Pass)'),
+                    _buildSummaryItem('Customer Witness:', 'Anand Sharma (EHS Lead) • Digitally Signed'),
+                    _buildSummaryItem('Inspector Sign-off:', 'Rajesh Nair (ASLE-OFF-018) • Digitally Certified'),
                   ],
                 ),
               ),

@@ -21,7 +21,7 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
     return Scaffold(
       appBar: const CustomAppBar(
         title: 'Overall Condition Rating',
-        subtitle: 'Step 2 of 2 • Operational Health',
+        subtitle: 'Step 2 of 3 • Operational Health',
       ),
       body: SafeArea(
         child: Padding(
@@ -40,9 +40,9 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
               _buildRadioOption('C - Critical Risk (Immediate Action)', 'Dangerous failure risk or non-compliance detected.', AppColors.error),
               const Spacer(),
               CustomButton(
-                text: 'Proceed to Audit Summary',
-                icon: Icons.summarize_outlined,
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.officerInspectionSummary),
+                text: 'Proceed to Digital Signatures (Step 3 of 3)',
+                icon: Icons.draw_outlined,
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.officerDigitalSignature),
               ),
               const SizedBox(height: 12),
             ],

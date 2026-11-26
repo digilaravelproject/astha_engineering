@@ -64,6 +64,7 @@ import '../features/inspection_officer/audit_execution/presentation/screens/para
 import '../features/inspection_officer/audit_execution/presentation/screens/before_after_photos_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/parts_replaced_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/overall_condition_screen.dart';
+import '../features/inspection_officer/audit_execution/presentation/screens/digital_signature_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_summary_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/submit_inspection_confirmation_screen.dart';
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_submitted_success_screen.dart';
@@ -251,6 +252,7 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const PartsReplacedScreen());
       case AppRoutes.officerCustomerRep:
       case AppRoutes.officerDigitalSignature:
+        return MaterialPageRoute(builder: (_) => const DigitalSignatureScreen());
       case AppRoutes.officerRecommendations:
       case AppRoutes.officerInspectionSummary:
         return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
