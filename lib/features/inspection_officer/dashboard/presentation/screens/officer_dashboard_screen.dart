@@ -6,6 +6,7 @@ import 'package:astha_engineering/core/utils/date_time_utils.dart';
 import 'package:astha_engineering/core/widgets/kpi_card.dart';
 import 'package:astha_engineering/core/widgets/section_header.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
+import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class OfficerDashboardScreen extends StatelessWidget {
@@ -129,7 +130,31 @@ class OfficerDashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.officerStartInspection),
+                    onPressed: () {
+                      const sampleInspection = InspectionEntity(
+                        id: 'AE-INSP-2026-892',
+                        inspectionCode: 'AE-INSP-2026-892',
+                        equipmentId: 'AE-TC-1041',
+                        equipmentName: 'Tower Crane / Luffing Crane (Potain MC 205 B)',
+                        equipmentTypeId: 'TOWER_CRANE_LUFFING_CRANE',
+                        siteId: 'SITE-01',
+                        siteName: 'Jamshedpur Plant B • Bay 2 (Gate 4)',
+                        customerId: 'CUST-01',
+                        customerName: 'Tata Steel Systems Pvt. Ltd.',
+                        officerId: 'OFF-01',
+                        officerName: 'Vikram Sharma',
+                        scheduledDate: 'Today, 10:00 AM',
+                        status: 'Pending',
+                        condition: 'Operational',
+                        customerRepName: 'Praveen Mehta (EHS Safety Head)',
+                        customerRepPhone: '+91 98765 43210',
+                      );
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.officerStartInspection,
+                        arguments: sampleInspection,
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.primary,
@@ -148,7 +173,11 @@ class OfficerDashboardScreen extends StatelessWidget {
 
             // Resume Incomplete Draft Banner
             InkWell(
-              onTap: () => Navigator.pushNamed(context, AppRoutes.officerChecklist),
+              onTap: () => Navigator.pushNamed(
+                context,
+                AppRoutes.officerChecklist,
+                arguments: 'TOWER_CRANE_LUFFING_CRANE',
+              ),
               borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
               child: Container(
                 padding: const EdgeInsets.all(14),
@@ -174,7 +203,7 @@ class OfficerDashboardScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Resume Draft • INSP-892', style: TextStyles.titleMd.copyWith(color: AppColors.onWarningContainer)),
-                          Text('Rotary Compressor • Autosaved 4m ago', style: TextStyles.bodySm.copyWith(color: AppColors.onWarningContainer)),
+                          Text('Tower Crane MC 205 B • Autosaved 4m ago', style: TextStyles.bodySm.copyWith(color: AppColors.onWarningContainer)),
                         ],
                       ),
                     ),

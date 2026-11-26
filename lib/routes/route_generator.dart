@@ -218,24 +218,48 @@ class RouteGenerator {
       case AppRoutes.officerUpcomingInspections:
       case AppRoutes.officerPendingInspections:
         return MaterialPageRoute(builder: (_) => const MyAssignedInspectionsScreen());
+      case AppRoutes.officerInspectionDetails:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => InspectionDetailsScreen(inspection: inspection));
+      case AppRoutes.officerCustomerDetails:
+        final customer = settings.arguments as CustomerEntity?;
+        return MaterialPageRoute(builder: (_) => CustomerDetailsScreen(customer: customer));
+      case AppRoutes.officerSiteDetails:
+        final site = settings.arguments as SiteEntity?;
+        return MaterialPageRoute(builder: (_) => SiteDetailsScreen(site: site));
       case AppRoutes.officerSiteMap:
         return MaterialPageRoute(builder: (_) => const SiteLocationMapScreen());
+      case AppRoutes.officerEquipmentList:
+        return MaterialPageRoute(builder: (_) => const EquipmentListScreen());
+      case AppRoutes.officerEquipmentDetails:
+        final equipment = settings.arguments as EquipmentEntity?;
+        return MaterialPageRoute(builder: (_) => EquipmentDetailsScreen(equipment: equipment));
       case AppRoutes.officerStartInspection:
-        return MaterialPageRoute(builder: (_) => const StartInspectionConfirmationScreen());
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => StartInspectionConfirmationScreen(inspection: inspection));
       case AppRoutes.officerChecklist:
-        return MaterialPageRoute(builder: (_) => const InspectionChecklistScreen());
+        final templateId = settings.arguments as String?;
+        return MaterialPageRoute(builder: (_) => InspectionChecklistScreen(initialTemplateId: templateId));
       case AppRoutes.officerParameterInspection:
+      case AppRoutes.officerAddMeasurements:
         return MaterialPageRoute(builder: (_) => const ParameterInspectionScreen());
       case AppRoutes.officerAddObservation:
+      case AppRoutes.officerDefectDetails:
         return MaterialPageRoute(builder: (_) => const AddObservationScreen());
       case AppRoutes.officerCapturePhotos:
         return MaterialPageRoute(builder: (_) => const CapturePhotosScreen());
       case AppRoutes.officerBeforeAfterPhotos:
         return MaterialPageRoute(builder: (_) => const BeforeAfterPhotosScreen());
       case AppRoutes.officerPartsReplaced:
+      case AppRoutes.officerRepairDetails:
         return MaterialPageRoute(builder: (_) => const PartsReplacedScreen());
       case AppRoutes.officerOverallCondition:
         return MaterialPageRoute(builder: (_) => const OverallConditionScreen());
+      case AppRoutes.officerRecommendations:
+        return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
+      case AppRoutes.officerNextSchedule:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => RescheduleInspectionScreen(inspection: inspection));
       case AppRoutes.officerCustomerRep:
         return MaterialPageRoute(builder: (_) => const CustomerRepDetailsScreen());
       case AppRoutes.officerDigitalSignature:
@@ -255,6 +279,12 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const OfficerNotificationsScreen());
       case AppRoutes.officerProfile:
         return MaterialPageRoute(builder: (_) => const OfficerProfileScreen());
+      case AppRoutes.officerEditProfile:
+        return MaterialPageRoute(builder: (_) => const EditAdminProfileScreen());
+      case AppRoutes.officerSettings:
+        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+      case AppRoutes.officerChangePassword:
+        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
 
       // ---------------- Customer ----------------
       case AppRoutes.customerHome:
@@ -265,18 +295,48 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const CustomerMySitesScreen());
       case AppRoutes.customerSiteDetails:
         return MaterialPageRoute(builder: (_) => const CustomerSiteDetailsScreen());
+      case AppRoutes.customerSiteEquipment:
+        return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
       case AppRoutes.customerEquipment:
         return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
       case AppRoutes.customerEquipmentDetails:
+      case AppRoutes.customerEquipmentSpecs:
+      case AppRoutes.customerEquipmentCondition:
         return MaterialPageRoute(builder: (_) => const CustomerEquipmentDetailsScreen());
+      case AppRoutes.customerEquipmentHistory:
+        return MaterialPageRoute(builder: (_) => const EquipmentInspectionHistoryScreen());
+      case AppRoutes.customerInspectionDetails:
+        final inspection = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(builder: (_) => InspectionDetailsScreen(inspection: inspection));
+      case AppRoutes.customerChecklistResults:
+      case AppRoutes.customerDefectsObservations:
+      case AppRoutes.customerRepairHistory:
+        return MaterialPageRoute(builder: (_) => const CustomerPdfPreviewScreen());
       case AppRoutes.customerReports:
         return MaterialPageRoute(builder: (_) => const CustomerReportListScreen());
+      case AppRoutes.customerReportDetails:
+        final report = settings.arguments as ReportEntity?;
+        return MaterialPageRoute(builder: (_) => ReportDetailsPreviewScreen(report: report));
       case AppRoutes.customerPdfPreview:
+      case AppRoutes.customerDownloadReport:
+      case AppRoutes.customerShareReport:
         return MaterialPageRoute(builder: (_) => const CustomerPdfPreviewScreen());
-      case AppRoutes.customerProfile:
-        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+      case AppRoutes.customerUpcomingInspections:
+        return MaterialPageRoute(builder: (_) => const PendingInspectionsScreen());
+      case AppRoutes.customerMaintenanceRequired:
       case AppRoutes.customerCriticalEquipment:
         return MaterialPageRoute(builder: (_) => const CriticalEquipmentScreen());
+      case AppRoutes.customerNotifications:
+        return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
+      case AppRoutes.customerProfile:
+        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+      case AppRoutes.customerEditProfile:
+        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+      case AppRoutes.customerSettings:
+        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+      case AppRoutes.customerChangePassword:
+        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
+      case AppRoutes.customerContact:
       case AppRoutes.customerHelpSupport:
         return MaterialPageRoute(builder: (_) => const HelpSupportScreen());
 
