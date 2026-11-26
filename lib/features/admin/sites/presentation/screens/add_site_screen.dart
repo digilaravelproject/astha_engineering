@@ -5,6 +5,7 @@ import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/utils/input_validators.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
+import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
 import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
@@ -19,16 +20,41 @@ class AddSiteScreen extends StatefulWidget {
 class _AddSiteScreenState extends State<AddSiteScreen> {
   final _formKey = GlobalKey<FormState>();
   final _siteNameController = TextEditingController();
-  final _customerNameController = TextEditingController(text: 'Tata Steel Systems');
   final _addressController = TextEditingController();
-  final _stateController = TextEditingController(text: 'Maharashtra');
+
+  final List<String> _customers = [
+    'Tata Steel Systems',
+    'Bharat Heavy Electricals Ltd (BHEL)',
+    'Jindal Steel & Power',
+    'Larsen & Toubro Heavy Eng',
+  ];
+
+  final List<String> _states = [
+    'Maharashtra',
+    'Jharkhand',
+    'Uttarakhand',
+    'Odisha',
+    'Gujarat',
+    'Tamil Nadu',
+    'Karnataka',
+    'West Bengal',
+    'Chhattisgarh',
+  ];
+
+  late String _selectedCustomer;
+  late String _selectedState;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedCustomer = _customers.first;
+    _selectedState = _states.first;
+  }
 
   @override
   void dispose() {
     _siteNameController.dispose();
-    _customerNameController.dispose();
     _addressController.dispose();
-    _stateController.dispose();
     super.dispose();
   }
 
@@ -38,9 +64,9 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
         id: 'SITE-${DateTime.now().millisecondsSinceEpoch % 1000}',
         name: _siteNameController.text.trim(),
         customerId: 'CUST-001',
-        customerName: _customerNameController.text.trim(),
+        customerName: _selectedCustomer,
         address: _addressController.text.trim(),
-        state: _stateController.text.trim(),
+        state: _selectedState,
         totalEquipment: 0,
       );
 
@@ -72,18 +98,24 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
                 validator: (val) => InputValidators.validateRequired(val, 'Site name'),
               ),
               const SizedBox(height: 16),
-              CustomTextField(
+              CustomDropdownField<String>(
                 label: 'Customer Entity',
-                hint: 'Select customer',
-                controller: _customerNameController,
-                validator: (val) => InputValidators.validateRequired(val, 'Customer'),
+                value: _selectedCustomer,
+                prefixIcon: Icons.business_outlined,
+                items: _customers.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedCustomer = val);
+                },
               ),
               const SizedBox(height: 16),
-              CustomTextField(
+              CustomDropdownField<String>(
                 label: 'State / Region',
-                hint: 'e.g., Maharashtra',
-                controller: _stateController,
-                validator: (val) => InputValidators.validateRequired(val, 'State'),
+                value: _selectedState,
+                prefixIcon: Icons.location_on_outlined,
+                items: _states.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedState = val);
+                },
               ),
               const SizedBox(height: 16),
               CustomTextField(

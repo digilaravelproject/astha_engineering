@@ -3,6 +3,7 @@ import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
+import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
 
@@ -18,8 +19,21 @@ class EditSiteScreen extends StatefulWidget {
 class _EditSiteScreenState extends State<EditSiteScreen> {
   late final TextEditingController _siteNameController;
   late final TextEditingController _customerController;
-  late final TextEditingController _stateController;
   late final TextEditingController _addressController;
+
+  final List<String> _states = [
+    'Maharashtra',
+    'Jharkhand',
+    'Uttarakhand',
+    'Odisha',
+    'Gujarat',
+    'Tamil Nadu',
+    'Karnataka',
+    'West Bengal',
+    'Chhattisgarh',
+  ];
+
+  late String _selectedState;
 
   @override
   void initState() {
@@ -27,15 +41,16 @@ class _EditSiteScreenState extends State<EditSiteScreen> {
     final s = widget.site;
     _siteNameController = TextEditingController(text: s?.name ?? 'Jamshedpur Plant B');
     _customerController = TextEditingController(text: s?.customerName ?? 'Tata Steel Systems');
-    _stateController = TextEditingController(text: s?.state ?? 'Jharkhand');
     _addressController = TextEditingController(text: s?.address ?? 'Sector 3 Industrial Estate, Jamshedpur');
+
+    final stateCandidate = s?.state ?? 'Jharkhand';
+    _selectedState = _states.contains(stateCandidate) ? stateCandidate : _states.first;
   }
 
   @override
   void dispose() {
     _siteNameController.dispose();
     _customerController.dispose();
-    _stateController.dispose();
     _addressController.dispose();
     super.dispose();
   }
@@ -59,9 +74,14 @@ class _EditSiteScreenState extends State<EditSiteScreen> {
               enabled: false,
             ),
             const SizedBox(height: 16),
-            CustomTextField(
+            CustomDropdownField<String>(
               label: 'State / Region',
-              controller: _stateController,
+              value: _selectedState,
+              prefixIcon: Icons.location_on_outlined,
+              items: _states.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+              onChanged: (val) {
+                if (val != null) setState(() => _selectedState = val);
+              },
             ),
             const SizedBox(height: 16),
             CustomTextField(

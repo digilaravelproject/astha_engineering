@@ -5,6 +5,7 @@ import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/utils/input_validators.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
+import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/admin/equipment/domain/entities/equipment_entity.dart';
 import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
@@ -21,18 +22,41 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
   final _nameController = TextEditingController();
   final _codeController = TextEditingController(text: 'AE-EQ-${DateTime.now().millisecondsSinceEpoch % 10000}');
   final _serialController = TextEditingController();
-  final _categoryController = TextEditingController(text: 'Compressors');
-  final _manufacturerController = TextEditingController();
-  final _siteController = TextEditingController(text: 'Jamshedpur Plant B');
+  final _manufacturerController = TextEditingController(text: 'Atlas Copco India Ltd.');
+
+  final List<String> _categories = [
+    'Compressors',
+    'Boilers',
+    'Slurry Pumps',
+    'Hydraulic Presses',
+    'Steam Turbines',
+    'Power Transformers',
+    'Piping & Valves',
+  ];
+
+  final List<String> _sites = [
+    'Jamshedpur Plant B',
+    'Haridwar Turbine Shop',
+    'Angul Blast Furnace Unit',
+    'Hazira Manufacturing Complex',
+  ];
+
+  late String _selectedCategory;
+  late String _selectedSite;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedCategory = _categories.first;
+    _selectedSite = _sites.first;
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _codeController.dispose();
     _serialController.dispose();
-    _categoryController.dispose();
     _manufacturerController.dispose();
-    _siteController.dispose();
     super.dispose();
   }
 
@@ -46,8 +70,8 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
         customerId: 'CUST-001',
         customerName: 'Tata Steel Systems',
         siteId: 'SITE-001',
-        siteName: _siteController.text.trim(),
-        category: _categoryController.text.trim(),
+        siteName: _selectedSite,
+        category: _selectedCategory,
         manufacturer: _manufacturerController.text.trim(),
         installationDate: '23 Nov 2026',
         status: 'Operational',
@@ -96,11 +120,14 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
                 validator: (val) => InputValidators.validateRequired(val, 'Serial number'),
               ),
               const SizedBox(height: 16),
-              CustomTextField(
+              CustomDropdownField<String>(
                 label: 'Category',
-                hint: 'e.g., Boilers, Compressors, Pumps, Presses',
-                controller: _categoryController,
-                validator: (val) => InputValidators.validateRequired(val, 'Category'),
+                value: _selectedCategory,
+                prefixIcon: Icons.category_outlined,
+                items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedCategory = val);
+                },
               ),
               const SizedBox(height: 16),
               CustomTextField(
@@ -110,10 +137,14 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
                 validator: (val) => InputValidators.validateRequired(val, 'Manufacturer'),
               ),
               const SizedBox(height: 16),
-              CustomTextField(
+              CustomDropdownField<String>(
                 label: 'Plant / Site Assigned',
-                controller: _siteController,
-                validator: (val) => InputValidators.validateRequired(val, 'Site'),
+                value: _selectedSite,
+                prefixIcon: Icons.factory_outlined,
+                items: _sites.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedSite = val);
+                },
               ),
               const SizedBox(height: 28),
               CustomButton(
