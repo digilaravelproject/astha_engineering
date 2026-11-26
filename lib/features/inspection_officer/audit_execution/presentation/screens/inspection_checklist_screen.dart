@@ -358,6 +358,8 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
   }
 
   Widget _buildIdentificationSection() {
+    final fields = _activeTemplate!.identificationFields;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -366,7 +368,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
         border: Border.all(color: AppColors.outlineVariant),
       ),
       child: ExpansionTile(
-        initiallyExpanded: false,
+        initiallyExpanded: true,
         tilePadding: EdgeInsets.zero,
         title: Row(
           children: [
@@ -379,56 +381,165 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
           ],
         ),
         subtitle: Text(
-          '${_activeTemplate!.identificationFields.length} identification fields from audit sheet',
+          '${fields.length} editable specification fields from audit sheet',
           style: TextStyles.bodySm.copyWith(color: AppColors.outline),
         ),
         children: [
           const Divider(),
-          const SizedBox(height: 8),
-          ..._activeTemplate!.identificationFields.map((field) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      field.code,
-                      style: TextStyles.monoSm.copyWith(fontSize: 10, color: AppColors.outline),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      field.label,
-                      style: TextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      field.hint ?? (field.options.isNotEmpty ? field.options.join(', ') : 'Standard spec'),
-                      style: TextStyles.bodySm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth > 550;
+              if (isWide) {
+                final List<Widget> pairedRows = [];
+                for (int i = 0; i < fields.length; i += 2) {
+                  final field1 = fields[i];
+                  final hasSecond = i + 1 < fields.length;
+                  final field2 = hasSecond ? fields[i + 1] : null;
+
+                  pairedRows.add(
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildIdentificationFieldInput(field1)),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: field2 != null
+                                ? _buildIdentificationFieldInput(field2)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }),
+                  );
+                }
+                return Column(children: pairedRows);
+              } else {
+                return Column(
+                  children: fields.map((field) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 14.0),
+                      child: _buildIdentificationFieldInput(field),
+                    );
+                  }).toList(),
+                );
+              }
+            },
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildIdentificationFieldInput(TemplateFieldEntity field) {
+    final hasOptions = field.type == 'select' && field.options.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.secondaryContainer,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                field.code,
+                style: TextStyles.monoSm.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                field.label,
+                style: TextStyles.labelMd.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.onSurface,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (hasOptions)
+          DropdownButtonFormField<String>(
+            key: ValueKey('${_activeTemplate!.id}_${field.code}'),
+            initialValue: _identificationValues[field.code],
+            hint: Text(
+              field.hint ?? 'Select ${field.label}',
+              style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+              overflow: TextOverflow.ellipsis,
+            ),
+            isExpanded: true,
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+            ),
+            items: field.options.map((opt) {
+              return DropdownMenuItem(
+                value: opt,
+                child: Text(opt, style: TextStyles.bodySm, overflow: TextOverflow.ellipsis),
+              );
+            }).toList(),
+            onChanged: (val) {
+              if (val != null) {
+                setState(() => _identificationValues[field.code] = val);
+              }
+            },
+          )
+        else
+          TextFormField(
+            key: ValueKey('${_activeTemplate!.id}_${field.code}'),
+            initialValue: _identificationValues[field.code],
+            keyboardType: field.type == 'number' ? TextInputType.number : TextInputType.text,
+            style: TextStyles.bodySm,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: field.hint ?? 'Enter ${field.label}',
+              hintStyle: TextStyles.bodySm.copyWith(color: AppColors.outline),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+            ),
+            onChanged: (val) => _identificationValues[field.code] = val,
+          ),
+      ],
     );
   }
 
