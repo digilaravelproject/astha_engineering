@@ -39,11 +39,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthOtpSentState) {
+        final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+        if (!isCurrent) return;
+
+        if (state is AuthOtpSentState && !state.isEmailLogin) {
           Navigator.pushNamed(
             context,
             AppRoutes.otpVerification,
-            arguments: state.email,
+            arguments: {
+              'email': state.email,
+              'isEmailLogin': false,
+              'resendAfterSeconds': state.resendAfterSeconds,
+              'debugOtp': state.debugOtp,
+            },
           );
         } else if (state is AuthErrorState) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -75,7 +83,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     label: 'Corporate Email',
                     controller: _emailController,
                     prefixIcon: Icons.email_outlined,
-                    hint: 'e.g., your.name@asthaengineering.in',
+                    hint: 'Enter your corporate email',
                     keyboardType: TextInputType.emailAddress,
                     validator: InputValidators.validateEmail,
                   ),

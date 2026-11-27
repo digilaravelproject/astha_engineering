@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/widgets/country_code_phone_field.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_loader.dart';
+import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
@@ -15,11 +17,13 @@ class InspectionChecklistScreen extends StatefulWidget {
   const InspectionChecklistScreen({super.key, this.initialTemplateId});
 
   @override
-  State<InspectionChecklistScreen> createState() => _InspectionChecklistScreenState();
+  State<InspectionChecklistScreen> createState() =>
+      _InspectionChecklistScreenState();
 }
 
 class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
-  final EquipmentTemplateLocalDataSource _dataSource = EquipmentTemplateLocalDataSourceImpl();
+  final EquipmentTemplateLocalDataSource _dataSource =
+      EquipmentTemplateLocalDataSourceImpl();
   List<EquipmentTemplateEntity> _allTemplates = [];
   EquipmentTemplateEntity? _activeTemplate;
   bool _isLoading = true;
@@ -27,18 +31,32 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
   // Stores responses for checkpoints: checkpointCode -> selectedOption (e.g. "3.1" -> "Ok")
   final Map<String, String> _checkpointResponses = {};
 
+  // Stores responses for checkpoints with custom inputs (e.g. "3.35_kg", "3.36", "3.29_val")
+  final Map<String, String> _checkpointTextResponses = {};
+
   // Stores responses for identification specifications: fieldCode -> text value
   final Map<String, String> _identificationValues = {};
 
-  // Test values
-  bool _visualTestPass = true;
-  String _loadTestKg = '1250';
-  String _dropTestMode = 'Load Test';
+  // Additional statutory information
+  final TextEditingController _additionalInfoController = TextEditingController();
+
+  // Test values for Tower Crane Type of Test
+  String _selectedTestType = ''; // 'visual' or 'load_test'
+  bool _visualTestPass = false;
+  bool _loadTestChecked = false;
+  String _loadTestRadiusM = '';
+  String _loadTestKg = '';
 
   @override
   void initState() {
     super.initState();
     _loadTemplates();
+  }
+
+  @override
+  void dispose() {
+    _additionalInfoController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadTemplates() async {
@@ -48,7 +66,8 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
       setState(() {
         _allTemplates = templates;
-        final targetId = widget.initialTemplateId ?? 'TOWER_CRANE_LUFFING_CRANE';
+        final targetId =
+            widget.initialTemplateId ?? 'TOWER_CRANE_LUFFING_CRANE';
         _activeTemplate = templates.firstWhere(
           (t) => t.id == targetId,
           orElse: () => templates.first,
@@ -63,15 +82,20 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
   void _initResponsesForTemplate(EquipmentTemplateEntity template) {
     _checkpointResponses.clear();
+    _checkpointTextResponses.clear();
     for (final cp in template.checkpoints) {
-      _checkpointResponses[cp.code] = cp.options.first; // Default to Ok / Yes
-    }
-    _identificationValues.clear();
-    for (final field in template.identificationFields) {
-      if (field.options.isNotEmpty) {
-        _identificationValues[field.code] = field.options.first;
+      if (cp.options.isNotEmpty) {
+        _checkpointResponses[cp.code] = cp.options.first;
       }
     }
+    // Dropdowns and text fields start empty by default so user explicitly chooses
+    _identificationValues.clear();
+    _additionalInfoController.clear();
+    _selectedTestType = '';
+    _visualTestPass = false;
+    _loadTestChecked = false;
+    _loadTestRadiusM = '';
+    _loadTestKg = '';
   }
 
   void _switchTemplate(EquipmentTemplateEntity template) {
@@ -104,7 +128,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: CustomAppBar(
         title: _activeTemplate!.name,
-        subtitle: '${_activeTemplate!.documentCode} • Step 1 of 2',
+        subtitle: '${_activeTemplate!.documentCode} • Step 1 of 3',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
@@ -123,8 +147,12 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                       label: Text(
                         template.name,
                         style: TextStyles.labelSm.copyWith(
-                          color: isSelected ? AppColors.onPrimary : AppColors.onSurface,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal,
+                          color: isSelected
+                              ? AppColors.onPrimary
+                              : AppColors.onSurface,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.normal,
                         ),
                       ),
                       selected: isSelected,
@@ -134,7 +162,9 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppSizes.radiusSm),
                         side: BorderSide(
-                          color: isSelected ? AppColors.primary : AppColors.outlineVariant,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.outlineVariant,
                         ),
                       ),
                       onSelected: (selected) {
@@ -170,14 +200,22 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusSm,
+                          ),
                         ),
                         child: Text(
                           _activeTemplate!.documentCode,
-                          style: TextStyles.monoSm.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.bold),
+                          style: TextStyles.monoSm.copyWith(
+                            color: AppColors.onPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -185,11 +223,17 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(Icons.verified_outlined, size: 16, color: AppColors.primaryContainer),
+                      const Icon(
+                        Icons.verified_outlined,
+                        size: 16,
+                        color: AppColors.primaryContainer,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Total $totalItems Checkpoints • $completedItems Evaluated',
-                        style: TextStyles.bodySm.copyWith(color: AppColors.primaryContainer),
+                        style: TextStyles.bodySm.copyWith(
+                          color: AppColors.primaryContainer,
+                        ),
                       ),
                     ],
                   ),
@@ -222,7 +266,8 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
               separatorBuilder: (context, index) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final cp = _activeTemplate!.checkpoints[index];
-                final currentVal = _checkpointResponses[cp.code] ?? cp.options.first;
+                final currentVal = _checkpointResponses[cp.code] ??
+                    (cp.options.isNotEmpty ? cp.options.first : '');
 
                 return Container(
                   padding: const EdgeInsets.all(12),
@@ -238,7 +283,10 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.secondaryContainer,
                               borderRadius: BorderRadius.circular(4),
@@ -254,50 +302,287 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
-                              cp.title,
-                              style: TextStyles.titleMd.copyWith(fontSize: 14),
+                            child: RichText(
+                              text: TextSpan(
+                                text: cp.title,
+                                style: TextStyles.titleMd.copyWith(
+                                  fontSize: 14,
+                                ),
+                                children: [
+                                  if (cp.isRequired)
+                                    const TextSpan(
+                                      text: ' *',
+                                      style: TextStyle(
+                                        color: AppColors.error,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Row(
-                        children: cp.options.map((opt) {
-                          final isSelected = currentVal == opt;
-                          Color activeColor = AppColors.primary;
-                          IconData activeIcon = Icons.check_circle;
+                      if (cp.inputType == 'text') ...[
+                        CustomTextField(
+                          label: '',
+                          hint: cp.inputHint ??
+                              'Enter report reference or details',
+                          initialValue: _checkpointTextResponses[cp.code],
+                          onChanged: (val) =>
+                              _checkpointTextResponses[cp.code] = val,
+                        ),
+                      ] else if (cp.inputType == 'drop_test') ...[
+                        Row(
+                          children: cp.options.map((opt) {
+                            final isSelected = currentVal == opt;
+                            return Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 3),
+                                child: InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _checkpointResponses[cp.code] = opt;
+                                    });
+                                  },
+                                  borderRadius:
+                                      BorderRadius.circular(AppSizes.radiusSm),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? AppColors.primary
+                                              .withValues(alpha: 0.15)
+                                          : AppColors.surfaceContainerLow,
+                                      borderRadius: BorderRadius.circular(
+                                          AppSizes.radiusSm),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : AppColors.outlineVariant,
+                                        width: isSelected ? 1.5 : 1.0,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          isSelected
+                                              ? Icons.check_box
+                                              : Icons.check_box_outline_blank,
+                                          size: 16,
+                                          color: isSelected
+                                              ? AppColors.primary
+                                              : AppColors.outline,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          opt,
+                                          style: TextStyles.labelSm.copyWith(
+                                            color: isSelected
+                                                ? AppColors.primary
+                                                : AppColors.onSurfaceVariant,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 10),
+                        CustomTextField(
+                          label: '',
+                          hint: cp.inputHint ?? 'Drop test weight in kg',
+                          initialValue:
+                              _checkpointTextResponses['${cp.code}_kg'],
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          suffix: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              cp.unit ?? 'kg',
+                              style: TextStyles.labelMd.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                          onChanged: (val) =>
+                              _checkpointTextResponses['${cp.code}_kg'] = val,
+                        ),
+                      ] else if (cp.inputType == 'number') ...[
+                        if (cp.options.isNotEmpty) ...[
+                          Row(
+                            children: cp.options.map((opt) {
+                              final isSelected = currentVal == opt;
+                              Color activeColor = AppColors.primary;
+                              IconData activeIcon = Icons.check_circle;
 
-                          if (opt == 'Ok' || opt == 'Yes') {
-                            activeColor = AppColors.success;
-                            activeIcon = Icons.check_circle_outline;
-                          } else if (opt == 'Not Ok' || opt == 'No') {
-                            activeColor = AppColors.error;
-                            activeIcon = Icons.cancel_outlined;
-                          } else if (opt == 'NA') {
-                            activeColor = AppColors.outline;
-                            activeIcon = Icons.remove_circle_outline;
-                          }
+                              if (opt == 'Ok' || opt == 'Yes') {
+                                activeColor = AppColors.success;
+                                activeIcon = Icons.check_circle_outline;
+                              } else if (opt == 'Not Ok' || opt == 'No') {
+                                activeColor = AppColors.error;
+                                activeIcon = Icons.cancel_outlined;
+                              } else if (opt == 'NA') {
+                                activeColor = AppColors.outline;
+                                activeIcon = Icons.remove_circle_outline;
+                              }
 
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 3),
+                              return Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  child: InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        _checkpointResponses[cp.code] = opt;
+                                      });
+                                    },
+                                    borderRadius: BorderRadius.circular(
+                                      AppSizes.radiusSm,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? activeColor
+                                                .withValues(alpha: 0.15)
+                                            : AppColors.surfaceContainerLow,
+                                        borderRadius: BorderRadius.circular(
+                                          AppSizes.radiusSm,
+                                        ),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? activeColor
+                                              : AppColors.outlineVariant,
+                                          width: isSelected ? 1.5 : 1.0,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            activeIcon,
+                                            size: 14,
+                                            color: isSelected
+                                                ? activeColor
+                                                : AppColors.outline,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            opt,
+                                            style: TextStyles.labelSm.copyWith(
+                                              color: isSelected
+                                                  ? activeColor
+                                                  : AppColors
+                                                      .onSurfaceVariant,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        CustomTextField(
+                          label: '',
+                          hint: cp.inputHint ??
+                              'Enter load test in kg',
+                          initialValue:
+                              _checkpointTextResponses['${cp.code}_val'],
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          suffix: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              cp.unit ?? 'kg',
+                              style: TextStyles.labelMd.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                          onChanged: (val) =>
+                              _checkpointTextResponses['${cp.code}_val'] = val,
+                        ),
+                      ] else if (cp.options.isNotEmpty) ...[
+                        Row(
+                          children: cp.options.map((opt) {
+                            final isSelected = currentVal == opt;
+                            Color activeColor = AppColors.primary;
+                            IconData activeIcon = Icons.check_circle;
+
+                            if (opt == 'Ok' || opt == 'Yes') {
+                              activeColor = AppColors.success;
+                              activeIcon = Icons.check_circle_outline;
+                            } else if (opt == 'Not Ok' || opt == 'No') {
+                              activeColor = AppColors.error;
+                              activeIcon = Icons.cancel_outlined;
+                            } else if (opt == 'NA') {
+                              activeColor = AppColors.outline;
+                              activeIcon = Icons.remove_circle_outline;
+                            }
+
+                            return Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
                               child: InkWell(
                                 onTap: () {
                                   setState(() {
                                     _checkpointResponses[cp.code] = opt;
                                   });
                                 },
-                                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusSm,
+                                ),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? activeColor.withValues(alpha: 0.15)
                                         : AppColors.surfaceContainerLow,
-                                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                                    borderRadius: BorderRadius.circular(
+                                      AppSizes.radiusSm,
+                                    ),
                                     border: Border.all(
-                                      color: isSelected ? activeColor : AppColors.outlineVariant,
+                                      color: isSelected
+                                          ? activeColor
+                                          : AppColors.outlineVariant,
                                       width: isSelected ? 1.5 : 1.0,
                                     ),
                                   ),
@@ -307,14 +592,20 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                                       Icon(
                                         activeIcon,
                                         size: 14,
-                                        color: isSelected ? activeColor : AppColors.outline,
+                                        color: isSelected
+                                            ? activeColor
+                                            : AppColors.outline,
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
                                         opt,
                                         style: TextStyles.labelSm.copyWith(
-                                          color: isSelected ? activeColor : AppColors.onSurfaceVariant,
-                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                          color: isSelected
+                                              ? activeColor
+                                              : AppColors.onSurfaceVariant,
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
                                         ),
                                       ),
                                     ],
@@ -326,10 +617,73 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                         }).toList(),
                       ),
                     ],
+                  ],
+                ),
+              );
+            },
+          ),
+
+            // Additional Statutory Information Section (e.g. for Hoist & Cradles)
+            if (_activeTemplate!.additionalInfo.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ..._activeTemplate!.additionalInfo.map((field) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(AppSizes.gutterLg),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.note_alt_outlined,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                text: field.label,
+                                style: TextStyles.titleMd.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: AppColors.onSurface,
+                                ),
+                                children: [
+                                  if (field.isRequired)
+                                    const TextSpan(
+                                      text: ' *',
+                                      style: TextStyle(
+                                        color: AppColors.error,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      CustomTextField(
+                        label: '',
+                        controller: _additionalInfoController,
+                        maxLines: 3,
+                        hint: field.hint ??
+                            'Enter any additional site observations or notes...',
+                        isRequired: field.isRequired,
+                      ),
+                    ],
                   ),
                 );
-              },
-            ),
+              }),
+            ],
             const SizedBox(height: 20),
 
             // 6. Test Verification Section
@@ -338,17 +692,25 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
             // 7. Proceed Button
             CustomButton(
-              text: 'Save & Proceed to Overall Condition (Step 2 of 2)',
+              text: 'Save & Proceed to Overall Condition (Step 2 of 3)',
               icon: Icons.assignment_turned_in_outlined,
               onPressed: () {
-                debugPrint('Evaluated $_loadTestKg kg on ${_activeTemplate!.name}');
+                debugPrint(
+                  'Evaluated $_loadTestKg kg on ${_activeTemplate!.name}',
+                );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('${_activeTemplate!.name} checklist evaluated successfully!'),
+                    content: Text(
+                      '${_activeTemplate!.name} checklist evaluated successfully!',
+                    ),
                     backgroundColor: AppColors.success,
                   ),
                 );
-                Navigator.pushNamed(context, AppRoutes.officerOverallCondition);
+                Navigator.pushNamed(
+                  context,
+                  AppRoutes.officerOverallCondition,
+                  arguments: _activeTemplate,
+                );
               },
             ),
           ],
@@ -361,148 +723,238 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
     final fields = _activeTemplate!.identificationFields;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSizes.gutterLg),
+      padding: const EdgeInsets.all(AppSizes.gutterLg),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
         border: Border.all(color: AppColors.outlineVariant),
-      ),
-      child: ExpansionTile(
-        initiallyExpanded: true,
-        tilePadding: EdgeInsets.zero,
-        title: Row(
-          children: [
-            const Icon(Icons.assignment_outlined, size: 20, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'Equipment Technical Specs',
-              style: TextStyles.titleMd.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        subtitle: Text(
-          '${fields.length} editable specification fields from audit sheet',
-          style: TextStyles.bodySm.copyWith(color: AppColors.outline),
-        ),
-        children: [
-          const Divider(),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth > 550;
-              if (isWide) {
-                final List<Widget> pairedRows = [];
-                for (int i = 0; i < fields.length; i += 2) {
-                  final field1 = fields[i];
-                  final hasSecond = i + 1 < fields.length;
-                  final field2 = hasSecond ? fields[i + 1] : null;
-
-                  pairedRows.add(
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildIdentificationFieldInput(field1)),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: field2 != null
-                                ? _buildIdentificationFieldInput(field2)
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                return Column(children: pairedRows);
-              } else {
-                return Column(
-                  children: fields.map((field) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 14.0),
-                      child: _buildIdentificationFieldInput(field),
-                    );
-                  }).toList(),
-                );
-              }
-            },
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: true,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(top: 8),
+          title: Row(
+            children: [
+              const Icon(
+                Icons.precision_manufacturing_outlined,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Equipment Technical Specs',
+                  style: TextStyles.titleMd.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                ),
+                child: Text(
+                  '${fields.length} Specifications',
+                  style: TextStyles.labelSm.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4.0),
+            child: Text(
+              '${fields.length} dynamic specification fields from audit sheet',
+              style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+            ),
+          ),
+          children: [
+            const Divider(height: 1),
+            const SizedBox(height: 14),
+            ...fields.map((field) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: _buildIdentificationFieldInput(field),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
 
+  TextInputType _resolveKeyboardType(TemplateFieldEntity field) {
+    final kType = (field.inputType ?? field.keyboardType ?? field.type).toLowerCase();
+    switch (kType) {
+      case 'number':
+      case 'numeric':
+      case 'decimal':
+        return const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: false,
+        );
+      case 'phone':
+      case 'tel':
+      case 'mobile':
+        return TextInputType.phone;
+      case 'date':
+      case 'datetime':
+        return TextInputType.datetime;
+      case 'email':
+        return TextInputType.emailAddress;
+      case 'multiline':
+        return TextInputType.multiline;
+      default:
+        return TextInputType.text;
+    }
+  }
+
   Widget _buildIdentificationFieldInput(TemplateFieldEntity field) {
     final hasOptions = field.type == 'select' && field.options.isNotEmpty;
+    final labelText = '${field.code}  ${field.label}';
+    final isDateField =
+        (field.keyboardType ?? field.type).toLowerCase() == 'date';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.secondaryContainer,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                field.code,
-                style: TextStyles.monoSm.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
+    if (hasOptions) {
+      final currentValue = _identificationValues[field.code];
+      final validValue =
+          (currentValue != null && field.options.contains(currentValue))
+          ? currentValue
+          : null;
+      final isSelected = validValue != null;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: RichText(
+                  text: TextSpan(
+                    text: labelText,
+                    style: TextStyles.labelMd.copyWith(
+                      color: AppColors.onSurface,
+                    ),
+                    children: [
+                      if (field.isRequired)
+                        const TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: AppColors.error,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                field.label,
-                style: TextStyles.labelMd.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.onSurface,
+              if (isSelected)
+                InkWell(
+                  onTap: () =>
+                      setState(() => _identificationValues.remove(field.code)),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: Text(
+                      'Clear',
+                      style: TextStyles.labelSm.copyWith(
+                        color: AppColors.error,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        if (hasOptions)
+            ],
+          ),
+          const SizedBox(height: 6),
           DropdownButtonFormField<String>(
-            key: ValueKey('${_activeTemplate!.id}_${field.code}'),
-            initialValue: _identificationValues[field.code],
+            key: ValueKey(
+              '${_activeTemplate!.id}_${field.code}_${validValue ?? 'empty'}',
+            ),
+            initialValue: validValue,
             hint: Text(
               field.hint ?? 'Select ${field.label}',
-              style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+              style: TextStyles.bodyMd.copyWith(color: AppColors.outline),
               overflow: TextOverflow.ellipsis,
             ),
             isExpanded: true,
+            style: TextStyles.bodyMd.copyWith(
+              color: isSelected ? AppColors.primary : AppColors.onSurface,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+            icon: Icon(
+              Icons.keyboard_arrow_down,
+              color: isSelected ? AppColors.primary : AppColors.outline,
+            ),
+            dropdownColor: AppColors.surface,
             decoration: InputDecoration(
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               filled: true,
-              fillColor: AppColors.surfaceContainerLow,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
-              ),
+              fillColor: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.04)
+                  : AppColors.surface,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
+                borderSide: BorderSide(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.outlineVariant,
+                  width: isSelected ? 1.5 : 1.0,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 2.0,
+                ),
               ),
             ),
             items: field.options.map((opt) {
+              final isItemChosen = opt == validValue;
               return DropdownMenuItem(
                 value: opt,
-                child: Text(opt, style: TextStyles.bodySm, overflow: TextOverflow.ellipsis),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        opt,
+                        style: TextStyles.bodyMd.copyWith(
+                          color: isItemChosen
+                              ? AppColors.primary
+                              : AppColors.onSurface,
+                          fontWeight: isItemChosen
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (isItemChosen)
+                      const Icon(
+                        Icons.check_circle,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                  ],
+                ),
               );
             }).toList(),
             onChanged: (val) {
@@ -510,42 +962,86 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                 setState(() => _identificationValues[field.code] = val);
               }
             },
-          )
-        else
-          TextFormField(
-            key: ValueKey('${_activeTemplate!.id}_${field.code}'),
-            initialValue: _identificationValues[field.code],
-            keyboardType: field.type == 'number' ? TextInputType.number : TextInputType.text,
-            style: TextStyles.bodySm,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: field.hint ?? 'Enter ${field.label}',
-              hintStyle: TextStyles.bodySm.copyWith(color: AppColors.outline),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              filled: true,
-              fillColor: AppColors.surfaceContainerLow,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.outlineVariant),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-              ),
-            ),
-            onChanged: (val) => _identificationValues[field.code] = val,
           ),
-      ],
+        ],
+      );
+    }
+
+    final isPhoneField =
+        (field.inputType ?? field.type).toLowerCase() == 'phone' ||
+        (field.inputType ?? field.type).toLowerCase() == 'tel' ||
+        (field.inputType ?? field.type).toLowerCase() == 'mobile';
+
+    if (isPhoneField) {
+      return CountryCodePhoneField(
+        key: ValueKey(
+          '${_activeTemplate!.id}_${field.code}_${_identificationValues[field.code] ?? 'empty'}',
+        ),
+        label: labelText,
+        isRequired: field.isRequired,
+        hint: field.hint ?? 'Enter ${field.label}',
+        initialValue: _identificationValues[field.code],
+        onChanged: (val) {
+          _identificationValues[field.code] = val;
+        },
+      );
+    }
+
+    return CustomTextField(
+      key: ValueKey(
+        '${_activeTemplate!.id}_${field.code}_${_identificationValues[field.code] ?? 'empty'}',
+      ),
+      label: labelText,
+      isRequired: field.isRequired,
+      hint: field.hint ?? 'Enter ${field.label}',
+      initialValue: _identificationValues[field.code],
+      keyboardType: _resolveKeyboardType(field),
+      suffix: isDateField
+          ? IconButton(
+              icon: const Icon(
+                Icons.calendar_month,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              onPressed: () async {
+                final now = DateTime.now();
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: now,
+                  firstDate: DateTime(1990),
+                  lastDate: DateTime(2035),
+                );
+                if (picked != null) {
+                  final formatted =
+                      '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+                  setState(() => _identificationValues[field.code] = formatted);
+                }
+              },
+            )
+          : null,
+      onChanged: (val) {
+        _identificationValues[field.code] = val;
+      },
     );
   }
 
   Widget _buildSpecializedTestCard() {
+    if (_activeTemplate == null || _activeTemplate!.tests.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final bool isSingleSelection =
+        _activeTemplate!.testSelectionMode != 'multiple';
+
+    final bool isVisualSelected = isSingleSelection
+        ? _selectedTestType == 'visual'
+        : _visualTestPass;
+    final bool isLoadTestSelected = isSingleSelection
+        ? _selectedTestType == 'load_test'
+        : _loadTestChecked;
+
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSizes.gutterLg),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
@@ -558,83 +1054,216 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
             children: [
               const Icon(Icons.speed, size: 20, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text(
-                'Functional & Load Testing',
-                style: TextStyles.titleMd.copyWith(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'Type of Test',
+                  style: TextStyles.titleMd.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  isSingleSelection ? 'Single Choice' : 'Multi Choice',
+                  style: TextStyles.monoSm.copyWith(
+                    fontSize: 10,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          if (_activeTemplate!.id == 'TOWER_CRANE_LUFFING_CRANE') ...[
-            Row(
-              children: [
-                Checkbox(
-                  value: _visualTestPass,
-                  onChanged: (val) => setState(() => _visualTestPass = val ?? true),
-                  activeColor: AppColors.primary,
+          Row(
+            children: [
+              // Option 1: Visual.
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSingleSelection) {
+                      _selectedTestType = 'visual';
+                      _visualTestPass = true;
+                      _loadTestChecked = false;
+                    } else {
+                      _visualTestPass = !_visualTestPass;
+                    }
+                  });
+                },
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isVisualSelected
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                    border: Border.all(
+                      color: isVisualSelected
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isVisualSelected
+                            ? (isSingleSelection
+                                ? Icons.radio_button_checked
+                                : Icons.check_box)
+                            : (isSingleSelection
+                                ? Icons.radio_button_unchecked
+                                : Icons.check_box_outline_blank),
+                        size: 18,
+                        color: isVisualSelected
+                            ? AppColors.primary
+                            : AppColors.outline,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Visual.',
+                        style: TextStyles.titleMd.copyWith(
+                          fontSize: 15,
+                          fontWeight: isVisualSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isVisualSelected
+                              ? AppColors.primary
+                              : AppColors.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text('Visual Test Verified', style: TextStyles.bodyMd),
-              ],
-            ),
+              ),
+              const SizedBox(width: 16),
+
+              // Option 2: Load Test
+              InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSingleSelection) {
+                      _selectedTestType = 'load_test';
+                      _loadTestChecked = true;
+                      _visualTestPass = false;
+                    } else {
+                      _loadTestChecked = !_loadTestChecked;
+                    }
+                  });
+                },
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isLoadTestSelected
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : AppColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                    border: Border.all(
+                      color: isLoadTestSelected
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isLoadTestSelected
+                            ? (isSingleSelection
+                                ? Icons.radio_button_checked
+                                : Icons.check_box)
+                            : (isSingleSelection
+                                ? Icons.radio_button_unchecked
+                                : Icons.check_box_outline_blank),
+                        size: 18,
+                        color: isLoadTestSelected
+                            ? AppColors.primary
+                            : AppColors.outline,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Load Test',
+                        style: TextStyles.titleMd.copyWith(
+                          fontSize: 15,
+                          fontWeight: isLoadTestSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isLoadTestSelected
+                              ? AppColors.primary
+                              : AppColors.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (isLoadTestSelected) ...[
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: TextFormField(
-                    initialValue: '1250',
-                    decoration: const InputDecoration(
-                      labelText: 'Load Test (kg)',
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: CustomTextField(
+                    label: 'Radius / Distance',
+                    hint: 'Enter radius / distance',
+                    initialValue: _loadTestRadiusM,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    keyboardType: TextInputType.number,
+                    suffix: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Text(
+                        'M',
+                        style: TextStyles.labelMd.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    onChanged: (val) => _loadTestRadiusM = val,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: CustomTextField(
+                    label: 'Load Weight',
+                    hint: 'Enter load weight',
+                    initialValue: _loadTestKg,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    suffix: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Text(
+                        'kg',
+                        style: TextStyles.labelMd.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                     onChanged: (val) => _loadTestKg = val,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextFormField(
-                    initialValue: '45.0',
-                    decoration: const InputDecoration(
-                      labelText: 'Radius / Distance (M)',
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    ),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
               ],
-            ),
-          ] else if (_activeTemplate!.id == 'PASSENGER_MATERIAL_HOIST') ...[
-            Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('Load Drop Test'),
-                  selected: _dropTestMode == 'Load Test',
-                  onSelected: (sel) => setState(() => _dropTestMode = 'Load Test'),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('No-Load Drop Test'),
-                  selected: _dropTestMode == 'No Load',
-                  onSelected: (sel) => setState(() => _dropTestMode = 'No Load'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            TextFormField(
-              initialValue: '2000',
-              decoration: const InputDecoration(
-                labelText: 'Drop Test Load Weight (kg)',
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              ),
-              keyboardType: TextInputType.number,
-            ),
-          ] else ...[
-            TextFormField(
-              initialValue: '630',
-              decoration: const InputDecoration(
-                labelText: 'Platform Load Test (kg)',
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              ),
-              keyboardType: TextInputType.number,
             ),
           ],
         ],

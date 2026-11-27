@@ -5,6 +5,7 @@ import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/utils/input_validators.dart';
+import 'package:astha_engineering/core/widgets/country_code_phone_field.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
@@ -20,15 +21,16 @@ class AdminSignupScreen extends StatefulWidget {
 
 class _AdminSignupScreenState extends State<AdminSignupScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController(text: 'Vikramaditya Deshmukh');
-  final _companyController = TextEditingController(text: 'Astha Engineering Solutions Pvt. Ltd.');
-  final _employeeCodeController = TextEditingController(text: 'AE-ADM-024');
-  final _emailController = TextEditingController(text: 'vikram.admin@asthaengineering.in');
-  final _phoneController = TextEditingController(text: '+91 98200 12345');
-  final _passwordController = TextEditingController(text: 'Astha@2026');
-  final _confirmPasswordController = TextEditingController(text: 'Astha@2026');
+  final _nameController = TextEditingController();
+  final _companyController = TextEditingController();
+  final _employeeCodeController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  String _selectedCountryCode = '+91';
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
-  bool _agreeToTerms = true;
+  bool _agreeToTerms = false;
 
   @override
   void dispose() {
@@ -71,8 +73,12 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
             companyName: _companyController.text.trim(),
             employeeCode: _employeeCodeController.text.trim(),
             email: _emailController.text.trim(),
-            phone: _phoneController.text.trim(),
+            phone: CountryCodePhoneField.formatWithCode(
+              _selectedCountryCode,
+              _phoneController.text,
+            ),
             password: _passwordController.text,
+            termsAccepted: _agreeToTerms,
           ),
         );
   }
@@ -188,7 +194,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Full Name
                           CustomTextField(
                             label: 'Full Name',
-                            hint: 'e.g. Vikramaditya Deshmukh',
+                            hint: 'Enter your full name',
                             controller: _nameController,
                             prefixIcon: Icons.person_outline,
                             validator: (val) => InputValidators.validateRequired(val, 'Full Name'),
@@ -198,7 +204,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Organization
                           CustomTextField(
                             label: 'Enterprise / Plant Name',
-                            hint: 'e.g. Astha Engineering Pvt Ltd',
+                            hint: 'Enter enterprise / plant name',
                             controller: _companyController,
                             prefixIcon: Icons.business_outlined,
                             validator: (val) => InputValidators.validateRequired(val, 'Enterprise Name'),
@@ -208,7 +214,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Employee Code
                           CustomTextField(
                             label: 'Admin Employee / License Code',
-                            hint: 'e.g. AE-ADM-024',
+                            hint: 'Enter employee / license code',
                             controller: _employeeCodeController,
                             prefixIcon: Icons.badge_outlined,
                             validator: (val) => InputValidators.validateRequired(val, 'Employee Code'),
@@ -218,7 +224,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Official Email
                           CustomTextField(
                             label: 'Official Work Email',
-                            hint: 'admin@asthaengineering.in',
+                            hint: 'Enter your work email',
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             prefixIcon: Icons.email_outlined,
@@ -227,12 +233,12 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           const SizedBox(height: 14),
 
                           // Phone Number
-                          CustomTextField(
+                          CountryCodePhoneField(
                             label: 'Contact Number',
-                            hint: '+91 98200 12345',
+                            hint: 'Enter your contact number',
                             controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            prefixIcon: Icons.phone_outlined,
+                            initialCountryCode: _selectedCountryCode,
+                            onCountryChanged: (code) => _selectedCountryCode = code,
                             validator: InputValidators.validatePhone,
                           ),
                           const SizedBox(height: 14),
@@ -240,7 +246,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Password
                           CustomTextField(
                             label: 'Master Password',
-                            hint: '••••••••',
+                            hint: 'Enter master password',
                             controller: _passwordController,
                             isPassword: true,
                             prefixIcon: Icons.lock_outline,
@@ -251,7 +257,7 @@ class _AdminSignupScreenState extends State<AdminSignupScreen> {
                           // Confirm Password
                           CustomTextField(
                             label: 'Confirm Password',
-                            hint: '••••••••',
+                            hint: 'Re-enter password',
                             controller: _confirmPasswordController,
                             isPassword: true,
                             prefixIcon: Icons.lock_reset_outlined,

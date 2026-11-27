@@ -1,34 +1,72 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const String baseUrl = 'https://api.asthaengineering.com/v1';
+  static const String baseUrl =
+      'https://terrific-lemonchiffon-dragonfly-40.hostingersite.com/api';
 
-  // Auth
+  // ==================== Common ====================
+  // Shared Authentication & Profile Endpoints (Admin / Officer / Customer)
   static const String login = '/auth/login';
-  static const String forgotPassword = '/auth/forgot-password';
-  static const String verifyOtp = '/auth/verify-otp';
-  static const String resetPassword = '/auth/reset-password';
-  static const String refreshToken = '/auth/refresh-token';
+  static const String me = '/me';
+  static const String forgotPassword = '/admin/auth/forgot-password';
+  static const String passwordVerifyOtp = '/admin/auth/password/verify-otp';
+  static const String passwordResendOtp = '/admin/auth/password/resend-otp';
+  static const String passwordReset = '/admin/auth/password/reset';
+  static const String emailLogin = '/admin/auth/email-login';
+  static const String emailLoginVerifyOtp = '/admin/auth/email-login/verify-otp';
+  static const String emailLoginResendOtp = '/admin/auth/email-login/resend-otp';
+  static const String logout = '/admin/auth/logout';
+  static const String states = '/states';
 
-  // Admin
-  static const String adminDashboard = '/admin/dashboard';
-  static const String customers = '/admin/customers';
-  static const String sites = '/admin/sites';
-  static const String equipment = '/admin/equipment';
-  static const String officers = '/admin/officers';
-  static const String inspections = '/admin/inspections';
-  static const String assignments = '/admin/assignments';
-  static const String reports = '/admin/reports';
+  // Notifications (Common for Admin, Officer, Customer)
+  static const String notifications = '/notifications';
+  static String notificationDetails(String id) => '/notifications/$id';
+  static String notificationMarkRead(String id) => '/notifications/$id/read';
+  static const String notificationMarkAllRead = '/notifications/read-all';
 
-  // Officer
-  static const String officerDashboard = '/officer/dashboard';
-  static const String officerInspections = '/officer/inspections';
-  static const String submitInspection = '/officer/inspections/submit';
-  static const String syncOffline = '/officer/inspections/sync';
+  // ==================== Admin ====================
+  // Auth & Profile
+  static const String adminSignup = '/admin/auth/signup';
+  static const String adminProfile = '/admin/profile';
+  static const String adminPassword = '/admin/password';
+  static const String adminPreferences = '/admin/preferences';
 
-  // Customer
-  static const String customerDashboard = '/customer/dashboard';
-  static const String customerSites = '/customer/sites';
-  static const String customerEquipment = '/customer/equipment';
-  static const String customerReports = '/customer/reports';
+  // Staff (Inspection Officers)
+  static const String adminStaffList = '/admin/staff';
+  static const String adminStaffAdd = '/admin/staff';
+  static const String adminStaffSearch = '/admin/staff/search';
+  static String adminStaffDetails(String id) => '/admin/staff/$id';
+  static String adminStaffUpdate(String id) => '/admin/staff/$id';
+  static String adminStaffUpdateImage(String id) => '/admin/staff/$id';
+  static String adminStaffDelete(String id) => '/admin/staff/$id';
+
+  // Customers
+  static const String adminCustomerList = '/admin/customers';
+  static const String adminCustomerAdd = '/admin/customers';
+  static const String adminCustomerSearch = '/admin/customers/search';
+  static String adminCustomerDetails(String id) => '/admin/customers/$id';
+  static String adminCustomerUpdate(String id) => '/admin/customers/$id';
+  static String adminCustomerDelete(String id) => '/admin/customers/$id';
+  // Temporary target until '/admin/customers/$id/sites' is deployed on server.
+  static String adminCustomerSites(String id) => '/admin/sites';
+
+  // Sites
+  static const String adminSiteList = '/admin/sites';
+  static const String adminSiteAdd = '/admin/sites';
+  static const String adminSiteSearch = '/admin/sites/search';
+  static String adminSiteDetails(String id) => '/admin/sites/$id';
+  static String adminSiteUpdate(String id) => '/admin/sites/$id';
+  static String adminSiteDelete(String id) => '/admin/sites/$id';
+
+  // Notifications (Aliases pointing to Common Notifications)
+  static const String adminNotificationList = notifications;
+  static String adminNotificationDetails(String id) => notificationDetails(id);
+  static String adminNotificationMarkRead(String id) => notificationMarkRead(id);
+  static const String adminNotificationMarkAllRead = notificationMarkAllRead;
+
+  // ==================== Customer ====================
+  // Customer uses Common `/auth/login` with account_type: "customer"
+
+  // ==================== Officer ====================
+  // Officer uses Common `/auth/login` with account_type: "officer"
 }

@@ -25,10 +25,10 @@ class _EditEquipmentScreenState extends State<EditEquipmentScreen> {
   void initState() {
     super.initState();
     final eq = widget.equipment;
-    _nameController = TextEditingController(text: eq?.name ?? 'Rotary Screw Compressor');
-    _codeController = TextEditingController(text: eq?.equipmentCode ?? 'AE-EQ-1042');
-    _serialController = TextEditingController(text: eq?.serialNumber ?? 'RSC-2024-8841');
-    _manufacturerController = TextEditingController(text: eq?.manufacturer ?? 'Atlas Copco India Ltd.');
+    _nameController = TextEditingController(text: eq?.name ?? '');
+    _codeController = TextEditingController(text: eq?.equipmentCode ?? '');
+    _serialController = TextEditingController(text: eq?.serialNumber ?? '');
+    _manufacturerController = TextEditingController(text: eq?.manufacturer ?? '');
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,8 +15,8 @@ import 'package:astha_engineering/features/admin/inspections/domain/entities/ins
 import 'package:astha_engineering/features/admin/inspections/domain/repositories/inspection_repository.dart';
 import 'package:astha_engineering/features/admin/reports/domain/entities/report_entity.dart';
 import 'package:astha_engineering/features/admin/reports/domain/repositories/report_repository.dart';
-import 'package:astha_engineering/features/admin/notifications/domain/entities/notification_entity.dart';
-import 'package:astha_engineering/features/admin/notifications/domain/repositories/notification_repository.dart';
+import 'package:astha_engineering/features/common/notifications/domain/entities/notification_entity.dart';
+import 'package:astha_engineering/features/common/notifications/domain/repositories/notification_repository.dart';
 
 // EVENTS
 abstract class AdminEvent extends Equatable {
@@ -23,7 +25,15 @@ abstract class AdminEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadAdminDashboardEvent extends AdminEvent {}
+class LoadAdminDashboardEvent extends AdminEvent {
+  final bool refresh;
+  final Completer<void>? completer;
+
+  const LoadAdminDashboardEvent({this.refresh = false, this.completer});
+
+  @override
+  List<Object?> get props => [refresh];
+}
 
 class CreateCustomerEvent extends AdminEvent {
   final CustomerEntity customer;
@@ -87,6 +97,7 @@ class AdminLoadedState extends AdminState {
   final List<InspectionEntity> inspections;
   final List<ReportEntity> reports;
   final List<NotificationItemEntity> notifications;
+  final int unreadNotificationsCount;
 
   const AdminLoadedState({
     required this.customers,
@@ -96,10 +107,20 @@ class AdminLoadedState extends AdminState {
     required this.inspections,
     required this.reports,
     required this.notifications,
+    this.unreadNotificationsCount = 0,
   });
 
   @override
-  List<Object?> get props => [customers, sites, equipment, officers, inspections, reports, notifications];
+  List<Object?> get props => [
+        customers,
+        sites,
+        equipment,
+        officers,
+        inspections,
+        reports,
+        notifications,
+        unreadNotificationsCount,
+      ];
 
   AdminLoadedState copyWith({
     List<CustomerEntity>? customers,
@@ -109,6 +130,7 @@ class AdminLoadedState extends AdminState {
     List<InspectionEntity>? inspections,
     List<ReportEntity>? reports,
     List<NotificationItemEntity>? notifications,
+    int? unreadNotificationsCount,
   }) {
     return AdminLoadedState(
       customers: customers ?? this.customers,
@@ -118,6 +140,8 @@ class AdminLoadedState extends AdminState {
       inspections: inspections ?? this.inspections,
       reports: reports ?? this.reports,
       notifications: notifications ?? this.notifications,
+      unreadNotificationsCount:
+          unreadNotificationsCount ?? this.unreadNotificationsCount,
     );
   }
 }
@@ -149,8 +173,10 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
     required this.notificationRepository,
   }) : super(AdminInitialState()) {
     on<LoadAdminDashboardEvent>((event, emit) async {
-      emit(AdminLoadingState());
       try {
+        if (!event.refresh || state is! AdminLoadedState) {
+          emit(AdminLoadingState());
+        }
         final customersRes = await customerRepository.getCustomers();
         final sitesRes = await siteRepository.getSites();
         final equipmentRes = await equipmentRepository.getEquipment();
@@ -167,9 +193,16 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
           inspections: inspectionsRes.inspections,
           reports: reportsRes.reports,
           notifications: notifsRes.notifications,
+          unreadNotificationsCount: notifsRes.unreadCount,
         ));
       } catch (e) {
-        emit(AdminErrorState(e.toString()));
+        if (!event.refresh || state is! AdminLoadedState) {
+          emit(AdminErrorState(e.toString()));
+        }
+      } finally {
+        if (event.completer?.isCompleted == false) {
+          event.completer?.complete();
+        }
       }
     });
 

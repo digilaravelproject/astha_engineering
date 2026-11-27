@@ -1,51 +1,93 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/widgets/country_code_phone_field.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
+import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class DigitalSignatureScreen extends StatefulWidget {
-  const DigitalSignatureScreen({super.key});
+  final EquipmentTemplateEntity? template;
+
+  const DigitalSignatureScreen({super.key, this.template});
 
   @override
   State<DigitalSignatureScreen> createState() => _DigitalSignatureScreenState();
 }
 
+class _SignatureItemState {
+  final TemplateSignatureEntity config;
+  final TextEditingController nameController;
+  final TextEditingController designationController;
+  final TextEditingController phoneController;
+  final List<Offset?> points = [];
+  bool isSigned = false;
+
+  _SignatureItemState({required this.config})
+      : nameController = TextEditingController(),
+        designationController = TextEditingController(),
+        phoneController = TextEditingController();
+
+  void dispose() {
+    nameController.dispose();
+    designationController.dispose();
+    phoneController.dispose();
+  }
+}
+
 class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
-  // Customer / Witness Controllers
-  final _customerNameController = TextEditingController(text: 'Anand Sharma');
-  final _customerDesignationController = TextEditingController(text: 'Plant Maintenance Lead (EHS)');
-  final _customerPhoneController = TextEditingController(text: '+91 98221 00456');
+  final EquipmentTemplateLocalDataSource _dataSource = EquipmentTemplateLocalDataSourceImpl();
+  List<_SignatureItemState> _signatureItems = [];
+  bool _isLoading = true;
 
-  // Inspector / Officer Controllers
-  final _inspectorNameController = TextEditingController(text: 'Rajesh Nair');
-  final _inspectorIdController = TextEditingController(text: 'ASLE-OFF-018 • Senior Safety Auditor');
-  final _auditDateController = TextEditingController(
-    text: '27 Nov 2026, 01:25 AM IST (GPS Locked)',
-  );
+  @override
+  void initState() {
+    super.initState();
+    _loadSignatures();
+  }
 
-  // Signatures State
-  final List<Offset?> _customerSignaturePoints = [];
-  final List<Offset?> _inspectorSignaturePoints = [];
+  Future<void> _loadSignatures() async {
+    List<TemplateSignatureEntity> configs = [];
+    if (widget.template != null && widget.template!.signatures.isNotEmpty) {
+      configs = widget.template!.signatures;
+    } else {
+      try {
+        final templates = await _dataSource.loadTemplates();
+        if (templates.isNotEmpty && templates.first.signatures.isNotEmpty) {
+          configs = templates.first.signatures;
+        }
+      } catch (_) {}
+    }
 
-  bool _customerSigned = false;
-  bool _inspectorSigned = false;
+    if (configs.isEmpty) {
+      configs = EquipmentTemplateEntity.defaultSignatures;
+    }
+
+    // Filter to only visible signatures per user requirement: "vible or not visible"
+    final visible = configs.where((c) => c.isVisible).toList();
+
+    if (mounted) {
+      setState(() {
+        _signatureItems = visible.map((c) => _SignatureItemState(config: c)).toList();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
-    _customerNameController.dispose();
-    _customerDesignationController.dispose();
-    _customerPhoneController.dispose();
-    _inspectorNameController.dispose();
-    _inspectorIdController.dispose();
-    _auditDateController.dispose();
+    for (final item in _signatureItems) {
+      item.dispose();
+    }
     super.dispose();
   }
 
-  // Opens either Full-Screen Signature Screen or Bottom Sheet
+  // Opens Dedicated Full-Screen Signature Page
   void _openFullScreenSignature({
     required String title,
     required String signerName,
@@ -68,346 +110,112 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
     );
   }
 
-  void _openSignatureBottomSheet({
-    required String title,
-    required String signerName,
-    required String role,
-    required List<Offset?> currentPoints,
-    required Function(List<Offset?> points, bool autoSealed) onSave,
-  }) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return _SignatureBottomSheetWidget(
-          title: title,
-          signerName: signerName,
-          role: role,
-          initialPoints: currentPoints,
-          onSave: (points, autoSealed) {
-            onSave(points, autoSealed);
-            Navigator.pop(ctx);
-          },
-          onExpandFullScreen: () {
-            Navigator.pop(ctx);
-            _openFullScreenSignature(
-              title: title,
-              signerName: signerName,
-              role: role,
-              currentPoints: currentPoints,
-              onSave: onSave,
-            );
-          },
-        );
-      },
+  void _handleProceed() {
+    // Check if any visible signature has isRequired == true and is not signed
+    final missingRequired = _signatureItems
+        .where((s) => s.config.isVisible && s.config.isRequired && !s.isSigned)
+        .toList();
+
+    if (missingRequired.isNotEmpty) {
+      final names = missingRequired.map((s) => s.config.title).join(', ');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please provide signature for: $names'),
+          backgroundColor: AppColors.warning,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Sign-off recorded successfully!'),
+        backgroundColor: AppColors.success,
+        duration: Duration(milliseconds: 900),
+      ),
+    );
+    Navigator.pushNamed(
+      context,
+      AppRoutes.officerInspectionSummary,
+      arguments: widget.template,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final docCode = widget.template?.documentCode ?? 'ASLE-STATUTORY';
+
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
-      appBar: const CustomAppBar(
+      appBar: CustomAppBar(
         title: 'Sign-off & Digital Signatures',
-        subtitle: 'Step 3 of 3 • Customer & Inspector Verification',
+        subtitle: '$docCode • Step 3 of 3',
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.pageMargin),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Customer / Witness Section
-              _buildSectionCard(
-                title: '1. Customer / Site Witness Endorsement',
-                icon: Icons.person_outline,
-                badgeLabel: _customerSigned ? 'Signed' : 'Signature Required',
-                badgeColor: _customerSigned ? AppColors.success : AppColors.warning,
-                children: [
-                  CustomTextField(
-                    label: 'Witness / Representative Full Name',
-                    controller: _customerNameController,
-                  ),
-                  const SizedBox(height: 12),
-                  CustomTextField(
-                    label: 'Official Designation & Department',
-                    controller: _customerDesignationController,
-                  ),
-                  const SizedBox(height: 12),
-                  CustomTextField(
-                    label: 'Mobile Contact Number',
-                    controller: _customerPhoneController,
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Customer Digital Signature',
-                        style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Explicit Fullscreen Button
-                          TextButton.icon(
-                            onPressed: () {
-                              _openFullScreenSignature(
-                                title: 'Customer / Site Witness Signature',
-                                signerName: _customerNameController.text,
-                                role: 'Customer Representative',
-                                currentPoints: _customerSignaturePoints,
-                                onSave: (points, autoSealed) {
-                                  setState(() {
-                                    _customerSignaturePoints.clear();
-                                    _customerSignaturePoints.addAll(points);
-                                    _customerSigned = true;
-                                  });
-                                },
-                              );
-                            },
-                            icon: const Icon(Icons.fullscreen, size: 16, color: AppColors.primary),
-                            label: Text(
-                              'Full Screen Sign',
-                              style: TextStyles.labelSm.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          if (_customerSigned) ...[
-                            const SizedBox(width: 4),
-                            TextButton.icon(
-                              onPressed: () {
-                                setState(() {
-                                  _customerSignaturePoints.clear();
-                                  _customerSigned = false;
-                                });
-                              },
-                              icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
-                              label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  _buildInteractiveSignatureCard(
-                    points: _customerSignaturePoints,
-                    isSigned: _customerSigned,
-                    signerName: _customerNameController.text,
-                    roleLabel: 'Customer Representative',
-                    onTapToSign: () {
-                      _openSignatureBottomSheet(
-                        title: 'Customer / Site Witness Signature',
-                        signerName: _customerNameController.text,
-                        role: 'Customer Representative',
-                        currentPoints: _customerSignaturePoints,
-                        onSave: (points, autoSealed) {
-                          setState(() {
-                            _customerSignaturePoints.clear();
-                            _customerSignaturePoints.addAll(points);
-                            _customerSigned = true;
-                          });
-                        },
-                      );
-                    },
-                    onDirectDrawUpdate: (newPoints) {
-                      setState(() {
-                        _customerSignaturePoints.addAll(newPoints);
-                        _customerSigned = true;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // 2. Inspector / Officer Section
-              _buildSectionCard(
-                title: '2. Inspection Officer / Auditor Certification',
-                icon: Icons.verified_user_outlined,
-                badgeLabel: _inspectorSigned ? 'Signed' : 'Signature Required',
-                badgeColor: _inspectorSigned ? AppColors.success : AppColors.warning,
-                children: [
-                  CustomTextField(
-                    label: 'Certified Inspector Full Name',
-                    controller: _inspectorNameController,
-                  ),
-                  const SizedBox(height: 12),
-                  CustomTextField(
-                    label: 'Auditor ID & Certification Credentials',
-                    controller: _inspectorIdController,
-                  ),
-                  const SizedBox(height: 12),
-                  CustomTextField(
-                    label: 'Audit Timestamp & GPS Location Lock',
-                    controller: _auditDateController,
-                    enabled: false,
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Inspector Digital Signature',
-                        style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Explicit Fullscreen Button
-                          TextButton.icon(
-                            onPressed: () {
-                              _openFullScreenSignature(
-                                title: 'Certified Inspector Signature',
-                                signerName: _inspectorNameController.text,
-                                role: 'Inspection Officer (Lead Auditor)',
-                                currentPoints: _inspectorSignaturePoints,
-                                onSave: (points, autoSealed) {
-                                  setState(() {
-                                    _inspectorSignaturePoints.clear();
-                                    _inspectorSignaturePoints.addAll(points);
-                                    _inspectorSigned = true;
-                                  });
-                                },
-                              );
-                            },
-                            icon: const Icon(Icons.fullscreen, size: 16, color: AppColors.primary),
-                            label: Text(
-                              'Full Screen Sign',
-                              style: TextStyles.labelSm.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          if (_inspectorSigned) ...[
-                            const SizedBox(width: 4),
-                            TextButton.icon(
-                              onPressed: () {
-                                setState(() {
-                                  _inspectorSignaturePoints.clear();
-                                  _inspectorSigned = false;
-                                });
-                              },
-                              icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
-                              label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  _buildInteractiveSignatureCard(
-                    points: _inspectorSignaturePoints,
-                    isSigned: _inspectorSigned,
-                    signerName: _inspectorNameController.text,
-                    roleLabel: 'Inspection Officer (Lead Auditor)',
-                    onTapToSign: () {
-                      _openSignatureBottomSheet(
-                        title: 'Certified Inspector Signature',
-                        signerName: _inspectorNameController.text,
-                        role: 'Inspection Officer (Lead Auditor)',
-                        currentPoints: _inspectorSignaturePoints,
-                        onSave: (points, autoSealed) {
-                          setState(() {
-                            _inspectorSignaturePoints.clear();
-                            _inspectorSignaturePoints.addAll(points);
-                            _inspectorSigned = true;
-                          });
-                        },
-                      );
-                    },
-                    onDirectDrawUpdate: (newPoints) {
-                      setState(() {
-                        _inspectorSignaturePoints.addAll(newPoints);
-                        _inspectorSigned = true;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // 3. Legal Security Seal Card
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-                ),
-                child: Row(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSizes.pageMargin),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.successContainer.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.shield_outlined, color: AppColors.success, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Tamper-Evident Statutory Digital Seal',
-                            style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
+                    // Dynamic Signature Cards (Visible only)
+                    ..._signatureItems.asMap().entries.map((entry) {
+                      final item = entry.value;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: _buildSignatureSectionCard(item: item),
+                      );
+                    }),
+
+                    if (_signatureItems.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        margin: const EdgeInsets.only(bottom: 18),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+                          border: Border.all(color: AppColors.outlineVariant),
+                        ),
+                        child: Center(
+                          child: Text(
+                            'No digital signatures configured for this checklist.',
+                            style: TextStyles.bodyMd.copyWith(color: AppColors.outline),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Signed under Aastha Safe Link Engineering audit protocols. Encrypted with GPS coordinates (±3m) and ISO 9001 compliance timestamp.',
-                            style: TextStyles.bodySm.copyWith(color: AppColors.outline),
-                          ),
-                        ],
+                        ),
                       ),
+
+                    // Legal Security Seal Card
+                    _buildSealCard(),
+                    const SizedBox(height: 24),
+
+                    // Proceed to Summary Button
+                    CustomButton(
+                      text: 'Review & Confirm Audit Summary',
+                      icon: Icons.check_circle_outline,
+                      onPressed: _handleProceed,
                     ),
+                    const SizedBox(height: 32),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // 4. Proceed to Summary Button
-              CustomButton(
-                text: 'Review & Confirm Audit Summary',
-                icon: Icons.check_circle_outline,
-                onPressed: () {
-                  if (!_customerSigned || !_inspectorSigned) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please provide signatures for both Customer and Inspector to proceed.'),
-                        backgroundColor: AppColors.warning,
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                    return;
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Both digital signatures recorded successfully!'),
-                      backgroundColor: AppColors.success,
-                      duration: Duration(milliseconds: 900),
-                    ),
-                  );
-                  Navigator.pushNamed(context, AppRoutes.officerInspectionSummary);
-                },
-              ),
-              const SizedBox(height: 32),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildSectionCard({
-    required String title,
-    required IconData icon,
-    required String badgeLabel,
-    required Color badgeColor,
-    required List<Widget> children,
-  }) {
+  Widget _buildSignatureSectionCard({required _SignatureItemState item}) {
+    final isCustomer = item.config.id.toLowerCase().contains('customer') ||
+        item.config.title.toLowerCase().contains('customer');
+
+    final String badgeLabel = item.isSigned
+        ? 'Signed'
+        : (item.config.isRequired ? 'Signature Required' : 'Optional');
+    final Color badgeColor = item.isSigned
+        ? AppColors.success
+        : (item.config.isRequired ? AppColors.warning : AppColors.outline);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -420,12 +228,32 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 22),
+              Icon(
+                isCustomer ? Icons.person_outline : Icons.verified_user_outlined,
+                color: AppColors.primary,
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  title,
-                  style: TextStyles.titleMd.copyWith(fontWeight: FontWeight.bold),
+                child: RichText(
+                  text: TextSpan(
+                    text: item.config.title,
+                    style: TextStyles.titleMd.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.onSurface,
+                    ),
+                    children: [
+                      if (item.config.isRequired)
+                        const TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: AppColors.error,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               Container(
@@ -445,7 +273,181 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: 14),
-          ...children,
+
+          // Signer Name
+          CustomTextField(
+            label: isCustomer
+                ? 'Witness / Representative Full Name'
+                : 'Certified Inspector Full Name',
+            controller: item.nameController,
+            hint: item.config.signerNameHint ??
+                (isCustomer
+                    ? 'Enter witness / client name'
+                    : 'Enter certified inspector name'),
+            isRequired: item.config.isRequired,
+          ),
+          const SizedBox(height: 12),
+
+          // Designation
+          CustomTextField(
+            label: isCustomer
+                ? 'Official Designation & Department'
+                : 'Auditor ID & Certification Credentials',
+            controller: item.designationController,
+            hint: item.config.signerDesignationHint ??
+                (isCustomer
+                    ? 'Enter official designation & department'
+                    : 'Enter auditor ID & credentials'),
+            isRequired: item.config.isRequired,
+          ),
+
+          const SizedBox(height: 12),
+
+          // Phone or GPS Lock
+          if (isCustomer)
+            CountryCodePhoneField(
+              label: 'Mobile Contact Number',
+              controller: item.phoneController,
+              hint: item.config.signerPhoneHint ?? 'Enter 10-digit mobile number',
+              isRequired: item.config.isRequired,
+            )
+          else
+            CustomTextField(
+              label: 'Audit Timestamp & GPS Location Lock',
+              controller: item.phoneController,
+              enabled: false,
+              hint: item.config.signerPhoneHint,
+              keyboardType: TextInputType.text,
+              isRequired: item.config.isRequired,
+            ),
+
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              RichText(
+                text: TextSpan(
+                  text: item.config.signatureLabel,
+                  style: TextStyles.labelMd.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.onSurface,
+                  ),
+                  children: [
+                    if (item.config.isRequired)
+                      const TextSpan(
+                        text: ' *',
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton.icon(
+                    onPressed: () {
+                      _openFullScreenSignature(
+                        title: item.config.title,
+                        signerName: item.nameController.text,
+                        role: item.config.signerRole,
+                        currentPoints: item.points,
+                        onSave: (points, autoSealed) {
+                          setState(() {
+                            item.points.clear();
+                            item.points.addAll(points);
+                            item.isSigned = true;
+                          });
+                        },
+                      );
+                    },
+                    icon: const Icon(Icons.fullscreen, size: 16, color: AppColors.primary),
+                    label: Text(
+                      'Full Screen Sign',
+                      style: TextStyles.labelSm.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  if (item.isSigned) ...[
+                    const SizedBox(width: 4),
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          item.points.clear();
+                          item.isSigned = false;
+                        });
+                      },
+                      icon: const Icon(Icons.refresh, size: 14, color: AppColors.error),
+                      label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _buildInteractiveSignatureCard(
+            points: item.points,
+            isSigned: item.isSigned,
+            signerName: item.nameController.text,
+            roleLabel: item.config.signerRole,
+            onTapToSign: () {
+              _openFullScreenSignature(
+                title: item.config.title,
+                signerName: item.nameController.text,
+                role: item.config.signerRole,
+                currentPoints: item.points,
+                onSave: (points, autoSealed) {
+                  setState(() {
+                    item.points.clear();
+                    item.points.addAll(points);
+                    item.isSigned = true;
+                  });
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSealCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.successContainer.withValues(alpha: 0.5),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.shield_outlined, color: AppColors.success, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tamper-Evident Statutory Digital Seal',
+                  style: TextStyles.labelMd.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Signed under Aastha Safe Link Engineering audit protocols. Encrypted with GPS coordinates (±3m) and ISO 9001 compliance timestamp.',
+                  style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -457,8 +459,9 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
     required String signerName,
     required String roleLabel,
     required VoidCallback onTapToSign,
-    required Function(List<Offset?>) onDirectDrawUpdate,
   }) {
+    final bool hasDrawnStrokes = points.any((p) => p != null);
+
     return InkWell(
       onTap: onTapToSign,
       borderRadius: BorderRadius.circular(AppSizes.radiusSm),
@@ -477,26 +480,20 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
           borderRadius: BorderRadius.circular(AppSizes.radiusSm),
           child: Stack(
             children: [
-              // In-card direct drawing canvas
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (details) {
-                  onDirectDrawUpdate([details.localPosition]);
-                },
-                onPanUpdate: (details) {
-                  onDirectDrawUpdate([details.localPosition]);
-                },
-                onPanEnd: (_) {
-                  onDirectDrawUpdate([null]);
-                },
-                child: CustomPaint(
-                  painter: _SignaturePainter(points: points),
-                  size: Size.infinite,
+              // Auto-scaled & centered rendering of drawn signature
+              if (hasDrawnStrokes)
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: CustomPaint(
+                      painter: _SignaturePainter(points: points, autoFit: true),
+                      size: Size.infinite,
+                    ),
+                  ),
                 ),
-              ),
 
-              // Placeholder when not signed: clearly invite clicking to sign
-              if (points.isEmpty && !isSigned)
+              // Placeholder when not signed: invite clicking to sign
+              if (!isSigned)
                 Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -507,11 +504,11 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                           color: AppColors.primary.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.fullscreen, size: 28, color: AppColors.primary),
+                        child: const Icon(Icons.draw, size: 28, color: AppColors.primary),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Click to Sign (Full Screen Available)',
+                        'Click / Tap to Sign (Full Screen Available)',
                         style: TextStyles.titleMd.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
@@ -519,7 +516,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Tap here to open dedicated full screen canvas',
+                        'Tap anywhere here to open full screen signature canvas',
                         style: TextStyles.bodySm.copyWith(color: AppColors.outline),
                       ),
                     ],
@@ -527,7 +524,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                 ),
 
               // Seal stamp when signed without drawn strokes (Auto-Sign mode)
-              if (points.isEmpty && isSigned)
+              if (isSigned && !hasDrawnStrokes)
                 Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -555,6 +552,24 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                   ),
                 ),
 
+              // Verification watermark on bottom-left when signed
+              if (isSigned)
+                Positioned(
+                  bottom: 8,
+                  left: 10,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.verified, size: 14, color: AppColors.success),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Digitally Captured & Verified',
+                        style: TextStyles.monoSm.copyWith(fontSize: 10, color: AppColors.success),
+                      ),
+                    ],
+                  ),
+                ),
+
               // Top right Action button: Full Screen Icon
               Positioned(
                 top: 8,
@@ -571,7 +586,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                       const Icon(Icons.open_in_full, size: 14, color: Colors.white),
                       const SizedBox(width: 4),
                       Text(
-                        'Full Screen',
+                        isSigned ? 'Edit / Re-sign' : 'Full Screen Sign',
                         style: TextStyles.labelSm.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -718,7 +733,7 @@ class _FullScreenSignaturePageState extends State<FullScreenSignaturePage> {
                           });
                         },
                         child: CustomPaint(
-                          painter: _SignaturePainter(points: _points, strokeWidth: 3.5),
+                          painter: _SignaturePainter(points: _points, strokeWidth: 3.5, autoFit: false),
                           size: Size.infinite,
                         ),
                       ),
@@ -867,270 +882,76 @@ class _FullScreenSignaturePageState extends State<FullScreenSignaturePage> {
 }
 
 // -------------------------------------------------------------
-// BOTTOM SHEET WIDGET WITH "FULL SCREEN" EXPAND BUTTON
+// INTELLIGENT AUTO-SCALING SIGNATURE PAINTER
 // -------------------------------------------------------------
-class _SignatureBottomSheetWidget extends StatefulWidget {
-  final String title;
-  final String signerName;
-  final String role;
-  final List<Offset?> initialPoints;
-  final Function(List<Offset?> points, bool autoSealed) onSave;
-  final VoidCallback onExpandFullScreen;
-
-  const _SignatureBottomSheetWidget({
-    required this.title,
-    required this.signerName,
-    required this.role,
-    required this.initialPoints,
-    required this.onSave,
-    required this.onExpandFullScreen,
-  });
-
-  @override
-  State<_SignatureBottomSheetWidget> createState() => _SignatureBottomSheetWidgetState();
-}
-
-class _SignatureBottomSheetWidgetState extends State<_SignatureBottomSheetWidget> {
-  late List<Offset?> _points;
-  bool _isAutoSealed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _points = List.from(widget.initialPoints);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      padding: EdgeInsets.only(
-        top: 14,
-        left: 16,
-        right: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Header with FULL SCREEN EXPAND BUTTON
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(widget.title, style: TextStyles.titleMd.copyWith(fontWeight: FontWeight.bold)),
-                    Text('${widget.signerName} (${widget.role})', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
-                  ],
-                ),
-              ),
-              // Prominent Fullscreen Button
-              ElevatedButton.icon(
-                onPressed: widget.onExpandFullScreen,
-                icon: const Icon(Icons.fullscreen, size: 16),
-                label: const Text('Full Screen', style: TextStyle(fontSize: 12)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Canvas Container
-          Container(
-            height: 240,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-              border: Border.all(color: AppColors.primary, width: 1.5),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-              child: Stack(
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (details) {
-                      setState(() {
-                        _isAutoSealed = false;
-                        _points.add(details.localPosition);
-                      });
-                    },
-                    onPanUpdate: (details) {
-                      setState(() {
-                        _points.add(details.localPosition);
-                      });
-                    },
-                    onPanEnd: (_) {
-                      setState(() {
-                        _points.add(null);
-                      });
-                    },
-                    child: CustomPaint(
-                      painter: _SignaturePainter(points: _points),
-                      size: Size.infinite,
-                    ),
-                  ),
-
-                  if (_points.isEmpty && !_isAutoSealed)
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.gesture, size: 36, color: AppColors.primary.withValues(alpha: 0.3)),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Draw signature here with finger or stylus',
-                            style: TextStyles.bodySm.copyWith(color: AppColors.outline, fontStyle: FontStyle.italic),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Or tap "Full Screen" above for bigger canvas',
-                            style: TextStyles.monoSm.copyWith(color: AppColors.primary, fontSize: 10),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  if (_points.isEmpty && _isAutoSealed)
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.verified, size: 36, color: AppColors.success),
-                          const SizedBox(height: 6),
-                          Text(
-                            '~ ${widget.signerName} ~',
-                            style: TextStyles.titleLg.copyWith(
-                              color: AppColors.primary,
-                              fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Biometric & Cryptographically Sealed Stamp',
-                            style: TextStyles.monoSm.copyWith(color: AppColors.success, fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  Positioned(
-                    bottom: 35,
-                    left: 20,
-                    right: 20,
-                    child: Container(height: 1, color: AppColors.outlineVariant.withValues(alpha: 0.6)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Action bar
-          Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _points.clear();
-                    _isAutoSealed = false;
-                  });
-                },
-                icon: const Icon(Icons.delete_outline, size: 16, color: AppColors.error),
-                label: Text('Clear', style: TextStyles.labelSm.copyWith(color: AppColors.error)),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.error),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                ),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _points.clear();
-                    _isAutoSealed = true;
-                  });
-                },
-                icon: const Icon(Icons.auto_awesome, size: 16, color: AppColors.primary),
-                label: Text('Quick Stamp', style: TextStyles.labelSm.copyWith(color: AppColors.primary)),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                ),
-              ),
-              const Spacer(),
-              ElevatedButton.icon(
-                onPressed: () {
-                  if (_points.isEmpty && !_isAutoSealed) {
-                    widget.onSave([], true);
-                  } else {
-                    widget.onSave(_points, _isAutoSealed);
-                  }
-                },
-                icon: const Icon(Icons.check, size: 18),
-                label: const Text('Confirm Signature'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SignaturePainter extends CustomPainter {
   final List<Offset?> points;
   final double strokeWidth;
+  final bool autoFit;
 
-  _SignaturePainter({required this.points, this.strokeWidth = 3.0});
+  _SignaturePainter({
+    required this.points,
+    this.strokeWidth = 3.0,
+    this.autoFit = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (points.isEmpty) return;
+
+    double scale = 1.0;
+    double dx = 0.0;
+    double dy = 0.0;
+
+    if (autoFit && size.width > 0 && size.height > 0) {
+      double minX = double.infinity;
+      double maxX = -double.infinity;
+      double minY = double.infinity;
+      double maxY = -double.infinity;
+
+      int count = 0;
+      for (final p in points) {
+        if (p != null) {
+          count++;
+          if (p.dx < minX) minX = p.dx;
+          if (p.dx > maxX) maxX = p.dx;
+          if (p.dy < minY) minY = p.dy;
+          if (p.dy > maxY) maxY = p.dy;
+        }
+      }
+
+      if (count > 1 && maxX > minX && maxY > minY) {
+        final boundsW = maxX - minX;
+        final boundsH = maxY - minY;
+        const padding = 16.0;
+        final availW = math.max(10.0, size.width - padding * 2);
+        final availH = math.max(10.0, size.height - padding * 2);
+
+        final scaleX = availW / boundsW;
+        final scaleY = availH / boundsH;
+        scale = math.min(scaleX, scaleY);
+
+        dx = (size.width - boundsW * scale) / 2 - minX * scale;
+        dy = (size.height - boundsH * scale) / 2 - minY * scale;
+      }
+    }
+
     final paint = Paint()
       ..color = AppColors.primary
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = strokeWidth;
+      ..strokeWidth = autoFit ? math.max(2.0, strokeWidth * scale) : strokeWidth;
 
     for (int i = 0; i < points.length - 1; i++) {
-      if (points[i] != null && points[i + 1] != null) {
-        canvas.drawLine(points[i]!, points[i + 1]!, paint);
-      } else if (points[i] != null && points[i + 1] == null) {
-        canvas.drawCircle(points[i]!, strokeWidth / 2, paint);
+      final p1 = points[i];
+      final p2 = points[i + 1];
+      if (p1 != null && p2 != null) {
+        final sp1 = autoFit ? Offset(p1.dx * scale + dx, p1.dy * scale + dy) : p1;
+        final sp2 = autoFit ? Offset(p2.dx * scale + dx, p2.dy * scale + dy) : p2;
+        canvas.drawLine(sp1, sp2, paint);
+      } else if (p1 != null && p2 == null) {
+        final sp1 = autoFit ? Offset(p1.dx * scale + dx, p1.dy * scale + dy) : p1;
+        canvas.drawCircle(sp1, paint.strokeWidth / 2, paint);
       }
     }
   }

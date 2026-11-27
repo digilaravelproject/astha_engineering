@@ -1,0 +1,2342 @@
+{
+  "info": {
+    "_postman_id": "38578ba3-6bac-4ca6-a969-a81d14185568",
+    "name": "Asta-Engineering-New",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48161696"
+  },
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Authorization",
+          "item": [
+            {
+              "name": "Admin Signup",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Asta Admin\",\n    \"enterprise_name\": \"Astha Engineering Solutions Pvt. Ltd.\",\n    \"employee_license_code\": \"AE-ADM-024\",\n    \"email\": \"admin@astaengineering2.com\",\n    \"phone\": \"+919876543212\",\n    \"password\": \"Password123\",\n    \"password_confirmation\": \"Password123\",\n    \"terms_accepted\": true\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/auth/signup",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auth",
+                    "signup"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Login(Admin / Officer / Customer)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering1.com\",\n    \"password\": \"Password123\",\n    \"account_type\": \"admin\"\n    //\"account_type\": \"officer\"\n    //\"account_type\": \"customer\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/auth/login",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Forgot Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering1.com\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/auth/forgot-password",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering1.com\",\n    \"otp\": \"3349\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/auth/password/verify-otp",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auth",
+                    "password",
+                    "verify-otp"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Resend OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering.com\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/auth/password/resend-otp",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "auth",
+                    "password",
+                    "resend-otp"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering1.com\",\n    \"reset_token\":\"u67PxXl3N2QkVdEkrdG8phEF1rquUC2S9mtESQ0c56pNvvPYzOrgpdAZZMFHTGlg\",\n    \"password\": \"NewPassword123\",\n    \"password_confirmation\": \"NewPassword123\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/auth/password/reset",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auth",
+                    "password",
+                    "reset"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login using email OTP (send OTP)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering.com\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/auth/email-login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "auth",
+                    "email-login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify email-login OTP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@astaengineering.com\",\n    \"otp\": \"5530\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/auth/email-login/verify-otp",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "auth",
+                    "email-login",
+                    "verify-otp"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Resend Login OTP",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/auth/logout",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Customer",
+          "item": [
+            {
+              "name": "Add Customer",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "company_name",
+                      "value": "Tata Steel Systems",
+                      "type": "text"
+                    },
+                    {
+                      "key": "contact_person_name",
+                      "value": "Suresh Kulkarni",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "suresh.kulkarni@tatasteel.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "mobile_number",
+                      "value": "+919820144120",
+                      "type": "text"
+                    },
+                    {
+                      "key": "gst_number",
+                      "value": "27AABCU9603R1ZM",
+                      "type": "text"
+                    },
+                    {
+                      "key": "billing_address",
+                      "value": "Plot 4, Industrial Growth Center, Jamshedpur, Jharkhand",
+                      "type": "text"
+                    },
+                    {
+                      "key": "pincode",
+                      "value": "831001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers?per_page=15&page=1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Search Customer",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers/search?q=Tata&per_page=15&page=1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Tata"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Customer By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers/3",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers",
+                    "3"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Customer",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"company_name\": \"Tata Steel Systems\",\n    \"contact_person_name\": \"Suresh Kulkarni\",\n    \"email\": \"suresh.kulkarni@tatasteel.com\",\n    \"mobile_number\": \"+919820144120\",\n    \"gst_number\": \"27AABCU9603R1ZM\",\n    \"billing_address\": \"Plot 4, Industrial Growth Center, Jamshedpur, Jharkhand\",\n    \"pincode\": \"831001\",\n    \"status\": \"active\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers/1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Customer",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/customers/1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "customers",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Equipments",
+          "item": [
+            {
+              "name": "Add Equipment",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "site_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "name",
+                      "value": "Chain Pulley Block",
+                      "type": "text"
+                    },
+                    {
+                      "key": "short_name",
+                      "value": "CPB",
+                      "type": "text"
+                    },
+                    {
+                      "key": "manufacturer",
+                      "value": "Demag",
+                      "type": "text"
+                    },
+                    {
+                      "key": "model",
+                      "value": "DC-Pro 5",
+                      "type": "text"
+                    },
+                    {
+                      "key": "serial_number",
+                      "value": "SN-12345",
+                      "type": "text"
+                    },
+                    {
+                      "key": "equipment_code",
+                      "value": "EQ-001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "rated_capacity",
+                      "value": "5 Ton",
+                      "type": "text"
+                    },
+                    {
+                      "key": "swl_capacity",
+                      "value": "4.5 Ton",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "Electric chain pulley block",
+                      "type": "text"
+                    },
+                    {
+                      "key": "remarks",
+                      "value": "Installed in Bay A",
+                      "type": "text"
+                    },
+                    {
+                      "key": "next_inspection_at",
+                      "value": "2027-11-19",
+                      "type": "text"
+                    },
+                    {
+                      "key": "certificate_number",
+                      "value": "ASTA-CERT-001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "certificate_title",
+                      "value": "Form 11 Equipment Certificate",
+                      "type": "text"
+                    },
+                    {
+                      "key": "certificate_issued_at",
+                      "value": "2026-11-19",
+                      "type": "text"
+                    },
+                    {
+                      "key": "certificate_expires_at",
+                      "value": "2027-11-19",
+                      "type": "text"
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/equipment",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "equipment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Equipment By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/equipment/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "equipment",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Equipment",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Chain Pulley Block - Bay A\",\n    \"short_name\": \"CPB\",\n    \"manufacturer\": \"Demag\",\n    \"model\": \"DC-Pro 5\",\n    \"serial_number\": \"SN-12345\",\n    \"equipment_code\": \"EQ-001\",\n    \"rated_capacity\": \"5 Ton\",\n    \"swl_capacity\": \"4.5 Ton\",\n    \"description\": \"Updated equipment description\",\n    \"remarks\": \"Service completed\",\n    \"next_inspection_at\": \"2027-11-19\",\n    \"status\": \"active\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/equipment/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "equipment",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Equipement",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/equipment/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "equipment",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "List certificates by equipment ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/equipment/1/certificates?per_page=15&page=1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "equipment",
+                    "1",
+                    "certificates"
+                  ],
+                  "query": [
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Sites",
+          "item": [
+            {
+              "name": "Add Site",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"customer_id\": 3,\n    \"state_id\": 14,\n    \"site_name\": \"Jamshedpur Plant B\",\n    \"full_address\": \"Industrial Area Phase 2, Jamshedpur, Jharkhand\",\n    \"latitude\": 22.8046,\n    \"longitude\": 86.2029,\n    \"email\": \"plantb@tatasteel.com\",\n    \"mobile_number\": \"+919820144121\",\n    \"additional_contact_details\": \"Plant manager available 9 AM to 6 PM\",\n    \"status\": \"active\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Site List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites?per_page=15&page=1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites"
+                  ],
+                  "query": [
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Search Site",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites/search?q=Jharkhand&per_page=15&page=1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Jharkhand"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Site By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites/1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Site",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"state_id\": 14,\n    \"site_name\": \"Jamshedpur Plant B - Updated\",\n    \"full_address\": \"Industrial Area Phase 2, Jamshedpur, Jharkhand 831001\",\n    \"latitude\": 22.8046,\n    \"longitude\": 86.2029,\n    \"status\": \"active\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites/2",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites",
+                    "2"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Site",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/sites/1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "sites",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "State List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/states",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "states"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Staff",
+          "item": [
+            {
+              "name": "Add Staff",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "full_name",
+                      "value": "Rajesh Nair",
+                      "type": "text"
+                    },
+                    {
+                      "key": "employee_id",
+                      "value": "AE-OFF-090",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "rajesh.nair1@asthaengineering.in",
+                      "type": "text"
+                    },
+                    {
+                      "key": "mobile_number",
+                      "value": "+919820144121",
+                      "type": "text"
+                    },
+                    {
+                      "key": "certification",
+                      "value": "ISO 9001 Field Inspector Level 2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "inspector",
+                      "type": "text"
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/staff",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "staff"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Search Staff",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/staff/search?q=Tushar&per_page=15&page=1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "staff",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Tushar"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Staff List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/staff?role=inspector&status=active&per_page=15&page=1",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "staff"
+                  ],
+                  "query": [
+                    {
+                      "key": "role",
+                      "value": "inspector"
+                    },
+                    {
+                      "key": "status",
+                      "value": "active"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Staff By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/staff/3",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "staff",
+                    "3"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Staff",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"full_name\": \"Rajesh Nair\",\n    \"employee_id\": \"AE-OFF-022\",\n    \"email\": \"rajesh.nair@asthaengineering2.in\",\n    \"mobile_number\": \"+919820144122\",\n    \"certification\": \"ISO 9001 Field Inspector Level 2\",\n    \"role\": \"inspector\",\n    \"status\": \"active\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/staff/3",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "staff",
+                    "3"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Profile Image",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PATCH",
+                      "type": "text"
+                    },
+                    {
+                      "key": "profile_image",
+                      "type": "file",
+                      "src": [
+                        "postman-cloud:///1f11b857-92cb-4750-bbbc-9ebd68da0b9c"
+                      ]
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/staff/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "staff",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Staff",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/staff/3",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "staff",
+                    "3"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Dashboard Analytics",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/dashboard/counts",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "dashboard",
+                    "counts"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Notification",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/notifications?unread_only=0&per_page=15&page=1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "unread_only",
+                      "value": "0"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Mark one notification as read",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/notifications/1/read",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "notifications",
+                    "1",
+                    "read"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Mark all notifications as read",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/notifications/read-all",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get notification details by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/notifications/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "notifications",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_live}}/api/me",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Profile",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Vikramaditya Deshmukh\",\n    \"email\": \"vikram.deshmukh@asthaengineering.in\",\n    \"phone\": \"+91 22 4092 8800\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/profile",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "profile"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update preferences",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"push_notifications\": true,\n    \"biometric_lock\": true,\n    \"dark_mode\": false\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/preferences",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "preferences"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update password",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"Password123\",\n    \"new_password\": \"NewPassword123\",\n    \"new_password_confirmation\": \"NewPassword123\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url_live}}/api/admin/password",
+                  "host": [
+                    "{{base_url_live}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "password"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Checkpoints Masters",
+          "item": [
+            {
+              "name": "Add Checkpoint",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Visual Inspection of Wire Ropes\",\n    \"equipment_category\": \"Lifting Tools\",\n    \"input_type\": \"radio\",\n    \"is_mandatory\": true,\n    \"requires_failure_photo\": true\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Search Checkpoint",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints/search?q=wire&per_page=15",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "wire"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Checkpoint List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints?equipment_category=Lifting%20Tools&input_type=radio&per_page=15&page=1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints"
+                  ],
+                  "query": [
+                    {
+                      "key": "equipment_category",
+                      "value": "Lifting%20Tools"
+                    },
+                    {
+                      "key": "input_type",
+                      "value": "radio"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Checkpoint By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Checkpoint",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Updated Wire Rope Inspection\",\n    \"input_type\": \"text\",\n    \"is_mandatory\": false\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Checkpoint",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/checkpoints/1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "checkpoints",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspector",
+      "item": [
+        {
+          "name": "Authorization",
+          "item": [
+            {
+              "name": "Shared login - inspector",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\": \"darshankondekar01@gmail.com\",\n    \"password\": \"tusharpatil@123\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Shared dashboard",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/admin/dashboard/counts",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "admin",
+                    "dashboard",
+                    "counts"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Sites",
+          "item": [
+            {
+              "name": "Get assigned/accessible sites",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_0grb}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/sites/assigned?q=MIDC&per_page=15&page=1",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "sites",
+                    "assigned"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "MIDC"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "New Request",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_064h}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"status\": \"completed\",\n    \"notes\": \"Inspection completed successfully\"\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost/asta-engineering/public/api/inspections/1/status",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "asta-engineering",
+                    "public",
+                    "api",
+                    "inspections",
+                    "1",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customer/User",
+      "item": [
+        {
+          "name": "Shared login - customer user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": \"info@arengineering.com\",\n    \"password\": \"info@123\"\n  }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost/asta-engineering/public/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "asta-engineering",
+                "public",
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "758ff241c57cabed8dfd189c5d3137416a76a0e765902c5abbbd368990db1c264168c622f30ab921",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "bearer_token_0grb",
+      "secret": true
+    },
+    {
+      "key": "bearer_token_064h",
+      "secret": true
+    },
+    {
+      "key": "base_url_live",
+      "value": ""
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/widgets/certificate_qr_dialog.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
@@ -11,6 +12,19 @@ class ReportDetailsPreviewScreen extends StatelessWidget {
   final ReportEntity? report;
 
   const ReportDetailsPreviewScreen({super.key, this.report});
+
+  void _openQrDialog(BuildContext context, ReportEntity r) {
+    CertificateQrDialog.show(
+      context,
+      reportCode: r.reportCode,
+      inspectionId: r.inspectionId,
+      equipmentName: r.equipmentName,
+      clientName: r.customerName,
+      siteName: r.siteName,
+      officerName: r.officerName,
+      generatedDate: r.generatedDate,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +40,7 @@ class ReportDetailsPreviewScreen extends StatelessWidget {
           generatedDate: '21 Nov 2026',
           status: 'Ready',
           fileSize: '2.4 MB',
-          pdfUrl: 'https://reports.asthaengineering.com/pdf/RPT-2026-881.pdf',
+          pdfUrl: '',
         );
 
     return Scaffold(
@@ -35,10 +49,15 @@ class ReportDetailsPreviewScreen extends StatelessWidget {
         subtitle: r.reportCode,
         actions: [
           IconButton(
+            icon: const Icon(Icons.qr_code_2, color: AppColors.primary),
+            tooltip: 'Generate QR Code',
+            onPressed: () => _openQrDialog(context, r),
+          ),
+          IconButton(
             icon: const Icon(Icons.share_outlined, color: AppColors.primary),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sharing PDF link...')),
+                const SnackBar(content: Text('Sharing report details...')),
               );
             },
           ),
@@ -169,6 +188,13 @@ class ReportDetailsPreviewScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            CustomButton(
+              text: 'Generate QR Code',
+              variant: ButtonVariant.outline,
+              icon: Icons.qr_code_2,
+              onPressed: () => _openQrDialog(context, r),
             ),
           ],
         ),

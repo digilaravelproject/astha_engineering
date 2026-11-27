@@ -12,8 +12,13 @@ import '../bloc/auth_bloc.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   final String email;
+  final String resetToken;
 
-  const ResetPasswordScreen({super.key, required this.email});
+  const ResetPasswordScreen({
+    super.key,
+    required this.email,
+    this.resetToken = '',
+  });
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
@@ -45,6 +50,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       context.read<AuthBloc>().add(
             ResetPasswordSubmittedEvent(
               email: widget.email,
+              resetToken: widget.resetToken,
               newPassword: _newPasswordController.text,
             ),
           );
@@ -85,7 +91,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Your new password must be at least 6 characters long.',
+                    'Your new password must be at least 8 characters long.',
                     style: TextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: 24),

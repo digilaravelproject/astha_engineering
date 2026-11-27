@@ -20,9 +20,9 @@ class AddEquipmentScreen extends StatefulWidget {
 class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _codeController = TextEditingController(text: 'AE-EQ-${DateTime.now().millisecondsSinceEpoch % 10000}');
+  final _codeController = TextEditingController();
   final _serialController = TextEditingController();
-  final _manufacturerController = TextEditingController(text: 'Atlas Copco India Ltd.');
+  final _manufacturerController = TextEditingController();
 
   final List<String> _categories = [
     'Compressors',
@@ -102,26 +102,28 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
             children: [
               CustomTextField(
                 label: 'Equipment Name / Model',
-                hint: 'e.g., Rotary Screw Compressor 110kW',
+                hint: 'Enter equipment name / model',
                 controller: _nameController,
                 validator: (val) => InputValidators.validateRequired(val, 'Equipment name'),
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 label: 'Equipment Asset Code',
+                hint: 'Enter equipment asset code',
                 controller: _codeController,
                 validator: (val) => InputValidators.validateRequired(val, 'Asset code'),
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 label: 'Manufacturer Serial Number',
-                hint: 'e.g., RSC-2024-9988',
+                hint: 'Enter manufacturer serial number',
                 controller: _serialController,
                 validator: (val) => InputValidators.validateRequired(val, 'Serial number'),
               ),
               const SizedBox(height: 16),
               CustomDropdownField<String>(
                 label: 'Category',
+                isRequired: true,
                 value: _selectedCategory,
                 prefixIcon: Icons.category_outlined,
                 items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
@@ -132,13 +134,14 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
               const SizedBox(height: 16),
               CustomTextField(
                 label: 'Manufacturer / OEM Brand',
-                hint: 'e.g., Atlas Copco India Ltd.',
+                hint: 'Enter manufacturer / OEM brand',
                 controller: _manufacturerController,
                 validator: (val) => InputValidators.validateRequired(val, 'Manufacturer'),
               ),
               const SizedBox(height: 16),
               CustomDropdownField<String>(
                 label: 'Plant / Site Assigned',
+                isRequired: true,
                 value: _selectedSite,
                 prefixIcon: Icons.factory_outlined,
                 items: _sites.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),

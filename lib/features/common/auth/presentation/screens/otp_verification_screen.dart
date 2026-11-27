@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
+import 'package:astha_engineering/core/constants/app_constants.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
@@ -11,11 +14,17 @@ import '../bloc/auth_bloc.dart';
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
   final bool isRegistration;
+  final bool isEmailLogin;
+  final int initialResendSeconds;
+  final String? initialDebugOtp;
 
   const OtpVerificationScreen({
     super.key,
     required this.email,
     this.isRegistration = false,
+    this.isEmailLogin = false,
+    this.initialResendSeconds = 60,
+    this.initialDebugOtp,
   });
 
   @override
@@ -25,13 +34,42 @@ class OtpVerificationScreen extends StatefulWidget {
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   final List<TextEditingController> _controllers = List.generate(4, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  Timer? _resendTimer;
+  int _secondsRemaining = 0;
+  String? _debugOtp;
+
+  @override
+  void initState() {
+    super.initState();
+    _debugOtp = AppConstants.showDebugOtp ? widget.initialDebugOtp : null;
+    _startResendTimer(widget.initialResendSeconds);
+  }
+
+  void _startResendTimer(int seconds) {
+    _resendTimer?.cancel();
+    setState(() => _secondsRemaining = seconds);
+    if (seconds <= 0) return;
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_secondsRemaining <= 1) {
+        timer.cancel();
+        setState(() => _secondsRemaining = 0);
+      } else {
+        setState(() => _secondsRemaining -= 1);
+      }
+    });
+  }
 
   @override
   void dispose() {
-    for (var c in _controllers) {
+    _resendTimer?.cancel();
+    for (final c in _controllers) {
       c.dispose();
     }
-    for (var f in _focusNodes) {
+    for (final f in _focusNodes) {
       f.dispose();
     }
     super.dispose();
@@ -39,19 +77,62 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   String get _otp => _controllers.map((c) => c.text).join();
 
+  void _fillDebugOtp() {
+    final code = _debugOtp;
+    if (code == null || code.length < 4) return;
+    for (int i = 0; i < 4; i++) {
+      _controllers[i].text = code[i];
+    }
+    _focusNodes.last.requestFocus();
+    setState(() {});
+  }
+
   void _verify() {
     if (_otp.length == 4) {
-      context.read<AuthBloc>().add(
-            OtpSubmittedEvent(email: widget.email, otp: _otp),
-          );
+      if (widget.isEmailLogin) {
+        context.read<AuthBloc>().add(
+              EmailLoginOtpVerifiedEvent(email: widget.email, otp: _otp),
+            );
+      } else {
+        context.read<AuthBloc>().add(
+              OtpSubmittedEvent(email: widget.email, otp: _otp),
+            );
+      }
+    }
+  }
+
+  void _resendCode() {
+    if (_secondsRemaining > 0) return;
+    if (widget.isEmailLogin) {
+      context.read<AuthBloc>().add(ResendEmailLoginOtpEvent(email: widget.email));
+    } else {
+      context.read<AuthBloc>().add(ResendPasswordOtpEvent(email: widget.email));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final showDebugBanner =
+        AppConstants.showDebugOtp && (_debugOtp != null && _debugOtp!.isNotEmpty);
+
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthOtpVerifiedState) {
+        final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+        if (!isCurrent) return;
+
+        if (state is AuthAuthenticatedState) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Welcome ${state.user.name}'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            state.user.role.homeRoute,
+            (route) => false,
+          );
+        } else if (state is AuthOtpVerifiedState) {
           if (widget.isRegistration) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -68,9 +149,25 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             Navigator.pushNamed(
               context,
               AppRoutes.resetPassword,
-              arguments: widget.email,
+              arguments: {
+                'email': widget.email,
+                'resetToken': state.resetToken,
+              },
             );
           }
+        } else if (state is AuthOtpSentState) {
+          setState(() {
+            if (AppConstants.showDebugOtp && (state.debugOtp?.isNotEmpty ?? false)) {
+              _debugOtp = state.debugOtp;
+            }
+          });
+          _startResendTimer(state.resendAfterSeconds);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Verification code resent to ${state.email}'),
+              backgroundColor: AppColors.primary,
+            ),
+          );
         } else if (state is AuthErrorState) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message), backgroundColor: AppColors.error),
@@ -79,7 +176,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       },
       child: Scaffold(
         appBar: CustomAppBar(
-          title: widget.isRegistration ? 'Verify Admin Email' : 'Verify Code',
+          title: widget.isEmailLogin
+              ? 'Email OTP Sign In'
+              : (widget.isRegistration ? 'Verify Admin Email' : 'Verify Code'),
         ),
         body: SafeArea(
           child: Padding(
@@ -87,6 +186,51 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (showDebugBanner) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.bug_report_outlined, size: 18, color: AppColors.primary),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Debug OTP: $_debugOtp',
+                              style: TextStyles.titleMd.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: _fillDebugOtp,
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Fill OTP',
+                            style: TextStyles.labelMd.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Text(
                   widget.isRegistration ? 'Email Verification' : 'Enter 4-Digit Code',
                   style: TextStyles.headlineMd.copyWith(color: AppColors.onSurface),
@@ -94,8 +238,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 const SizedBox(height: 6),
                 Text(
                   widget.isRegistration
-                      ? 'An activation code has been sent to your work email: ${widget.email}. (Demo Code: 1234)'
-                      : 'A verification code has been sent to ${widget.email}. (Demo code: 1234)',
+                      ? 'An activation code has been sent to your work email: ${widget.email}.'
+                      : 'A 4-digit verification code has been sent to ${widget.email}.',
                   style: TextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 32),
@@ -148,7 +292,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 BlocBuilder<AuthBloc, AuthState>(
                   builder: (context, state) {
                     return CustomButton(
-                      text: widget.isRegistration ? 'Verify & Activate Account' : 'Verify Code',
+                      text: widget.isEmailLogin
+                          ? 'Verify & Sign In'
+                          : (widget.isRegistration ? 'Verify & Activate Account' : 'Verify Code'),
                       icon: Icons.check_circle_outline,
                       isLoading: state is AuthLoadingState,
                       onPressed: _verify,
@@ -160,22 +306,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 // Resend OTP Action
                 Center(
                   child: TextButton.icon(
-                    onPressed: () {
-                      context.read<AuthBloc>().add(
-                            ForgotPasswordSubmittedEvent(email: widget.email),
-                          );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Verification code resent to ${widget.email}'),
-                          backgroundColor: AppColors.primary,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.refresh, size: 18, color: AppColors.primary),
+                    onPressed: _secondsRemaining > 0 ? null : _resendCode,
+                    icon: Icon(
+                      Icons.refresh,
+                      size: 18,
+                      color: _secondsRemaining > 0 ? AppColors.outline : AppColors.primary,
+                    ),
                     label: Text(
-                      'Resend Code to Email',
+                      _secondsRemaining > 0
+                          ? 'Resend Code in ${_secondsRemaining}s'
+                          : 'Resend Code to Email',
                       style: TextStyles.labelMd.copyWith(
-                        color: AppColors.primary,
+                        color: _secondsRemaining > 0 ? AppColors.outline : AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -13,11 +13,11 @@ class ParameterInspectionScreen extends StatefulWidget {
 }
 
 class _ParameterInspectionScreenState extends State<ParameterInspectionScreen> {
-  final _pressureController = TextEditingController(text: '9.8');
-  final _temperatureController = TextEditingController(text: '78.5');
-  final _voltageController = TextEditingController(text: '412');
-  final _currentController = TextEditingController(text: '168');
-  final _vibrationController = TextEditingController(text: '2.4');
+  final _pressureController = TextEditingController();
+  final _temperatureController = TextEditingController();
+  final _voltageController = TextEditingController();
+  final _currentController = TextEditingController();
+  final _vibrationController = TextEditingController();
 
   @override
   void dispose() {

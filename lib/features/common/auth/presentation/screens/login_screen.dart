@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
+import 'package:astha_engineering/core/services/token_manager.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/utils/input_validators.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
@@ -19,10 +20,27 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'vikram.deshmukh@asthaengineering.in');
-  final _passwordController = TextEditingController(text: 'Astha@2026');
-  String _selectedRole = 'admin';
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  UserRole _selectedRole = UserRole.admin;
   bool _rememberMe = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedCredentials();
+  }
+
+  Future<void> _loadRememberedCredentials() async {
+    final saved = await TokenManager.getRememberedCredentials();
+    if (!mounted || saved == null) return;
+    setState(() {
+      _emailController.text = saved.email;
+      _passwordController.text = saved.password;
+      _selectedRole = UserRole.fromCode(saved.roleCode);
+      _rememberMe = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -31,16 +49,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onRoleChanged(String role) {
+  void _onRoleChanged(UserRole role) {
     setState(() {
       _selectedRole = role;
-      if (role == 'admin') {
-        _emailController.text = 'vikram.deshmukh@asthaengineering.in';
-      } else if (role == 'officer') {
-        _emailController.text = 'rajesh.nair@asthaengineering.in';
-      } else {
-        _emailController.text = 'vikram.roy@tatasteel.com';
-      }
     });
   }
 
@@ -50,7 +61,8 @@ class _LoginScreenState extends State<LoginScreen> {
             LoginSubmittedEvent(
               email: _emailController.text.trim(),
               password: _passwordController.text,
-              roleCode: _selectedRole,
+              role: _selectedRole,
+              rememberMe: _rememberMe,
             ),
           );
     }
@@ -60,14 +72,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
+        final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+        if (!isCurrent) return;
+
         if (state is AuthAuthenticatedState) {
-          if (state.user.role == UserRole.admin) {
-            Navigator.pushReplacementNamed(context, AppRoutes.adminHome);
-          } else if (state.user.role == UserRole.inspectionOfficer) {
-            Navigator.pushReplacementNamed(context, AppRoutes.officerHome);
-          } else {
-            Navigator.pushReplacementNamed(context, AppRoutes.customerHome);
-          }
+          Navigator.pushReplacementNamed(context, state.user.role.homeRoute);
         } else if (state is AuthErrorState) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -121,9 +130,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Row(
                           children: [
-                            _buildRoleTab('admin', 'Admin', Icons.shield_outlined),
-                            _buildRoleTab('officer', 'Officer', Icons.engineering_outlined),
-                            _buildRoleTab('customer', 'Customer', Icons.business_outlined),
+                            _buildRoleTab(UserRole.admin, UserRole.admin.tabLabel, Icons.shield_outlined),
+                            _buildRoleTab(UserRole.inspectionOfficer, UserRole.inspectionOfficer.tabLabel, Icons.engineering_outlined),
+                            _buildRoleTab(UserRole.customer, UserRole.customer.tabLabel, Icons.business_outlined),
                           ],
                         ),
                       ),
@@ -132,6 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Email Field
                       CustomTextField(
                         label: 'Email',
+                        hint: 'Enter your email',
                         controller: _emailController,
                         prefixIcon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
@@ -142,6 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Password Field
                       CustomTextField(
                         label: 'Password',
+                        hint: 'Enter your password',
                         controller: _passwordController,
                         prefixIcon: Icons.lock_outline,
                         isPassword: true,
@@ -160,7 +171,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 height: 22,
                                 child: Checkbox(
                                   value: _rememberMe,
-                                  onChanged: (val) => setState(() => _rememberMe = val ?? false),
+                                  onChanged: (val) {
+                                    final checked = val ?? false;
+                                    setState(() => _rememberMe = checked);
+                                    if (!checked) {
+                                      TokenManager.clearRememberedCredentials();
+                                    }
+                                  },
                                   activeColor: AppColors.primary,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(4),
@@ -191,17 +208,48 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Sign In Button
                       BlocBuilder<AuthBloc, AuthState>(
                         builder: (context, state) {
-                          return CustomButton(
-                            text: 'Sign In',
-                            isLoading: state is AuthLoadingState,
-                            onPressed: _submitLogin,
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              CustomButton(
+                                text: 'Sign In',
+                                isLoading: state is AuthLoadingState,
+                                onPressed: _submitLogin,
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                    child: Text(
+                                      'OR',
+                                      style: TextStyles.labelSm.copyWith(
+                                        color: AppColors.outline,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              CustomButton(
+                                text: 'Sign In with Email OTP',
+                                icon: Icons.mark_email_read_outlined,
+                                variant: ButtonVariant.outline,
+                                onPressed: state is AuthLoadingState
+                                    ? null
+                                    : () => Navigator.pushNamed(context, AppRoutes.emailLogin),
+                              ),
+                            ],
                           );
                         },
                       ),
                       const SizedBox(height: 20),
 
                       // Sign Up Option for Admin
-                      if (_selectedRole == 'admin') ...[
+                      if (_selectedRole == UserRole.admin) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -233,7 +281,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildRoleTab(String role, String label, IconData icon) {
+  Widget _buildRoleTab(UserRole role, String label, IconData icon) {
     final isSelected = _selectedRole == role;
     return Expanded(
       child: GestureDetector(

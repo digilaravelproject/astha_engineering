@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
@@ -7,6 +8,8 @@ import 'package:astha_engineering/core/widgets/kpi_card.dart';
 import 'package:astha_engineering/core/widgets/section_header.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
+import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:astha_engineering/features/common/auth/presentation/widgets/user_avatar_badge.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class OfficerDashboardScreen extends StatelessWidget {
@@ -54,41 +57,54 @@ class OfficerDashboardScreen extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Stack(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.notifications_none, size: 24, color: AppColors.onSurface),
-                            onPressed: () => Navigator.pushNamed(context, AppRoutes.officerNotifications),
-                          ),
-                          Positioned(
-                            right: 8,
-                            top: 8,
-                            child: Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: const BoxDecoration(
-                                color: AppColors.error,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                '3',
-                                style: TextStyles.labelSm.copyWith(
-                                  color: AppColors.onError,
-                                  fontSize: 9,
-                                  height: 1,
+                      BlocBuilder<NotificationBloc, NotificationState>(
+                        buildWhen: (prev, curr) =>
+                            prev.unreadCount != curr.unreadCount,
+                        builder: (context, notifState) {
+                          final unreadCount = notifState.unreadCount;
+                          final badgeText =
+                              unreadCount > 99 ? '99+' : '$unreadCount';
+                          return Stack(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.notifications_none,
+                                  size: 24,
+                                  color: AppColors.onSurface,
+                                ),
+                                onPressed: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.officerNotifications,
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
+                              if (unreadCount > 0)
+                                Positioned(
+                                  right: 6,
+                                  top: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.error,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      badgeText,
+                                      style: TextStyles.labelSm.copyWith(
+                                        color: AppColors.onError,
+                                        fontSize: 9,
+                                        height: 1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
-                      const CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.secondaryContainer,
-                        child: Text(
-                          'RN',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                      ),
+                      const UserAvatarBadge(),
                     ],
                   ),
                 ],

@@ -4,9 +4,14 @@ class AppRoutes {
   // Auth Routes
   static const String splash = '/';
   static const String login = '/login';
+  static const String emailLogin = '/email-login';
   static const String forgotPassword = '/forgot-password';
   static const String otpVerification = '/otp-verification';
   static const String resetPassword = '/reset-password';
+
+  // Common Routes (Shared across Admin, Officer, Customer)
+  static const String notifications = '/notifications';
+  static const String notificationDetails = '/notification-details';
 
   // Admin Routes
   static const String adminSignup = '/admin/signup';
@@ -39,6 +44,7 @@ class AppRoutes {
   static const String adminReports = '/admin/reports';
   static const String adminReportDetails = '/admin/report-details';
   static const String adminNotifications = '/admin/notifications';
+  static const String adminNotificationDetails = '/admin/notification-details';
   static const String adminProfile = '/admin/profile';
   static const String adminEditProfile = '/admin/edit-profile';
   static const String adminSettings = '/admin/settings';

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
+import '../features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
 
 // Common / Auth Screens
 import '../features/common/splash/presentation/screens/splash_screen.dart';
 import '../features/common/auth/presentation/screens/login_screen.dart';
+import '../features/common/auth/presentation/screens/email_login_screen.dart';
 import '../features/common/auth/presentation/screens/admin_signup_screen.dart';
 import '../features/common/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/common/auth/presentation/screens/otp_verification_screen.dart';
@@ -16,6 +18,7 @@ import '../features/admin/sites/domain/entities/site_entity.dart';
 import '../features/admin/equipment/domain/entities/equipment_entity.dart';
 import '../features/admin/officers/domain/entities/officer_entity.dart';
 import '../features/admin/inspections/domain/entities/inspection_entity.dart';
+import '../features/common/notifications/domain/entities/notification_entity.dart';
 import '../features/admin/reports/domain/entities/report_entity.dart';
 
 // Admin Screens
@@ -47,7 +50,8 @@ import '../features/admin/inspections/presentation/screens/completed_inspections
 import '../features/admin/inspections/presentation/screens/reschedule_inspection_screen.dart';
 import '../features/admin/reports/presentation/screens/inspection_reports_list_screen.dart';
 import '../features/admin/reports/presentation/screens/report_details_preview_screen.dart';
-import '../features/admin/notifications/presentation/screens/admin_notifications_screen.dart';
+import '../features/common/notifications/presentation/screens/notifications_screen.dart';
+import '../features/common/notifications/presentation/screens/notification_details_screen.dart';
 import '../features/admin/profile/presentation/screens/admin_profile_screen.dart';
 import '../features/admin/profile/presentation/screens/edit_admin_profile_screen.dart';
 import '../features/admin/profile/presentation/screens/admin_settings_screen.dart';
@@ -70,7 +74,6 @@ import '../features/inspection_officer/audit_execution/presentation/screens/subm
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_submitted_success_screen.dart';
 import '../features/inspection_officer/reports/presentation/screens/officer_generated_report_preview_screen.dart';
 import '../features/inspection_officer/history/presentation/screens/officer_inspection_history_screen.dart';
-import '../features/inspection_officer/notifications/presentation/screens/officer_notifications_screen.dart';
 import '../features/inspection_officer/profile/presentation/screens/officer_profile_screen.dart';
 
 // Customer Screens
@@ -94,27 +97,51 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const SplashScreen());
       case AppRoutes.login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
+      case AppRoutes.emailLogin:
+        return MaterialPageRoute(builder: (_) => const EmailLoginScreen());
       case AppRoutes.forgotPassword:
         return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
       case AppRoutes.otpVerification:
-        String email = 'user@asthaengineering.in';
+        String email = '';
         bool isRegistration = false;
+        bool isEmailLogin = false;
+        int resendAfterSeconds = 60;
+        String? debugOtp;
         if (settings.arguments is String) {
           email = settings.arguments as String;
         } else if (settings.arguments is Map) {
           final map = settings.arguments as Map;
           email = map['email'] as String? ?? email;
           isRegistration = map['isRegistration'] as bool? ?? false;
+          isEmailLogin = map['isEmailLogin'] as bool? ?? false;
+          resendAfterSeconds = map['resendAfterSeconds'] as int? ?? 60;
+          debugOtp = map['debugOtp'] as String?;
         }
         return MaterialPageRoute(
           builder: (_) => OtpVerificationScreen(
             email: email,
             isRegistration: isRegistration,
+            isEmailLogin: isEmailLogin,
+            initialResendSeconds: resendAfterSeconds,
+            initialDebugOtp: debugOtp,
           ),
         );
       case AppRoutes.resetPassword:
-        final email = (settings.arguments as String?) ?? 'user@asthaengineering.in';
-        return MaterialPageRoute(builder: (_) => ResetPasswordScreen(email: email));
+        String email = '';
+        String resetToken = '';
+        if (settings.arguments is String) {
+          email = settings.arguments as String;
+        } else if (settings.arguments is Map) {
+          final map = settings.arguments as Map;
+          email = map['email'] as String? ?? '';
+          resetToken = map['resetToken'] as String? ?? '';
+        }
+        return MaterialPageRoute(
+          builder: (_) => ResetPasswordScreen(
+            email: email,
+            resetToken: resetToken,
+          ),
+        );
 
       // ---------------- Admin ----------------
       case AppRoutes.adminSignup:
@@ -137,7 +164,12 @@ class RouteGenerator {
       case AppRoutes.adminSites:
         return MaterialPageRoute(builder: (_) => const SiteListScreen());
       case AppRoutes.adminAddSite:
-        return MaterialPageRoute(builder: (_) => const AddSiteScreen());
+        final initialCustomer = settings.arguments is CustomerEntity
+            ? settings.arguments as CustomerEntity
+            : null;
+        return MaterialPageRoute(
+          builder: (_) => AddSiteScreen(initialCustomer: initialCustomer),
+        );
       case AppRoutes.adminSiteDetails:
         final site = settings.arguments as SiteEntity?;
         return MaterialPageRoute(builder: (_) => SiteDetailsScreen(site: site));
@@ -193,8 +225,15 @@ class RouteGenerator {
         final report = settings.arguments as ReportEntity?;
         return MaterialPageRoute(builder: (_) => ReportDetailsPreviewScreen(report: report));
 
+      case AppRoutes.notifications:
       case AppRoutes.adminNotifications:
         return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
+      case AppRoutes.notificationDetails:
+      case AppRoutes.adminNotificationDetails:
+        final notification = settings.arguments as NotificationItemEntity?;
+        return MaterialPageRoute(
+          builder: (_) => NotificationDetailsScreen(notification: notification),
+        );
 
       case AppRoutes.adminProfile:
         return MaterialPageRoute(builder: (_) => const AdminProfileScreen());
@@ -244,7 +283,10 @@ class RouteGenerator {
       case AppRoutes.officerDefectDetails:
       case AppRoutes.officerCapturePhotos:
       case AppRoutes.officerOverallCondition:
-        return MaterialPageRoute(builder: (_) => const OverallConditionScreen());
+        final template = settings.arguments is EquipmentTemplateEntity
+            ? settings.arguments as EquipmentTemplateEntity
+            : null;
+        return MaterialPageRoute(builder: (_) => OverallConditionScreen(template: template));
       case AppRoutes.officerBeforeAfterPhotos:
         return MaterialPageRoute(builder: (_) => const BeforeAfterPhotosScreen());
       case AppRoutes.officerPartsReplaced:
@@ -252,10 +294,26 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const PartsReplacedScreen());
       case AppRoutes.officerCustomerRep:
       case AppRoutes.officerDigitalSignature:
-        return MaterialPageRoute(builder: (_) => const DigitalSignatureScreen());
+        final args = settings.arguments;
+        EquipmentTemplateEntity? template;
+        if (args is EquipmentTemplateEntity) {
+          template = args;
+        } else if (args is Map<String, dynamic>) {
+          template = args['template'] as EquipmentTemplateEntity?;
+        }
+        return MaterialPageRoute(builder: (_) => DigitalSignatureScreen(template: template));
       case AppRoutes.officerRecommendations:
       case AppRoutes.officerInspectionSummary:
-        return MaterialPageRoute(builder: (_) => const InspectionSummaryScreen());
+        final args = settings.arguments;
+        EquipmentTemplateEntity? summaryTemplate;
+        if (args is EquipmentTemplateEntity) {
+          summaryTemplate = args;
+        } else if (args is Map<String, dynamic>) {
+          summaryTemplate = args['template'] as EquipmentTemplateEntity?;
+        }
+        return MaterialPageRoute(
+          builder: (_) => InspectionSummaryScreen(template: summaryTemplate),
+        );
       case AppRoutes.officerSubmitConfirmation:
         return MaterialPageRoute(builder: (_) => const SubmitInspectionConfirmationScreen());
       case AppRoutes.officerSubmissionSuccess:
@@ -266,7 +324,7 @@ class RouteGenerator {
       case AppRoutes.officerCompletedInspections:
         return MaterialPageRoute(builder: (_) => const OfficerInspectionHistoryScreen());
       case AppRoutes.officerNotifications:
-        return MaterialPageRoute(builder: (_) => const OfficerNotificationsScreen());
+        return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
       case AppRoutes.officerProfile:
         return MaterialPageRoute(builder: (_) => const OfficerProfileScreen());
       case AppRoutes.officerEditProfile:

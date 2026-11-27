@@ -14,6 +14,7 @@ class CustomTextField extends StatefulWidget {
   final void Function(String)? onChanged;
   final int maxLines;
   final bool enabled;
+  final bool? isRequired;
   final String? helperText;
   final Widget? suffix;
 
@@ -30,6 +31,7 @@ class CustomTextField extends StatefulWidget {
     this.onChanged,
     this.maxLines = 1,
     this.enabled = true,
+    this.isRequired,
     this.helperText,
     this.suffix,
   });
@@ -49,14 +51,30 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final showRequired = widget.isRequired ?? (widget.validator != null);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.label,
-          style: TextStyles.labelMd.copyWith(color: AppColors.onSurface),
-        ),
-        const SizedBox(height: 6),
+        if (widget.label.isNotEmpty) ...[
+          RichText(
+            text: TextSpan(
+              text: widget.label,
+              style: TextStyles.labelMd.copyWith(color: AppColors.onSurface),
+              children: [
+                if (showRequired)
+                  const TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         TextFormField(
           controller: widget.controller,
           initialValue: widget.controller == null ? widget.initialValue : null,
@@ -68,7 +86,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
           enabled: widget.enabled,
           style: TextStyles.bodyMd.copyWith(color: AppColors.onSurface),
           decoration: InputDecoration(
-            hintText: widget.hint,
+            hintText: widget.hint ??
+                (widget.label.isNotEmpty
+                    ? 'Enter ${widget.label.replaceAll(RegExp(r'\s*\(Optional\)', caseSensitive: false), '').trim().toLowerCase()}'
+                    : null),
             helperText: widget.helperText,
             helperStyle: TextStyles.bodySm.copyWith(color: AppColors.outline),
             prefixIcon: widget.prefixIcon != null

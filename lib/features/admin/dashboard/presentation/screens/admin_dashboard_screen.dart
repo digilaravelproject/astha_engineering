@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,9 @@ import 'package:astha_engineering/core/widgets/kpi_card.dart';
 import 'package:astha_engineering/core/widgets/section_header.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
+import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:astha_engineering/features/common/notifications/presentation/widgets/notification_widgets.dart';
+import 'package:astha_engineering/features/common/auth/presentation/widgets/user_avatar_badge.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -29,8 +33,23 @@ class AdminDashboardScreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.surfaceContainerLow,
           appBar: _buildTopAppBar(context, state),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.pageMargin),
+          body: RefreshIndicator(
+            onRefresh: () async {
+              final completer = Completer<void>();
+              context.read<AdminBloc>().add(
+                    LoadAdminDashboardEvent(
+                      refresh: true,
+                      completer: completer,
+                    ),
+                  );
+              await completer.future.timeout(
+                const Duration(seconds: 15),
+                onTimeout: () {},
+              );
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSizes.pageMargin),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -314,58 +333,102 @@ class AdminDashboardScreen extends StatelessWidget {
                 SectionHeader(
                   title: 'Recent Activity',
                   actionLabel: 'View All',
-                  onActionTap: () => Navigator.pushNamed(context, AppRoutes.adminInspections),
+                  onActionTap: () => Navigator.pushNamed(context, AppRoutes.adminNotifications),
                 ),
                 const SizedBox(height: 10),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: state.notifications.take(3).length,
-                    separatorBuilder: (context, index) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final item = state.notifications[index];
-                      return ListTile(
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.adminInspectionDetails),
-                        leading: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: item.type == 'completion'
-                                ? AppColors.successContainer
-                                : AppColors.secondaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            item.type == 'completion'
-                                ? Icons.check_circle_outline
-                                : Icons.assignment_ind_outlined,
-                            size: 20,
-                            color: item.type == 'completion'
-                                ? AppColors.success
-                                : AppColors.secondary,
+                BlocBuilder<NotificationBloc, NotificationState>(
+                  builder: (context, notifState) {
+                    final recentItems = (notifState.hasLoadedOnce
+                            ? notifState.notifications
+                            : state.notifications)
+                        .take(3)
+                        .toList();
+
+                    if (recentItems.isEmpty) {
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusDefault),
+                          border: Border.all(color: AppColors.outlineVariant),
+                        ),
+                        child: Text(
+                          'No recent notifications yet.',
+                          style: TextStyles.bodySm.copyWith(
+                            color: AppColors.outline,
                           ),
                         ),
-                        title: Text(item.title, style: TextStyles.titleMd),
-                        subtitle: Text(
-                          item.description,
-                          style: TextStyles.bodySm.copyWith(color: AppColors.outline),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: Text(item.timeAgo, style: TextStyles.labelSm.copyWith(color: AppColors.outline)),
                       );
-                    },
-                  ),
+                    }
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius:
+                            BorderRadius.circular(AppSizes.radiusDefault),
+                        border: Border.all(color: AppColors.outlineVariant),
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: recentItems.length,
+                        separatorBuilder: (context, index) =>
+                            const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final item = recentItems[index];
+                          final visual =
+                              NotificationVisualStyle.fromNotification(item);
+                          return ListTile(
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.adminNotificationDetails,
+                              arguments: item,
+                            ),
+                            leading: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: visual.containerColor,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                visual.icon,
+                                size: 20,
+                                color: visual.iconColor,
+                              ),
+                            ),
+                            title: Text(
+                              item.title,
+                              style: TextStyles.titleMd.copyWith(
+                                fontWeight: item.isRead
+                                    ? FontWeight.w600
+                                    : FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: Text(
+                              item.description,
+                              style: TextStyles.bodySm
+                                  .copyWith(color: AppColors.outline),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: Text(
+                              item.timeAgo,
+                              style: TextStyles.labelSm
+                                  .copyWith(color: AppColors.outline),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
           ),
+        ),
         );
       },
     );
@@ -410,48 +473,59 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Stack(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.notifications_none, size: 24, color: AppColors.onSurface),
-                          onPressed: () => Navigator.pushNamed(context, AppRoutes.adminNotifications),
-                        ),
-                        Positioned(
-                          right: 8,
-                          top: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: const BoxDecoration(
-                              color: AppColors.error,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '4',
-                              style: TextStyles.labelSm.copyWith(
-                                color: AppColors.onError,
-                                fontSize: 9,
-                                height: 1,
+                    BlocBuilder<NotificationBloc, NotificationState>(
+                      buildWhen: (prev, curr) =>
+                          prev.unreadCount != curr.unreadCount ||
+                          prev.status != curr.status,
+                      builder: (context, notifState) {
+                        final unreadCount = notifState.hasLoadedOnce
+                            ? notifState.unreadCount
+                            : state.unreadNotificationsCount;
+                        final badgeText =
+                            unreadCount > 99 ? '99+' : '$unreadCount';
+                        return Stack(
+                          children: [
+                            IconButton(
+                              icon: const Icon(
+                                Icons.notifications_none,
+                                size: 24,
+                                color: AppColors.onSurface,
+                              ),
+                              onPressed: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.adminNotifications,
                               ),
                             ),
-                          ),
-                        ),
-                      ],
+                            if (unreadCount > 0)
+                              Positioned(
+                                right: 6,
+                                top: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.error,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    badgeText,
+                                    style: TextStyles.labelSm.copyWith(
+                                      color: AppColors.onError,
+                                      fontSize: 9,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(width: 4),
-                    InkWell(
+                    UserAvatarBadge(
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminProfile),
-                      child: const CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.secondaryContainer,
-                        child: Text(
-                          'VD',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
                     ),
                   ],
                 ),

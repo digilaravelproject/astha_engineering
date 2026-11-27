@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Astha Engineering needs camera access to capture officer profile photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Astha Engineering needs photo library access to select officer profile photos.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
+import 'package:astha_engineering/core/widgets/certificate_qr_dialog.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
@@ -78,6 +79,24 @@ class OfficerGeneratedReportPreviewScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            CustomButton(
+              text: 'Generate QR Code',
+              variant: ButtonVariant.outline,
+              icon: Icons.qr_code_2,
+              onPressed: () {
+                CertificateQrDialog.show(
+                  context,
+                  reportCode: 'RPT-2026-892',
+                  inspectionId: 'AE-INSP-2026-892',
+                  equipmentName: 'Rotary Screw Compressor 110kW',
+                  clientName: 'Tata Steel Systems',
+                  siteName: 'Jamshedpur Plant B',
+                  officerName: 'Rajesh Nair',
+                  generatedDate: '23 Nov 2026',
+                );
+              },
             ),
           ],
         ),

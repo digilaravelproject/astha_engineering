@@ -8,7 +8,12 @@ import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
+import 'package:astha_engineering/features/admin/customers/domain/entities/customer_entity.dart';
+import 'package:astha_engineering/features/admin/customers/presentation/bloc/customer_bloc.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
+import 'package:astha_engineering/features/admin/officers/domain/entities/officer_entity.dart';
+import 'package:astha_engineering/features/admin/officers/presentation/bloc/officer_bloc.dart';
+import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
 import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
 import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
@@ -21,68 +26,28 @@ class AssignInspectionScreen extends StatefulWidget {
 }
 
 class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
-  final EquipmentTemplateLocalDataSource _templateDataSource = EquipmentTemplateLocalDataSourceImpl();
+  // ── Equipment Templates (local JSON) ─────────────────────────────
+  final EquipmentTemplateLocalDataSource _templateDataSource =
+      EquipmentTemplateLocalDataSourceImpl();
   List<EquipmentTemplateEntity> _templates = [];
   bool _isLoadingTemplates = true;
+  String _selectedEquipmentTypeId = '';
 
-  final List<String> _customers = [
-    'Tata Steel Systems',
-    'Bharat Heavy Electricals Ltd (BHEL)',
-    'Jindal Steel & Power',
-    'Larsen & Toubro Heavy Eng',
-  ];
+  // ── Selected values (entities with real IDs) ─────────────────────
+  CustomerEntity? _selectedCustomer;
+  SiteEntity? _selectedSite;
+  OfficerEntity? _selectedOfficer;
 
-  final Map<String, List<String>> _customerSites = {
-    'Tata Steel Systems': ['Jamshedpur Plant B', 'Kalinganagar Complex'],
-    'Bharat Heavy Electricals Ltd (BHEL)': ['Haridwar Turbine Shop', 'Bhopal Heavy Electricals Unit'],
-    'Jindal Steel & Power': ['Angul Blast Furnace Unit', 'Raigarh Steel Plant'],
-    'Larsen & Toubro Heavy Eng': ['Hazira Manufacturing Complex', 'Coimbatore Precision Unit'],
-  };
-
-  final Map<String, List<String>> _typeEquipments = {
-    'TOWER_CRANE_LUFFING_CRANE': [
-      'Potain MC 205 B (AE-TC-1041)',
-      'Liebherr 280 EC-H (AE-TC-1042)',
-      'Zoomlion TC7035 (AE-TC-1043)',
-      'ACE 5510 Tower Crane (AE-TC-1044)',
-    ],
-    'PASSENGER_MATERIAL_HOIST': [
-      'Alimak SC 200/200 Dual Cage (AE-MH-2081)',
-      'Spartan Passenger Hoist 2T (AE-MH-2082)',
-      'ElectroMech Material Lift (AE-MH-2083)',
-      'Jaypee Heavy Builder Hoist (AE-MH-2084)',
-    ],
-    'ROPE_SUSPENDED_PLATFORM_CRADLES': [
-      'ZLP630 Suspended Platform (AE-SRP-3011)',
-      'Shenxi Facade Cradle 6M (AE-SRP-3012)',
-      'Power Climber SRP Unit (AE-SRP-3013)',
-      'Ketong ZLP800 Heavy Cradle (AE-SRP-3014)',
-    ],
-  };
-
-  final List<String> _officers = [
-    'Rajesh Nair (AE-OFF-018)',
-    'Sunil Sharma (AE-OFF-019)',
-    'Amit Kumar (AE-OFF-020)',
-    'Pooja Verma (AE-OFF-021)',
-  ];
-
-  String _selectedEquipmentTypeId = 'TOWER_CRANE_LUFFING_CRANE';
-  late String _selectedCustomer;
-  late String _selectedSite;
-  late String _selectedEquipment;
-  late String _selectedOfficer;
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 2));
-  final _notesController = TextEditingController(text: 'Statutory compliance safety audit as per Factories Act & IS standards.');
+  final _notesController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _selectedCustomer = _customers.first;
-    _selectedSite = _customerSites[_selectedCustomer]!.first;
-    _selectedEquipment = _typeEquipments[_selectedEquipmentTypeId]!.first;
-    _selectedOfficer = _officers.first;
     _loadTemplates();
+    // Load customers and officers via existing global Blocs
+    context.read<CustomerBloc>().add(const LoadCustomersEvent(refresh: true));
+    context.read<OfficerBloc>().add(const LoadOfficersEvent(refresh: true));
   }
 
   Future<void> _loadTemplates() async {
@@ -92,6 +57,9 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
         setState(() {
           _templates = templates;
           _isLoadingTemplates = false;
+          if (templates.isNotEmpty) {
+            _selectedEquipmentTypeId = templates.first.id;
+          }
         });
       }
     } catch (_) {
@@ -105,6 +73,18 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
   void dispose() {
     _notesController.dispose();
     super.dispose();
+  }
+
+  /// Customer change → reset site → fetch sites for new customer
+  void _onCustomerChanged(CustomerEntity customer) {
+    setState(() {
+      _selectedCustomer = customer;
+      _selectedSite = null; // reset site when customer changes
+    });
+    // Fetch sites for selected customer via /admin/sites (adminCustomerSites)
+    context
+        .read<CustomerBloc>()
+        .add(LoadCustomerSitesEvent(customer.id, refresh: true));
   }
 
   Future<void> _pickDate() async {
@@ -134,19 +114,35 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
   }
 
   void _showConfirmModal() {
+    final customer = _selectedCustomer;
+    final site = _selectedSite;
+    final officer = _selectedOfficer;
+
+    if (customer == null || site == null || officer == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill all required fields.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusDefault)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusDefault)),
         title: Text('Confirm Assignment', style: TextStyles.headlineSm),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Assign inspection for $_selectedEquipment at $_selectedSite to Officer $_selectedOfficer for ${DateTimeUtils.formatDate(_selectedDate)}?',
-              style: TextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+              'Assign inspection at ${site.name} (${customer.name}) to Officer ${officer.name} for ${DateTimeUtils.formatDate(_selectedDate)}?',
+              style: TextStyles.bodyMd
+                  .copyWith(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             Container(
@@ -157,7 +153,8 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
               ),
               child: Text(
                 'Officer will receive dynamic audit checklist for this equipment type on their mobile app.',
-                style: TextStyles.bodySm.copyWith(color: AppColors.onSecondaryContainer),
+                style: TextStyles.bodySm
+                    .copyWith(color: AppColors.onSecondaryContainer),
               ),
             ),
           ],
@@ -169,18 +166,19 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
           ),
           ElevatedButton(
             onPressed: () {
+              final ts = DateTime.now().millisecondsSinceEpoch % 1000;
               final newInsp = InspectionEntity(
-                id: 'INSP-${DateTime.now().millisecondsSinceEpoch % 1000}',
-                inspectionCode: 'AE-INSP-${DateTime.now().millisecondsSinceEpoch % 1000}',
+                id: 'INSP-$ts',
+                inspectionCode: 'AE-INSP-$ts',
                 equipmentId: 'EQ-${DateTime.now().millisecondsSinceEpoch % 10000}',
-                equipmentName: _selectedEquipment.split(' (').first,
+                equipmentName: 'Site Inspection',
                 equipmentTypeId: _selectedEquipmentTypeId,
-                siteId: 'SITE-001',
-                siteName: _selectedSite,
-                customerId: 'CUST-001',
-                customerName: _selectedCustomer,
-                officerId: 'OFF-018',
-                officerName: _selectedOfficer.split(' (').first,
+                siteId: site.id,
+                siteName: site.name,
+                customerId: customer.id,
+                customerName: customer.name,
+                officerId: officer.id,
+                officerName: officer.name,
                 scheduledDate: DateTimeUtils.formatDate(_selectedDate),
                 status: 'Pending',
                 condition: 'Good',
@@ -188,7 +186,9 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                 summary: 'Dispatched for dynamic site safety audit.',
               );
 
-              context.read<AdminBloc>().add(AssignNewInspectionEvent(newInsp));
+              context
+                  .read<AdminBloc>()
+                  .add(AssignNewInspectionEvent(newInsp));
               Navigator.pop(dialogCtx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -207,157 +207,384 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final availableSites = _customerSites[_selectedCustomer] ?? [_customerSites.values.first.first];
-    final availableEquipments = _typeEquipments[_selectedEquipmentTypeId] ?? _typeEquipments.values.first;
-
     return Scaffold(
       appBar: const CustomAppBar(title: 'Assign Inspection Visit'),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSizes.pageMargin),
-        child: Column(
-          children: [
-            // 1. Dynamic Equipment Type Selector
-            if (!_isLoadingTemplates && _templates.isNotEmpty) ...[
-              CustomDropdownField<String>(
-                label: 'Equipment Audit Type (Template)',
-                value: _selectedEquipmentTypeId,
-                prefixIcon: Icons.category_outlined,
-                items: _templates
-                    .map((t) => DropdownMenuItem(
-                          value: t.id,
-                          child: Text(t.name, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    setState(() {
-                      _selectedEquipmentTypeId = val;
-                      final eqs = _typeEquipments[val] ?? [];
-                      if (eqs.isNotEmpty) {
-                        _selectedEquipment = eqs.first;
-                      }
-                    });
+      body: BlocBuilder<CustomerBloc, CustomerState>(
+        builder: (context, customerState) {
+          return BlocBuilder<OfficerBloc, OfficerState>(
+            builder: (context, officerState) {
+              final customers = customerState.customers;
+              final customerSites = customerState.customerSites;
+              final officers = officerState.officers;
+
+              final isLoadingCustomers =
+                  customerState.status == CustomerViewStatus.loading &&
+                      customers.isEmpty;
+              final isLoadingSites = customerState.isCustomerSitesLoading;
+              final isLoadingOfficers =
+                  officerState.status == OfficerViewStatus.loading &&
+                      officers.isEmpty;
+
+              // Auto-select first customer if none selected yet
+              if (_selectedCustomer == null && customers.isNotEmpty) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _selectedCustomer == null) {
+                    _onCustomerChanged(customers.first);
                   }
-                },
-                helperText: 'Selects the dynamic audit checklist form for the officer',
-              ),
-              const SizedBox(height: 16),
-            ],
+                });
+              }
 
-            // 2. Customer
-            CustomDropdownField<String>(
-              label: 'Customer Entity',
-              value: _selectedCustomer,
-              prefixIcon: Icons.business_outlined,
-              items: _customers.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() {
-                    _selectedCustomer = val;
-                    _selectedSite = _customerSites[val]!.first;
-                  });
-                }
-              },
-            ),
-            const SizedBox(height: 16),
+              // Auto-select first site
+              if (_selectedSite == null &&
+                  customerSites.isNotEmpty &&
+                  !isLoadingSites) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _selectedSite == null) {
+                    setState(() => _selectedSite = customerSites.first);
+                  }
+                });
+              }
 
-            // 3. Plant / Site
-            CustomDropdownField<String>(
-              label: 'Plant / Site',
-              value: _selectedSite,
-              prefixIcon: Icons.factory_outlined,
-              items: availableSites.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _selectedSite = val);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
+              // Auto-select first officer
+              if (_selectedOfficer == null && officers.isNotEmpty) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _selectedOfficer == null) {
+                    setState(() => _selectedOfficer = officers.first);
+                  }
+                });
+              }
 
-            // 4. Machinery Asset
-            CustomDropdownField<String>(
-              label: 'Equipment Asset',
-              value: _selectedEquipment,
-              prefixIcon: Icons.precision_manufacturing_outlined,
-              items: availableEquipments.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _selectedEquipment = val);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSizes.pageMargin),
+                child: Column(
+                  children: [
+                    // ── 1. Equipment Audit Type (Template) ─────────────
+                    if (!_isLoadingTemplates && _templates.isNotEmpty) ...[
+                      CustomDropdownField<String>(
+                        label: 'Equipment Audit Type (Template)',
+                        isRequired: true,
+                        value: _selectedEquipmentTypeId.isNotEmpty
+                            ? _selectedEquipmentTypeId
+                            : null,
+                        prefixIcon: Icons.category_outlined,
+                        items: _templates
+                            .map(
+                              (t) => DropdownMenuItem(
+                                value: t.id,
+                                child: Text(t.name,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedEquipmentTypeId = val);
+                          }
+                        },
+                        helperText:
+                            'Selects the dynamic audit checklist form for the officer',
+                      ),
+                      const SizedBox(height: 16),
+                    ],
 
-            // 5. Inspection Officer
-            CustomDropdownField<String>(
-              label: 'Select Inspection Officer',
-              value: _selectedOfficer,
-              prefixIcon: Icons.badge_outlined,
-              items: _officers.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _selectedOfficer = val);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
+                    // ── 2. Customer Entity ──────────────────────────────
+                    if (isLoadingCustomers)
+                      _buildLoadingDropdown('Customer Entity')
+                    else if (customers.isEmpty)
+                      _buildEmptyDropdown(
+                        'Customer Entity',
+                        'No customers found',
+                        onRetry: () => context
+                            .read<CustomerBloc>()
+                            .add(const LoadCustomersEvent(refresh: true)),
+                      )
+                    else
+                      CustomDropdownField<String>(
+                        label: 'Customer Entity',
+                        isRequired: true,
+                        value: _selectedCustomer?.id,
+                        prefixIcon: Icons.business_outlined,
+                        items: customers
+                            .map(
+                              (c) => DropdownMenuItem<String>(
+                                value: c.id,
+                                child: Text(c.name,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val == null) return;
+                          final customer =
+                              customers.firstWhere((c) => c.id == val);
+                          _onCustomerChanged(customer);
+                        },
+                      ),
+                    const SizedBox(height: 16),
 
-            // 6. Scheduled Date
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Scheduled Audit Date',
-                  style: TextStyles.labelMd.copyWith(color: AppColors.onSurface),
-                ),
-                const SizedBox(height: 6),
-                InkWell(
-                  onTap: _pickDate,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Row(
+                    // ── 3. Plant / Site ─────────────────────────────────
+                    if (_selectedCustomer == null)
+                      _buildDisabledDropdown('Plant / Site',
+                          hint: 'Select a customer first')
+                    else if (isLoadingSites)
+                      _buildLoadingDropdown('Plant / Site')
+                    else if (customerSites.isEmpty)
+                      _buildEmptyDropdown(
+                        'Plant / Site',
+                        'No sites for this customer',
+                        onRetry: () => context.read<CustomerBloc>().add(
+                              LoadCustomerSitesEvent(
+                                _selectedCustomer!.id,
+                                refresh: true,
+                              ),
+                            ),
+                      )
+                    else
+                      CustomDropdownField<String>(
+                        label: 'Plant / Site',
+                        isRequired: true,
+                        value: _selectedSite?.id,
+                        prefixIcon: Icons.factory_outlined,
+                        items: customerSites
+                            .map(
+                              (s) => DropdownMenuItem<String>(
+                                value: s.id,
+                                child: Text(s.name,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val == null) return;
+                          final site =
+                              customerSites.firstWhere((s) => s.id == val);
+                          setState(() => _selectedSite = site);
+                        },
+                      ),
+                    const SizedBox(height: 16),
+
+                    // ── 4. Select Inspection Officer ────────────────────
+                    if (isLoadingOfficers)
+                      _buildLoadingDropdown('Select Inspection Officer')
+                    else if (officers.isEmpty)
+                      _buildEmptyDropdown(
+                        'Select Inspection Officer',
+                        'No inspection officers found',
+                        onRetry: () => context
+                            .read<OfficerBloc>()
+                            .add(const LoadOfficersEvent(refresh: true)),
+                      )
+                    else
+                      CustomDropdownField<String>(
+                        label: 'Select Inspection Officer',
+                        isRequired: true,
+                        value: _selectedOfficer?.id,
+                        prefixIcon: Icons.badge_outlined,
+                        items: officers
+                            .map(
+                              (o) => DropdownMenuItem<String>(
+                                value: o.id,
+                                child: Text(
+                                  '${o.name} (${o.officerCode})',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val == null) return;
+                          final officer =
+                              officers.firstWhere((o) => o.id == val);
+                          setState(() => _selectedOfficer = officer);
+                        },
+                      ),
+                    const SizedBox(height: 16),
+
+                    // ── 5. Scheduled Audit Date ─────────────────────────
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.calendar_today_outlined, size: 20, color: AppColors.outline),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            DateTimeUtils.formatDate(_selectedDate),
-                            style: TextStyles.bodyMd.copyWith(color: AppColors.onSurface),
+                        RichText(
+                          text: TextSpan(
+                            text: 'Scheduled Audit Date',
+                            style: TextStyles.labelMd
+                                .copyWith(color: AppColors.onSurface),
+                            children: const [
+                              TextSpan(
+                                text: ' *',
+                                style: TextStyle(
+                                  color: AppColors.error,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const Icon(Icons.edit_calendar_outlined, size: 20, color: AppColors.primary),
+                        const SizedBox(height: 6),
+                        InkWell(
+                          onTap: _pickDate,
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.radiusSm),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius:
+                                  BorderRadius.circular(AppSizes.radiusSm),
+                              border:
+                                  Border.all(color: AppColors.outlineVariant),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.calendar_today_outlined,
+                                    size: 20, color: AppColors.outline),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    DateTimeUtils.formatDate(_selectedDate),
+                                    style: TextStyles.bodyMd
+                                        .copyWith(color: AppColors.onSurface),
+                                  ),
+                                ),
+                                const Icon(Icons.edit_calendar_outlined,
+                                    size: 20, color: AppColors.primary),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 16),
+
+                    // ── 6. Special Notes ────────────────────────────────
+                    CustomTextField(
+                      label: 'Special Instructions / Notes',
+                      controller: _notesController,
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 28),
+
+                    // ── 7. Assign Button ────────────────────────────────
+                    CustomButton(
+                      text: 'Assign Inspection',
+                      icon: Icons.add_task,
+                      onPressed: _showConfirmModal,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // 7. Special Notes
-            CustomTextField(
-              label: 'Special Instructions / Notes',
-              controller: _notesController,
-              maxLines: 3,
-            ),
-            const SizedBox(height: 28),
-
-            // 8. Assign Button
-            CustomButton(
-              text: 'Assign Inspection',
-              icon: Icons.add_task,
-              onPressed: _showConfirmModal,
-            ),
-          ],
-        ),
+              );
+            },
+          );
+        },
       ),
+    );
+  }
+
+  // ── Helper widgets ─────────────────────────────────────────────────
+
+  Widget _buildLoadingDropdown(String label) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: TextStyles.labelMd.copyWith(color: AppColors.onSurface)),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            border: Border.all(color: AppColors.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              Text('Loading $label...',
+                  style: TextStyles.bodyMd
+                      .copyWith(color: AppColors.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyDropdown(
+    String label,
+    String message, {
+    required VoidCallback onRetry,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: TextStyles.labelMd.copyWith(color: AppColors.onSurface)),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.errorContainer,
+            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded,
+                  size: 18, color: AppColors.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(message,
+                    style: TextStyles.bodySm
+                        .copyWith(color: AppColors.onErrorContainer)),
+              ),
+              TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(50, 30)),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDisabledDropdown(String label, {String? hint}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: TextStyles.labelMd.copyWith(color: AppColors.onSurface)),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVariant,
+            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            border: Border.all(color: AppColors.outlineVariant),
+          ),
+          child: Text(
+            hint ?? 'Not available',
+            style:
+                TextStyles.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
   }
 }

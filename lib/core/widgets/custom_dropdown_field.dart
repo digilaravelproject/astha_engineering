@@ -12,7 +12,9 @@ class CustomDropdownField<T> extends StatelessWidget {
   final String? Function(T?)? validator;
   final IconData? prefixIcon;
   final bool enabled;
+  final bool isRequired;
   final String? helperText;
+  final double menuMaxHeight;
 
   const CustomDropdownField({
     super.key,
@@ -24,24 +26,43 @@ class CustomDropdownField<T> extends StatelessWidget {
     this.validator,
     this.prefixIcon,
     this.enabled = true,
+    this.isRequired = false,
     this.helperText,
+    this.menuMaxHeight = 280,
   });
 
   @override
   Widget build(BuildContext context) {
+    final showRequired = isRequired || validator != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyles.labelMd.copyWith(color: AppColors.onSurface),
-        ),
-        const SizedBox(height: 6),
+        if (label.isNotEmpty) ...[
+          RichText(
+            text: TextSpan(
+              text: label,
+              style: TextStyles.labelMd.copyWith(color: AppColors.onSurface),
+              children: [
+                if (showRequired)
+                  const TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         DropdownButtonFormField<T>(
           initialValue: value,
           items: items,
           onChanged: enabled ? onChanged : null,
           validator: validator,
+          menuMaxHeight: menuMaxHeight,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 22,
