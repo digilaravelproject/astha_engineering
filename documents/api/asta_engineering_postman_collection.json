@@ -28,7 +28,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"name\": \"Asta Admin\",\n    \"enterprise_name\": \"Astha Engineering Solutions Pvt. Ltd.\",\n    \"employee_license_code\": \"AE-ADM-024\",\n    \"email\": \"admin@astaengineering2.com\",\n    \"phone\": \"+919876543212\",\n    \"password\": \"Password123\",\n    \"password_confirmation\": \"Password123\",\n    \"terms_accepted\": true\n  }",
+                  "raw": "{\n    \"name\": \"Asta Admin\",\n    \"enterprise_name\": \"Astha Engineering Solutions Pvt. Ltd.\",\n    \"employee_license_code\": \"AE-ADM-026\",\n    \"email\": \"admin@astaengineering3.com\",\n    \"phone\": \"+919876543214\",\n    \"password\": \"Password123\",\n    \"password_confirmation\": \"Password123\",\n    \"terms_accepted\": true\n  }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -36,9 +36,9 @@
                   }
                 },
                 "url": {
-                  "raw": "{{base_url_live}}/api/admin/auth/signup",
+                  "raw": "{{base_url}}/api/admin/auth/signup",
                   "host": [
-                    "{{base_url_live}}"
+                    "{{base_url}}"
                   ],
                   "path": [
                     "api",
@@ -66,7 +66,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"email\": \"admin@astaengineering1.com\",\n    \"password\": \"Password123\",\n    \"account_type\": \"admin\"\n    //\"account_type\": \"officer\"\n    //\"account_type\": \"customer\"\n  }",
+                  "raw": "{\n    \"email\": \"darshankondekar01@gmail.com\",\n    \"password\": \"darshankondekar@123\",\n    \"account_type\": \"officer\"\n    //\"account_type\": \"officer\"\n    //\"account_type\": \"customer\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -74,9 +74,9 @@
                   }
                 },
                 "url": {
-                  "raw": "{{base_url_live}}/api/auth/login",
+                  "raw": "{{base_url}}/api/auth/login",
                   "host": [
-                    "{{base_url_live}}"
+                    "{{base_url}}"
                   ],
                   "path": [
                     "api",
@@ -1182,7 +1182,7 @@
                   "formdata": [
                     {
                       "key": "full_name",
-                      "value": "Rajesh Nair",
+                      "value": "Darshan Kondekar",
                       "type": "text"
                     },
                     {
@@ -1192,7 +1192,7 @@
                     },
                     {
                       "key": "email",
-                      "value": "rajesh.nair1@asthaengineering.in",
+                      "value": "darshankondekar01@gmail.com",
                       "type": "text"
                     },
                     {
@@ -1218,9 +1218,9 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{base_url_live}}/api/admin/staff",
+                  "raw": "{{base_url}}/api/admin/staff",
                   "host": [
-                    "{{base_url_live}}"
+                    "{{base_url}}"
                   ],
                   "path": [
                     "api",
@@ -1492,14 +1492,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost/asta-engineering/public/api/admin/dashboard/counts",
-                  "protocol": "http",
+                  "raw": "{{base_url}}/api/admin/dashboard/counts",
                   "host": [
-                    "localhost"
+                    "{{base_url}}"
                   ],
                   "path": [
-                    "asta-engineering",
-                    "public",
                     "api",
                     "admin",
                     "dashboard",
@@ -2125,14 +2122,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost/asta-engineering/public/api/admin/dashboard/counts",
-                  "protocol": "http",
+                  "raw": "{{base_url}}/api/admin/dashboard/counts",
                   "host": [
-                    "localhost"
+                    "{{base_url}}"
                   ],
                   "path": [
-                    "asta-engineering",
-                    "public",
                     "api",
                     "admin",
                     "dashboard",
@@ -2158,26 +2152,22 @@
                   },
                   {
                     "key": "Authorization",
-                    "value": "{{bearer_token_0grb}}"
+                    "value": "{{bearer_token_15nq}}"
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost/asta-engineering/public/api/sites/assigned?q=MIDC&per_page=15&page=1",
-                  "protocol": "http",
+                  "raw": "{{base_url}}/api/assigned-sites?status=pending&per_page=15&page=1",
                   "host": [
-                    "localhost"
+                    "{{base_url}}"
                   ],
                   "path": [
-                    "asta-engineering",
-                    "public",
                     "api",
-                    "sites",
-                    "assigned"
+                    "assigned-sites"
                   ],
                   "query": [
                     {
-                      "key": "q",
-                      "value": "MIDC"
+                      "key": "status",
+                      "value": "pending"
                     },
                     {
                       "key": "per_page",
@@ -2193,9 +2183,9 @@
               "response": []
             },
             {
-              "name": "New Request",
+              "name": "Get Assigned Shift By ID",
               "request": {
-                "method": "PATCH",
+                "method": "GET",
                 "header": [
                   {
                     "key": "Accept",
@@ -2203,35 +2193,55 @@
                   },
                   {
                     "key": "Authorization",
-                    "value": "{{bearer_token_064h}}"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
+                    "value": "{{bearer_token_15nq}}"
                   }
                 ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"status\": \"completed\",\n    \"notes\": \"Inspection completed successfully\"\n  }",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
                 "url": {
-                  "raw": "http://localhost/asta-engineering/public/api/inspections/1/status",
-                  "protocol": "http",
+                  "raw": "{{base_url}}/api/assigned-sites/1",
                   "host": [
-                    "localhost"
+                    "{{base_url}}"
                   ],
                   "path": [
-                    "asta-engineering",
-                    "public",
                     "api",
-                    "inspections",
-                    "1",
-                    "status"
+                    "assigned-sites",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Completed inspection history",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_15nq}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/history?per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "history"
+                  ],
+                  "query": [
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
                   ]
                 }
               },
@@ -2245,44 +2255,74 @@
       "name": "Customer/User",
       "item": [
         {
-          "name": "Shared login - customer user",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n    \"id\": \"info@arengineering.com\",\n    \"password\": \"info@123\"\n  }",
-              "options": {
-                "raw": {
-                  "language": "json"
+          "name": "Sites",
+          "item": [
+            {
+              "name": "My Sites",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_123y}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/my-sites?per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "my-sites"
+                  ],
+                  "query": [
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
                 }
-              }
+              },
+              "response": []
             },
-            "url": {
-              "raw": "http://localhost/asta-engineering/public/api/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "path": [
-                "asta-engineering",
-                "public",
-                "api",
-                "auth",
-                "login"
-              ]
+            {
+              "name": "My Site Details By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "{{bearer_token_123y}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/my-sites/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "my-sites",
+                    "1"
+                  ]
+                }
+              },
+              "response": []
             }
-          },
-          "response": []
+          ]
         }
       ]
     }
@@ -2292,7 +2332,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "758ff241c57cabed8dfd189c5d3137416a76a0e765902c5abbbd368990db1c264168c622f30ab921",
+        "value": "821c66e3559cfcb5e962e0b9267c85d41de4da12397c012fdd640e23ed50fef3449f1e1bb6d4427f",
         "type": "string"
       }
     ]
@@ -2337,6 +2377,14 @@
     {
       "key": "base_url_live",
       "value": ""
+    },
+    {
+      "key": "bearer_token_15nq",
+      "secret": true
+    },
+    {
+      "key": "bearer_token_123y",
+      "secret": true
     }
   ]
 }

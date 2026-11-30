@@ -14,6 +14,11 @@ Always verify the **exact HTTP method, URL path, headers, query parameters, and 
    - **Auth Endpoints Note (Updated Collection):**
      - **Unified Login:** `POST /auth/login` accepts `email`, `password`, and `account_type` (`"admin"`, `"officer"`, or `"customer"`).
      - **Admin Signup:** `POST /admin/auth/signup` requires `name`, `enterprise_name`, `employee_license_code`, `email`, `phone`, `password`, `password_confirmation`, and `terms_accepted: true`.
+   - **Newly Added Modules in Postman Collection:**
+     - **Inspector Sites:** `GET /assigned-sites?status=pending&per_page=15&page=1` & `GET /assigned-sites/{id}`.
+     - **Inspector History:** `GET /history?per_page=15&page=1` (completed inspection history).
+     - **Customer Sites:** `GET /my-sites?per_page=15&page=1` & `GET /my-sites/{id}` (customer assigned sites list and details).
+     - **Shared Dashboard:** `GET /admin/dashboard/counts` (used by Admin and Inspector portals).
 2. **Endpoint Constants:**
    - File: `lib/core/constants/api_endpoints.dart`
    - Base URL: `ApiEndpoints.baseUrl` (`https://terrific-lemonchiffon-dragonfly-40.hostingersite.com/api`)
