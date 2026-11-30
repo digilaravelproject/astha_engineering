@@ -6,7 +6,7 @@ import 'package:astha_engineering/features/customer/dashboard/presentation/scree
 import 'package:astha_engineering/features/customer/sites/presentation/screens/customer_my_sites_screen.dart';
 import 'package:astha_engineering/features/customer/equipment/presentation/screens/customer_equipment_list_screen.dart';
 import 'package:astha_engineering/features/customer/reports/presentation/screens/customer_report_list_screen.dart';
-import 'package:astha_engineering/features/customer/profile/presentation/screens/customer_profile_screen.dart';
+import 'package:astha_engineering/features/common/profile/presentation/screens/profile_screen.dart';
 
 class CustomerMainScreen extends StatefulWidget {
   const CustomerMainScreen({super.key});
@@ -23,7 +23,7 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
     CustomerMySitesScreen(isEmbedded: true),
     CustomerEquipmentListScreen(isEmbedded: true),
     CustomerReportListScreen(isEmbedded: true),
-    CustomerProfileScreen(isEmbedded: true),
+    ProfileScreen(isEmbedded: true),
   ];
 
   @override

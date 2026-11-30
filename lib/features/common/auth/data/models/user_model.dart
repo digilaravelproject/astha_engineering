@@ -49,14 +49,16 @@ class UserModel extends UserEntity {
 
     return UserModel(
       id: (json['id'] ?? '').toString(),
-      name: (json['name'] ?? '').toString(),
+      name: (json['name'] ?? json['full_name'] ?? json['contact_person_name'] ?? json['company_name'] ?? '')
+          .toString(),
       email: (json['email'] ?? '').toString(),
       roleCode: parsedRole.code,
       role: parsedRole,
-      phone: json['phone']?.toString(),
+      phone: (json['phone'] ?? json['mobile_number'] ?? json['phone_number'])?.toString(),
       companyName: (json['enterprise_name'] ?? json['company_name'])?.toString(),
-      avatarUrl: (json['avatar_url'] ?? json['profile_image_path'])?.toString(),
-      employeeCode: (json['employee_license_code'] ?? json['employee_code'])?.toString(),
+      avatarUrl: (json['avatar_url'] ?? json['profile_image_url'] ?? json['profile_image_path'] ?? json['logo_url'])
+          ?.toString(),
+      employeeCode: (json['employee_license_code'] ?? json['employee_code'] ?? json['employee_id'])?.toString(),
       language: json['language']?.toString(),
       pushNotifications: _parseBool(json['push_notifications'], defaultValue: true),
       biometricLock: _parseBool(json['biometric_lock'], defaultValue: false),

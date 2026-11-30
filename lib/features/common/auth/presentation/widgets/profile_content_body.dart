@@ -7,6 +7,7 @@ import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/error_view_widget.dart';
 import 'package:astha_engineering/core/widgets/skeleton_loader.dart';
+import 'package:astha_engineering/shared/models/user_role.dart';
 import '../bloc/auth_bloc.dart';
 import 'logout_button.dart';
 import 'user_avatar_badge.dart';
@@ -120,12 +121,10 @@ class _ProfileContentBodyState extends State<ProfileContentBody> {
                       const SizedBox(height: 14),
                       _buildRow('Email', user.email),
                       _buildRow('Phone', user.phone?.isNotEmpty == true ? user.phone! : '-'),
+                      if (user.companyName?.isNotEmpty == true)
+                        _buildRow('Enterprise', user.companyName!),
                       _buildRow(
-                        'Enterprise',
-                        user.companyName?.isNotEmpty == true ? user.companyName! : '-',
-                      ),
-                      _buildRow(
-                        'License Code',
+                        user.role == UserRole.inspectionOfficer ? 'Employee ID' : 'License Code',
                         user.employeeCode?.isNotEmpty == true ? user.employeeCode! : '-',
                       ),
                       _buildRow('Language', user.language ?? 'en-US'),

@@ -52,10 +52,10 @@ import '../features/admin/reports/presentation/screens/inspection_reports_list_s
 import '../features/admin/reports/presentation/screens/report_details_preview_screen.dart';
 import '../features/common/notifications/presentation/screens/notifications_screen.dart';
 import '../features/common/notifications/presentation/screens/notification_details_screen.dart';
-import '../features/admin/profile/presentation/screens/admin_profile_screen.dart';
-import '../features/admin/profile/presentation/screens/edit_admin_profile_screen.dart';
-import '../features/admin/profile/presentation/screens/admin_settings_screen.dart';
-import '../features/admin/profile/presentation/screens/admin_change_password_screen.dart';
+import '../features/common/profile/presentation/screens/profile_screen.dart';
+import '../features/common/profile/presentation/screens/edit_profile_screen.dart';
+import '../features/common/profile/presentation/screens/system_settings_screen.dart';
+import '../features/common/profile/presentation/screens/change_password_screen.dart';
 
 // Inspection Officer Screens
 import '../features/inspection_officer/main_navigation/presentation/screens/officer_main_screen.dart';
@@ -74,7 +74,6 @@ import '../features/inspection_officer/audit_execution/presentation/screens/subm
 import '../features/inspection_officer/audit_execution/presentation/screens/inspection_submitted_success_screen.dart';
 import '../features/inspection_officer/reports/presentation/screens/officer_generated_report_preview_screen.dart';
 import '../features/inspection_officer/history/presentation/screens/officer_inspection_history_screen.dart';
-import '../features/inspection_officer/profile/presentation/screens/officer_profile_screen.dart';
 
 // Customer Screens
 import '../features/customer/main_navigation/presentation/screens/customer_main_screen.dart';
@@ -86,7 +85,6 @@ import '../features/customer/equipment/presentation/screens/customer_equipment_d
 import '../features/customer/equipment/presentation/screens/critical_equipment_screen.dart';
 import '../features/customer/reports/presentation/screens/customer_report_list_screen.dart';
 import '../features/customer/reports/presentation/screens/customer_pdf_preview_screen.dart';
-import '../features/customer/profile/presentation/screens/customer_profile_screen.dart';
 import '../features/customer/support/presentation/screens/help_support_screen.dart';
 
 class RouteGenerator {
@@ -235,14 +233,18 @@ class RouteGenerator {
           builder: (_) => NotificationDetailsScreen(notification: notification),
         );
 
+      case AppRoutes.profile:
       case AppRoutes.adminProfile:
-        return MaterialPageRoute(builder: (_) => const AdminProfileScreen());
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case AppRoutes.editProfile:
       case AppRoutes.adminEditProfile:
-        return MaterialPageRoute(builder: (_) => const EditAdminProfileScreen());
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
+      case AppRoutes.settings:
       case AppRoutes.adminSettings:
-        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+        return MaterialPageRoute(builder: (_) => const SystemSettingsScreen());
+      case AppRoutes.changePassword:
       case AppRoutes.adminChangePassword:
-        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
+        return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
 
       // ---------------- Inspection Officer ----------------
       case AppRoutes.officerHome:
@@ -326,13 +328,13 @@ class RouteGenerator {
       case AppRoutes.officerNotifications:
         return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
       case AppRoutes.officerProfile:
-        return MaterialPageRoute(builder: (_) => const OfficerProfileScreen());
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
       case AppRoutes.officerEditProfile:
-        return MaterialPageRoute(builder: (_) => const EditAdminProfileScreen());
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
       case AppRoutes.officerSettings:
-        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+        return MaterialPageRoute(builder: (_) => const SystemSettingsScreen());
       case AppRoutes.officerChangePassword:
-        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
+        return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
 
       // ---------------- Customer ----------------
       case AppRoutes.customerHome:
@@ -377,13 +379,13 @@ class RouteGenerator {
       case AppRoutes.customerNotifications:
         return MaterialPageRoute(builder: (_) => const AdminNotificationsScreen());
       case AppRoutes.customerProfile:
-        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
       case AppRoutes.customerEditProfile:
-        return MaterialPageRoute(builder: (_) => const CustomerProfileScreen());
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
       case AppRoutes.customerSettings:
-        return MaterialPageRoute(builder: (_) => const AdminSettingsScreen());
+        return MaterialPageRoute(builder: (_) => const SystemSettingsScreen());
       case AppRoutes.customerChangePassword:
-        return MaterialPageRoute(builder: (_) => const AdminChangePasswordScreen());
+        return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
       case AppRoutes.customerContact:
       case AppRoutes.customerHelpSupport:
         return MaterialPageRoute(builder: (_) => const HelpSupportScreen());

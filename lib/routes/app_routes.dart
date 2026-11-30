@@ -12,6 +12,10 @@ class AppRoutes {
   // Common Routes (Shared across Admin, Officer, Customer)
   static const String notifications = '/notifications';
   static const String notificationDetails = '/notification-details';
+  static const String profile = '/profile';
+  static const String editProfile = '/edit-profile';
+  static const String settings = '/settings';
+  static const String changePassword = '/change-password';
 
   // Admin Routes
   static const String adminSignup = '/admin/signup';

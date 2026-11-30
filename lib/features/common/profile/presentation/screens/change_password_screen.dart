@@ -8,14 +8,15 @@ import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/common/auth/presentation/bloc/auth_bloc.dart';
 
-class AdminChangePasswordScreen extends StatefulWidget {
-  const AdminChangePasswordScreen({super.key});
+/// Unified Change Password screen for Admin, Officer, and Customer roles.
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({super.key});
 
   @override
-  State<AdminChangePasswordScreen> createState() => _AdminChangePasswordScreenState();
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _AdminChangePasswordScreenState extends State<AdminChangePasswordScreen> {
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _currentController = TextEditingController();
   final _newController = TextEditingController();
@@ -99,7 +100,7 @@ class _AdminChangePasswordScreenState extends State<AdminChangePasswordScreen> {
                     label: 'New Password',
                     hint: 'Enter new password',
                     controller: _newController,
-                    prefixIcon: Icons.lock_outline,
+                    prefixIcon: Icons.lock_reset_outlined,
                     isPassword: true,
                     validator: InputValidators.validatePassword,
                   ),
@@ -108,16 +109,17 @@ class _AdminChangePasswordScreenState extends State<AdminChangePasswordScreen> {
                     label: 'Confirm New Password',
                     hint: 'Re-enter new password',
                     controller: _confirmController,
-                    prefixIcon: Icons.lock_reset,
+                    prefixIcon: Icons.lock_reset_outlined,
                     isPassword: true,
-                    validator: InputValidators.validatePassword,
+                    validator: (val) =>
+                        InputValidators.validateRequired(val, 'Confirm password'),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 32),
                   BlocBuilder<AuthBloc, AuthState>(
                     builder: (context, state) {
                       return CustomButton(
                         text: 'Update Password',
-                        icon: Icons.lock_reset,
+                        icon: Icons.check,
                         isLoading: state is AuthProfileUpdatingState,
                         onPressed: _submit,
                       );
@@ -132,3 +134,6 @@ class _AdminChangePasswordScreenState extends State<AdminChangePasswordScreen> {
     );
   }
 }
+
+// Backward compatibility typedef
+typedef AdminChangePasswordScreen = ChangePasswordScreen;

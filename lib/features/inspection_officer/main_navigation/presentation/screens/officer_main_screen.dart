@@ -5,7 +5,7 @@ import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/features/inspection_officer/dashboard/presentation/screens/officer_dashboard_screen.dart';
 import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/screens/my_assigned_inspections_screen.dart';
 import 'package:astha_engineering/features/inspection_officer/history/presentation/screens/officer_inspection_history_screen.dart';
-import 'package:astha_engineering/features/inspection_officer/profile/presentation/screens/officer_profile_screen.dart';
+import 'package:astha_engineering/features/common/profile/presentation/screens/profile_screen.dart';
 
 class OfficerMainScreen extends StatefulWidget {
   const OfficerMainScreen({super.key});
@@ -21,7 +21,7 @@ class _OfficerMainScreenState extends State<OfficerMainScreen> {
     OfficerDashboardScreen(),
     MyAssignedInspectionsScreen(isEmbedded: true),
     OfficerInspectionHistoryScreen(isEmbedded: true),
-    OfficerProfileScreen(isEmbedded: true),
+    ProfileScreen(isEmbedded: true),
   ];
 
   @override

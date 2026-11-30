@@ -689,5 +689,29 @@ void main() {
       expect(find.text('AA'), findsOneWidget);
       expect(UserAvatarBadge.initialsFor('Firoz Mohammad'), 'FM');
     });
+
+    test('Officer login payload with full_name, mobile_number, and employee_id parses accurately', () {
+      final officerJson = {
+        'id': 6,
+        'admin_id': 5,
+        'full_name': 'Rohan',
+        'email': 'firoz.digi2@gmail.com',
+        'mobile_number': '7458086473',
+        'employee_id': 'EMP2',
+        'certification': 'ISO',
+        'role': 'inspector',
+        'profile_image_path': 'staff-profile-images/sample.jpg',
+        'profile_image_url': 'https://terrific-lemonchiffon-dragonfly-40.hostingersite.com/storage/staff-profile-images/sample.jpg',
+        'is_active': true,
+      };
+
+      final user = UserModel.fromJson(officerJson);
+      expect(user.id, '6');
+      expect(user.name, 'Rohan');
+      expect(user.phone, '7458086473');
+      expect(user.employeeCode, 'EMP2');
+      expect(user.role, UserRole.inspectionOfficer);
+      expect(user.avatarUrl, 'https://terrific-lemonchiffon-dragonfly-40.hostingersite.com/storage/staff-profile-images/sample.jpg');
+    });
   });
 }

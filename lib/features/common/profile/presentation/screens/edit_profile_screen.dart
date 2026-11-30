@@ -9,14 +9,15 @@ import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/common/auth/presentation/bloc/auth_bloc.dart';
 
-class EditAdminProfileScreen extends StatefulWidget {
-  const EditAdminProfileScreen({super.key});
+/// Unified Edit Profile screen for Admin, Officer, and Customer roles.
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key});
 
   @override
-  State<EditAdminProfileScreen> createState() => _EditAdminProfileScreenState();
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditAdminProfileScreenState extends State<EditAdminProfileScreen> {
+class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -99,11 +100,11 @@ class _EditAdminProfileScreenState extends State<EditAdminProfileScreen> {
                     hint: 'Enter your full name',
                     controller: _nameController,
                     prefixIcon: Icons.person_outline,
-                    validator: (val) => InputValidators.validateRequired(val, 'Full name'),
+                    validator: (val) => InputValidators.validateRequired(val, 'Name'),
                   ),
                   const SizedBox(height: 16),
                   CustomTextField(
-                    label: 'Email',
+                    label: 'Email Address',
                     hint: 'Enter your email',
                     controller: _emailController,
                     prefixIcon: Icons.email_outlined,
@@ -113,17 +114,17 @@ class _EditAdminProfileScreenState extends State<EditAdminProfileScreen> {
                   const SizedBox(height: 16),
                   CountryCodePhoneField(
                     label: 'Phone Number',
-                    hint: 'Enter your phone number',
+                    hint: 'Enter phone number',
                     controller: _phoneController,
                     initialCountryCode: _selectedCountryCode,
                     onCountryChanged: (code) => _selectedCountryCode = code,
                     validator: InputValidators.validatePhone,
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 32),
                   BlocBuilder<AuthBloc, AuthState>(
                     builder: (context, state) {
                       return CustomButton(
-                        text: 'Save Profile Changes',
+                        text: 'Save Changes',
                         icon: Icons.check,
                         isLoading: state is AuthProfileUpdatingState,
                         onPressed: _submit,
@@ -139,3 +140,6 @@ class _EditAdminProfileScreenState extends State<EditAdminProfileScreen> {
     );
   }
 }
+
+// Backward compatibility typedef
+typedef EditAdminProfileScreen = EditProfileScreen;

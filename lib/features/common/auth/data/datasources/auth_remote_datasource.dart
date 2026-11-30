@@ -108,7 +108,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final hasUserObject = body['user'] is Map<String, dynamic> ||
         body['admin'] is Map<String, dynamic> ||
         body['account'] is Map<String, dynamic> ||
-        body.containsKey('email');
+        body['data'] is Map<String, dynamic> ||
+        body.containsKey('email') ||
+        body.containsKey('full_name') ||
+        body.containsKey('mobile_number');
     if (!hasUserObject) {
       throw const ServerException(message: 'Invalid user payload from server.');
     }

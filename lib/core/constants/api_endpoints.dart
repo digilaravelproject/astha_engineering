@@ -18,6 +18,11 @@ class ApiEndpoints {
   static const String logout = '/admin/auth/logout';
   static const String states = '/states';
 
+  // Profile (Common for Admin, Officer, Customer)
+  static const String profile = '/admin/profile';
+  static const String password = '/admin/password';
+  static const String preferences = '/admin/preferences';
+
   // Notifications (Common for Admin, Officer, Customer)
   static const String notifications = '/notifications';
   static String notificationDetails(String id) => '/notifications/$id';
@@ -27,9 +32,9 @@ class ApiEndpoints {
   // ==================== Admin ====================
   // Auth & Profile
   static const String adminSignup = '/admin/auth/signup';
-  static const String adminProfile = '/admin/profile';
-  static const String adminPassword = '/admin/password';
-  static const String adminPreferences = '/admin/preferences';
+  static const String adminProfile = profile;
+  static const String adminPassword = password;
+  static const String adminPreferences = preferences;
 
   // Staff (Inspection Officers)
   static const String adminStaffList = '/admin/staff';
