@@ -75,6 +75,13 @@ import '../../features/customer/sites/domain/repositories/customer_sites_reposit
 import '../../features/customer/sites/domain/usecases/customer_sites_usecases.dart';
 import '../../features/customer/sites/presentation/bloc/customer_sites_bloc.dart';
 
+// Officer Modular Slices
+import '../../features/inspection_officer/dashboard/data/datasources/officer_dashboard_remote_datasource.dart';
+import '../../features/inspection_officer/dashboard/data/repositories/officer_dashboard_repository_impl.dart';
+import '../../features/inspection_officer/dashboard/domain/repositories/officer_dashboard_repository.dart';
+import '../../features/inspection_officer/dashboard/domain/usecases/get_officer_dashboard_usecase.dart';
+import '../../features/inspection_officer/dashboard/presentation/bloc/officer_dashboard_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -304,5 +311,17 @@ Future<void> initDependencies() async {
       getMySitesUseCase: sl(),
       getMySiteByIdUseCase: sl(),
     ),
+  );
+
+  // ------------------ Officer Dashboard Slice ------------------
+  sl.registerLazySingleton<OfficerDashboardRemoteDataSource>(
+    () => OfficerDashboardRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<OfficerDashboardRepository>(
+    () => OfficerDashboardRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetOfficerDashboardUseCase(sl()));
+  sl.registerFactory(
+    () => OfficerDashboardBloc(getOfficerDashboardUseCase: sl()),
   );
 }

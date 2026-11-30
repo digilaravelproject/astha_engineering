@@ -80,4 +80,5 @@ class ApiEndpoints {
 
   // ==================== Officer ====================
   // Officer uses Common `/auth/login` with account_type: "officer"
+  static const String officerDashboardCounts = '/admin/dashboard/counts';
 }

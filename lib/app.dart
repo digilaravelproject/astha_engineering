@@ -13,6 +13,7 @@ import 'features/admin/sites/presentation/bloc/site_bloc.dart';
 import 'features/common/auth/presentation/bloc/auth_bloc.dart';
 import 'features/customer/dashboard/presentation/bloc/customer_dashboard_bloc.dart';
 import 'features/customer/sites/presentation/bloc/customer_sites_bloc.dart';
+import 'features/inspection_officer/dashboard/presentation/bloc/officer_dashboard_bloc.dart';
 import 'routes/app_routes.dart';
 import 'routes/route_generator.dart';
 
@@ -46,6 +47,9 @@ class AsthaEngineeringApp extends StatelessWidget {
         ),
         BlocProvider<CustomerSitesBloc>(
           create: (_) => sl<CustomerSitesBloc>(),
+        ),
+        BlocProvider<OfficerDashboardBloc>(
+          create: (_) => sl<OfficerDashboardBloc>(),
         ),
       ],
       child: MaterialApp(

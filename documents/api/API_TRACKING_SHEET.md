@@ -52,6 +52,7 @@
 | 41 | Customer — Dashboard | Customer Dashboard Counts | `/admin/dashboard/counts` | GET | ✅ Done | Dynamic counts (sites, equipment, operational, maintenance, alerts, unread notifs) |
 | 42 | Customer — Sites | My Sites List | `/my-sites?per_page=15&page=1` | GET | ✅ Done | Paginated customer sites list with pull-to-refresh & infinite scroll |
 | 43 | Customer — Sites | My Site Details By ID | `/my-sites/{id}` | GET | ✅ Done | Site details, plant name, equipment units & operational status |
+| 44 | Officer — Dashboard | Officer Dashboard Counts | `/admin/dashboard/counts` | GET | ✅ Done | Dynamic counts (todays_visits, pending, completed_this_month, upcoming_next_7_days, next_visit, recent_reports) |
 
 ---
 
