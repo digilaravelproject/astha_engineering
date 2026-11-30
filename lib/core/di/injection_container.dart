@@ -62,6 +62,19 @@ import '../../features/common/notifications/domain/repositories/notification_rep
 import '../../features/common/notifications/domain/usecases/notification_usecases.dart';
 import '../../features/common/notifications/presentation/bloc/notification_bloc.dart';
 
+// Customer Modular Slices
+import '../../features/customer/dashboard/data/datasources/customer_dashboard_remote_datasource.dart';
+import '../../features/customer/dashboard/data/repositories/customer_dashboard_repository_impl.dart';
+import '../../features/customer/dashboard/domain/repositories/customer_dashboard_repository.dart';
+import '../../features/customer/dashboard/domain/usecases/get_customer_dashboard_usecase.dart';
+import '../../features/customer/dashboard/presentation/bloc/customer_dashboard_bloc.dart';
+
+import '../../features/customer/sites/data/datasources/customer_sites_remote_datasource.dart';
+import '../../features/customer/sites/data/repositories/customer_sites_repository_impl.dart';
+import '../../features/customer/sites/domain/repositories/customer_sites_repository.dart';
+import '../../features/customer/sites/domain/usecases/customer_sites_usecases.dart';
+import '../../features/customer/sites/presentation/bloc/customer_sites_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -262,6 +275,34 @@ Future<void> initDependencies() async {
       getNotificationByIdUseCase: sl(),
       markNotificationReadUseCase: sl(),
       markAllNotificationsReadUseCase: sl(),
+    ),
+  );
+
+  // ------------------ Customer Dashboard Slice ------------------
+  sl.registerLazySingleton<CustomerDashboardRemoteDataSource>(
+    () => CustomerDashboardRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<CustomerDashboardRepository>(
+    () => CustomerDashboardRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetCustomerDashboardUseCase(sl()));
+  sl.registerFactory(
+    () => CustomerDashboardBloc(getCustomerDashboardUseCase: sl()),
+  );
+
+  // ------------------ Customer Sites Slice ------------------
+  sl.registerLazySingleton<CustomerSitesRemoteDataSource>(
+    () => CustomerSitesRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<CustomerSitesRepository>(
+    () => CustomerSitesRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetMySitesUseCase(sl()));
+  sl.registerLazySingleton(() => GetMySiteByIdUseCase(sl()));
+  sl.registerFactory(
+    () => CustomerSitesBloc(
+      getMySitesUseCase: sl(),
+      getMySiteByIdUseCase: sl(),
     ),
   );
 }

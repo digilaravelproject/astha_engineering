@@ -49,6 +49,9 @@
 | 38 | Admin — Sites | Update Site | `/admin/sites/{id}` | PATCH | ✅ Done | |
 | 39 | Admin — Sites | Delete Site | `/admin/sites/{id}` | DELETE | ✅ Done | |
 | 40 | Admin — Dashboard | Dashboard Counts & Recent Feed | `/admin/dashboard/counts` | GET | ✅ Done | Dynamic counts (customers, sites, equipment, officers, inspections, certificates) & live activity feed |
+| 41 | Customer — Dashboard | Customer Dashboard Counts | `/admin/dashboard/counts` | GET | ✅ Done | Dynamic counts (sites, equipment, operational, maintenance, alerts, unread notifs) |
+| 42 | Customer — Sites | My Sites List | `/my-sites?per_page=15&page=1` | GET | ✅ Done | Paginated customer sites list with pull-to-refresh & infinite scroll |
+| 43 | Customer — Sites | My Site Details By ID | `/my-sites/{id}` | GET | ✅ Done | Site details, plant name, equipment units & operational status |
 
 ---
 
@@ -56,12 +59,10 @@
 
 | # | Module | Functionality | API Endpoint | Method | Status | Details / Notes |
 |---|--------|--------------|-------------|--------|--------|-----------------|
-| 41 | Inspector — Dashboard | Shared Dashboard Counts | `/admin/dashboard/counts` | GET | ⏳ Ready | Shared counts API for Inspector portal |
-| 42 | Inspector — Sites | Get Assigned / Accessible Sites | `/assigned-sites?status=pending&per_page=15&page=1` | GET | ⏳ Ready | Paginated assigned sites list for inspector |
-| 43 | Inspector — Sites | Get Assigned Shift / Site By ID | `/assigned-sites/{id}` | GET | ⏳ Ready | Single assigned site details |
-| 44 | Inspector — History | Completed Inspection History | `/history?per_page=15&page=1` | GET | ⏳ Ready | Completed inspection history for inspector |
-| 45 | Customer — Sites | My Sites List | `/my-sites?per_page=15&page=1` | GET | ⏳ Ready | Paginated customer sites list |
-| 46 | Customer — Sites | My Site Details By ID | `/my-sites/{id}` | GET | ⏳ Ready | Single customer site details |
+| 44 | Inspector — Dashboard | Shared Dashboard Counts | `/admin/dashboard/counts` | GET | ⏳ Ready | Shared counts API for Inspector portal |
+| 45 | Inspector — Sites | Get Assigned / Accessible Sites | `/assigned-sites?status=pending&per_page=15&page=1` | GET | ⏳ Ready | Paginated assigned sites list for inspector |
+| 46 | Inspector — Sites | Get Assigned Shift / Site By ID | `/assigned-sites/{id}` | GET | ⏳ Ready | Single assigned site details |
+| 47 | Inspector — History | Completed Inspection History | `/history?per_page=15&page=1` | GET | ⏳ Ready | Completed inspection history for inspector |
 
 ---
 

@@ -1,19 +1,41 @@
 import 'package:flutter/material.dart';
+
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
+import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class CustomerSiteDetailsScreen extends StatelessWidget {
-  const CustomerSiteDetailsScreen({super.key});
+  final SiteEntity? site;
+
+  const CustomerSiteDetailsScreen({super.key, this.site});
 
   @override
   Widget build(BuildContext context) {
+    final routeSite = ModalRoute.of(context)?.settings.arguments as SiteEntity?;
+    final currentSite = site ?? routeSite;
+
+    final siteName = currentSite?.name.isNotEmpty == true
+        ? currentSite!.name
+        : 'Plant Details';
+    final addressText = [
+      if (currentSite?.address.isNotEmpty == true) currentSite!.address,
+      if (currentSite?.state.isNotEmpty == true) currentSite!.state,
+    ].join(', ');
+
+    final equipmentCount = currentSite?.totalEquipment ?? 0;
+    final isActive = currentSite?.isActive ?? true;
+
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Plant Details', subtitle: 'Jamshedpur Plant B'),
+      backgroundColor: AppColors.surfaceContainerLow,
+      appBar: CustomAppBar(
+        title: 'Plant Details',
+        subtitle: siteName,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
         child: Column(
@@ -32,22 +54,62 @@ class CustomerSiteDetailsScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Jamshedpur Plant B', style: TextStyles.titleLg),
-                      const StatusBadge(label: 'Operational', type: BadgeType.success),
+                      Expanded(
+                        child: Text(
+                          siteName,
+                          style: TextStyles.titleLg,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      StatusBadge(
+                        label: isActive ? 'Operational' : 'Inactive',
+                        type: isActive ? BadgeType.success : BadgeType.neutral,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text('Sector 3 Industrial Estate, Jamshedpur, Jharkhand', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+                  Text(
+                    addressText.isNotEmpty
+                        ? addressText
+                        : 'No detailed address recorded.',
+                    style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+                  ),
                   const SizedBox(height: 14),
                   const Divider(height: 1),
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Icon(Icons.precision_manufacturing, size: 18, color: AppColors.primary),
+                      const Icon(
+                        Icons.precision_manufacturing,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 8),
-                      Text('14 Registered Production Units', style: TextStyles.bodyMd),
+                      Text(
+                        '$equipmentCount Registered Production Units',
+                        style: TextStyles.bodyMd,
+                      ),
                     ],
                   ),
+                  if (currentSite?.phone.isNotEmpty == true) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.phone_outlined,
+                          size: 18,
+                          color: AppColors.outline,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          currentSite!.phone,
+                          style: TextStyles.bodySm
+                              .copyWith(color: AppColors.outline),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -55,7 +117,10 @@ class CustomerSiteDetailsScreen extends StatelessWidget {
             CustomButton(
               text: 'View Installed Equipment',
               icon: Icons.precision_manufacturing,
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.customerEquipment),
+              onPressed: () => Navigator.pushNamed(
+                context,
+                AppRoutes.customerEquipment,
+              ),
             ),
           ],
         ),

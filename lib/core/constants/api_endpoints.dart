@@ -74,6 +74,9 @@ class ApiEndpoints {
 
   // ==================== Customer ====================
   // Customer uses Common `/auth/login` with account_type: "customer"
+  static const String customerDashboardCounts = '/admin/dashboard/counts';
+  static const String customerMySites = '/my-sites';
+  static String customerMySiteDetails(String id) => '/my-sites/$id';
 
   // ==================== Officer ====================
   // Officer uses Common `/auth/login` with account_type: "officer"
