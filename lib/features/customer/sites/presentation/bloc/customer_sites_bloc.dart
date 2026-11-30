@@ -45,7 +45,8 @@ class FilterMySitesByStatusEvent extends CustomerSitesEvent {
 
 class LoadMySiteDetailsEvent extends CustomerSitesEvent {
   final String siteId;
-  const LoadMySiteDetailsEvent(this.siteId);
+  final Completer<void>? completer;
+  const LoadMySiteDetailsEvent(this.siteId, {this.completer});
 
   @override
   List<Object?> get props => [siteId];
@@ -71,6 +72,9 @@ class CustomerSitesLoadedState extends CustomerSitesState {
   final bool isLoadingMore;
   final String searchQuery;
   final String? statusFilter;
+  final SiteEntity? selectedSite;
+  final bool isDetailLoading;
+  final String? detailErrorMessage;
 
   const CustomerSitesLoadedState({
     required this.sites,
@@ -81,6 +85,9 @@ class CustomerSitesLoadedState extends CustomerSitesState {
     this.isLoadingMore = false,
     this.searchQuery = '',
     this.statusFilter,
+    this.selectedSite,
+    this.isDetailLoading = false,
+    this.detailErrorMessage,
   });
 
   List<SiteEntity> get filteredSites {
@@ -115,6 +122,9 @@ class CustomerSitesLoadedState extends CustomerSitesState {
     bool? isLoadingMore,
     String? searchQuery,
     String? Function()? statusFilter,
+    SiteEntity? selectedSite,
+    bool? isDetailLoading,
+    String? Function()? detailErrorMessage,
   }) {
     return CustomerSitesLoadedState(
       sites: sites ?? this.sites,
@@ -126,6 +136,11 @@ class CustomerSitesLoadedState extends CustomerSitesState {
       searchQuery: searchQuery ?? this.searchQuery,
       statusFilter:
           statusFilter != null ? statusFilter() : this.statusFilter,
+      selectedSite: selectedSite ?? this.selectedSite,
+      isDetailLoading: isDetailLoading ?? this.isDetailLoading,
+      detailErrorMessage: detailErrorMessage != null
+          ? detailErrorMessage()
+          : this.detailErrorMessage,
     );
   }
 
@@ -139,6 +154,9 @@ class CustomerSitesLoadedState extends CustomerSitesState {
         isLoadingMore,
         searchQuery,
         statusFilter,
+        selectedSite,
+        isDetailLoading,
+        detailErrorMessage,
       ];
 }
 
@@ -242,12 +260,75 @@ class CustomerSitesBloc
     });
 
     on<LoadMySiteDetailsEvent>((event, emit) async {
+      final current = state;
+      final existingSites =
+          current is CustomerSitesLoadedState ? current.sites : <SiteEntity>[];
+      final currentPage =
+          current is CustomerSitesLoadedState ? current.currentPage : 1;
+      final lastPage =
+          current is CustomerSitesLoadedState ? current.lastPage : 1;
+      final total = current is CustomerSitesLoadedState ? current.total : 0;
+      final query =
+          current is CustomerSitesLoadedState ? current.searchQuery : '';
+      final filter =
+          current is CustomerSitesLoadedState ? current.statusFilter : null;
+      final preSelected = current is CustomerSitesLoadedState
+          ? current.selectedSite
+          : (current is CustomerSiteDetailsLoadedState ? current.site : null);
+
+      if (current is CustomerSitesLoadedState) {
+        emit(current.copyWith(
+          isDetailLoading: true,
+          detailErrorMessage: () => null,
+        ));
+      } else {
+        emit(CustomerSitesLoadedState(
+          sites: existingSites,
+          currentPage: currentPage,
+          lastPage: lastPage,
+          total: total,
+          searchQuery: query,
+          statusFilter: filter,
+          selectedSite: preSelected,
+          isDetailLoading: true,
+        ));
+      }
+
       try {
-        emit(CustomerSitesLoadingState());
         final site = await getMySiteByIdUseCase(event.siteId);
-        emit(CustomerSiteDetailsLoadedState(site));
+        final updated = state;
+        if (updated is CustomerSitesLoadedState) {
+          emit(updated.copyWith(
+            selectedSite: site,
+            isDetailLoading: false,
+            detailErrorMessage: () => null,
+          ));
+        } else {
+          emit(CustomerSitesLoadedState(
+            sites: existingSites,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            total: total,
+            searchQuery: query,
+            statusFilter: filter,
+            selectedSite: site,
+            isDetailLoading: false,
+          ));
+        }
       } catch (e) {
-        emit(CustomerSitesErrorState(e.toString()));
+        final updated = state;
+        if (updated is CustomerSitesLoadedState) {
+          emit(updated.copyWith(
+            isDetailLoading: false,
+            detailErrorMessage: () => e.toString(),
+          ));
+        } else {
+          emit(CustomerSitesErrorState(e.toString()));
+        }
+      } finally {
+        if (event.completer?.isCompleted == false) {
+          event.completer?.complete();
+        }
       }
     });
   }

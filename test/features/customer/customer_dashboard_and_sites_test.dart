@@ -189,5 +189,52 @@ void main() {
       expect(result.total, 1);
       expect(result.sites.first.name, 'Kanpur Sauth');
     });
+
+    test('CustomerSitesRemoteDataSource and Repository fetch single site details by id', () async {
+      final fakeApi = _FakeApiClient();
+      fakeApi.nextResponse = const ResponseModel(
+        isSuccess: true,
+        message: 'OK',
+        body: {
+          'data': {
+            'id': 5,
+            'customer_id': 6,
+            'state_id': 34,
+            'site_name': 'Kanpur Sauth',
+            'full_address': 'Kanpur sauth',
+            'is_active': true,
+            'equipments_count': 3,
+            'contact_name': 'Amit',
+            'contact_phone': '7458086474',
+            'customer': {
+              'id': 6,
+              'company_name': 'TCPCOP',
+              'contact_person_name': 'Amit',
+              'email': 'firoz.digi3@gmail.com',
+              'mobile_number': '7458086474',
+              'billing_address': 'Kanpur',
+            },
+            'state': {
+              'id': 34,
+              'name': 'Uttar Pradesh',
+            },
+          },
+        },
+      );
+
+      final dataSource = CustomerSitesRemoteDataSourceImpl(apiClient: fakeApi);
+      final repo = CustomerSitesRepositoryImpl(remoteDataSource: dataSource);
+
+      final site = await repo.getMySiteById('5');
+
+      expect(fakeApi.lastPath, ApiEndpoints.customerMySiteDetails('5'));
+      expect(site.id, '5');
+      expect(site.name, 'Kanpur Sauth');
+      expect(site.state, 'Uttar Pradesh');
+      expect(site.customerName, 'TCPCOP');
+      expect(site.customer?.contactPerson, 'Amit');
+      expect(site.customer?.email, 'firoz.digi3@gmail.com');
+      expect(site.totalEquipment, 3);
+    });
   });
 }

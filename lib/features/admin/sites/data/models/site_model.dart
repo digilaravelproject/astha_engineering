@@ -93,8 +93,13 @@ class SiteModel extends SiteEntity {
             json['total_equipment'] ??
             equipmentsList?.length,
       ),
-      email: (json['email'] ?? '').toString(),
-      phone: (json['mobile_number'] ?? json['phone_number'] ?? json['phone'] ?? '')
+      email: (json['email'] ?? nestedCustomer?['email'] ?? '').toString(),
+      phone: (json['mobile_number'] ??
+              json['phone_number'] ??
+              json['phone'] ??
+              json['contact_phone'] ??
+              nestedCustomer?['mobile_number'] ??
+              '')
           .toString(),
       additionalContactDetails:
           (json['additional_contact_details'] ?? '').toString(),

@@ -344,7 +344,11 @@ class RouteGenerator {
       case AppRoutes.customerSites:
         return MaterialPageRoute(builder: (_) => const CustomerMySitesScreen());
       case AppRoutes.customerSiteDetails:
-        return MaterialPageRoute(builder: (_) => const CustomerSiteDetailsScreen());
+        final site = settings.arguments as SiteEntity?;
+        return MaterialPageRoute(
+          builder: (_) => CustomerSiteDetailsScreen(site: site),
+          settings: settings,
+        );
       case AppRoutes.customerSiteEquipment:
         return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
       case AppRoutes.customerEquipment:
