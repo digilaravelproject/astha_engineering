@@ -15,6 +15,12 @@ class DateTimeUtils {
     return DateFormat('EEEE, dd MMM yyyy').format(date);
   }
 
+  // Pattern: "Nov 2026"
+  static String formatMonthYear(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('MMM yyyy').format(date);
+  }
+
   // Pattern: "10:30 AM"
   static String formatTime(DateTime? date) {
     if (date == null) return '';

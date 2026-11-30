@@ -15,6 +15,8 @@ import 'package:astha_engineering/features/admin/inspections/domain/entities/ins
 import 'package:astha_engineering/features/admin/inspections/domain/repositories/inspection_repository.dart';
 import 'package:astha_engineering/features/admin/reports/domain/entities/report_entity.dart';
 import 'package:astha_engineering/features/admin/reports/domain/repositories/report_repository.dart';
+import 'package:astha_engineering/features/admin/dashboard/domain/entities/dashboard_counts_entity.dart';
+import 'package:astha_engineering/features/admin/dashboard/domain/repositories/admin_dashboard_repository.dart';
 import 'package:astha_engineering/features/common/notifications/domain/entities/notification_entity.dart';
 import 'package:astha_engineering/features/common/notifications/domain/repositories/notification_repository.dart';
 
@@ -90,6 +92,8 @@ class AdminInitialState extends AdminState {}
 class AdminLoadingState extends AdminState {}
 
 class AdminLoadedState extends AdminState {
+  final DashboardCountsEntity? counts;
+  final List<NotificationItemEntity> recentFeed;
   final List<CustomerEntity> customers;
   final List<SiteEntity> sites;
   final List<EquipmentEntity> equipment;
@@ -100,6 +104,8 @@ class AdminLoadedState extends AdminState {
   final int unreadNotificationsCount;
 
   const AdminLoadedState({
+    this.counts,
+    this.recentFeed = const [],
     required this.customers,
     required this.sites,
     required this.equipment,
@@ -112,6 +118,8 @@ class AdminLoadedState extends AdminState {
 
   @override
   List<Object?> get props => [
+        counts,
+        recentFeed,
         customers,
         sites,
         equipment,
@@ -123,6 +131,8 @@ class AdminLoadedState extends AdminState {
       ];
 
   AdminLoadedState copyWith({
+    DashboardCountsEntity? counts,
+    List<NotificationItemEntity>? recentFeed,
     List<CustomerEntity>? customers,
     List<SiteEntity>? sites,
     List<EquipmentEntity>? equipment,
@@ -133,6 +143,8 @@ class AdminLoadedState extends AdminState {
     int? unreadNotificationsCount,
   }) {
     return AdminLoadedState(
+      counts: counts ?? this.counts,
+      recentFeed: recentFeed ?? this.recentFeed,
       customers: customers ?? this.customers,
       sites: sites ?? this.sites,
       equipment: equipment ?? this.equipment,
@@ -155,6 +167,7 @@ class AdminErrorState extends AdminState {
 
 // BLOC
 class AdminBloc extends Bloc<AdminEvent, AdminState> {
+  final AdminDashboardRepository adminDashboardRepository;
   final CustomerRepository customerRepository;
   final SiteRepository siteRepository;
   final EquipmentRepository equipmentRepository;
@@ -164,6 +177,7 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
   final NotificationRepository notificationRepository;
 
   AdminBloc({
+    required this.adminDashboardRepository,
     required this.customerRepository,
     required this.siteRepository,
     required this.equipmentRepository,
@@ -177,6 +191,7 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
         if (!event.refresh || state is! AdminLoadedState) {
           emit(AdminLoadingState());
         }
+        final dashboardRes = await adminDashboardRepository.getDashboardCounts();
         final customersRes = await customerRepository.getCustomers();
         final sitesRes = await siteRepository.getSites();
         final equipmentRes = await equipmentRepository.getEquipment();
@@ -186,6 +201,8 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
         final notifsRes = await notificationRepository.getNotifications();
 
         emit(AdminLoadedState(
+          counts: dashboardRes.counts,
+          recentFeed: dashboardRes.recentFeed,
           customers: customersRes.customers,
           sites: sitesRes.sites,
           equipment: equipmentRes.equipment,
@@ -193,7 +210,7 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
           inspections: inspectionsRes.inspections,
           reports: reportsRes.reports,
           notifications: notifsRes.notifications,
-          unreadNotificationsCount: notifsRes.unreadCount,
+          unreadNotificationsCount: dashboardRes.counts?.unreadNotifications ?? notifsRes.unreadCount,
         ));
       } catch (e) {
         if (!event.refresh || state is! AdminLoadedState) {

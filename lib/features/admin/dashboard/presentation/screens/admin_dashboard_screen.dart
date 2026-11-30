@@ -111,31 +111,37 @@ class AdminDashboardScreen extends StatelessWidget {
                   children: [
                     KpiCard(
                       title: 'Total Customers',
-                      count: '${state.customers.length}',
-                      subtitle: '+2 this month',
+                      count: '${state.counts?.totalCustomers ?? state.customers.length}',
+                      subtitle: '+${state.counts?.totalCustomers ?? state.customers.length} this month',
                       icon: Icons.apartment,
                       subtitleColor: AppColors.success,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminCustomers),
                     ),
                     KpiCard(
                       title: 'Active Sites',
-                      count: '${state.sites.length}',
-                      subtitle: 'Across 6 states',
+                      count: '${state.counts?.activeSites ?? state.sites.length}',
+                      subtitle: state.counts != null
+                          ? 'Total: ${state.counts!.totalSites} sites'
+                          : 'Across 6 states',
                       icon: Icons.location_city,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminSites),
                     ),
                     KpiCard(
                       title: 'Equipment',
-                      count: '${state.equipment.length}',
-                      subtitle: '92% operational',
+                      count: '${state.counts?.totalEquipment ?? state.equipment.length}',
+                      subtitle: state.counts != null
+                          ? '${state.counts!.equipmentAudited} audited'
+                          : '92% operational',
                       icon: Icons.precision_manufacturing,
                       iconColor: AppColors.primary,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminEquipment),
                     ),
                     KpiCard(
                       title: 'Officers',
-                      count: '${state.officers.length}',
-                      subtitle: '10 active today',
+                      count: '${state.counts?.fieldEngineers ?? state.officers.length}',
+                      subtitle: state.counts != null
+                          ? '${state.counts!.fieldEngineers} active today'
+                          : '10 active today',
                       icon: Icons.badge_outlined,
                       iconColor: AppColors.primary,
                       subtitleColor: AppColors.success,
@@ -143,8 +149,10 @@ class AdminDashboardScreen extends StatelessWidget {
                     ),
                     KpiCard(
                       title: 'Pending',
-                      count: '${state.inspections.where((i) => i.status == "Pending").length}',
-                      subtitle: '5 due this week',
+                      count: '${state.counts?.inspections ?? state.inspections.where((i) => i.status == "Pending").length}',
+                      subtitle: state.counts != null
+                          ? '${state.counts!.renewalsPending} renewals due'
+                          : '5 due this week',
                       icon: Icons.pending_actions,
                       iconColor: AppColors.warning,
                       backgroundColor: AppColors.warningContainer.withValues(alpha: 0.6),
@@ -153,7 +161,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     ),
                     KpiCard(
                       title: 'Completed',
-                      count: '142',
+                      count: '${state.counts?.totalCertificates ?? 142}',
                       subtitle: '96% on-time rate',
                       icon: Icons.task_alt,
                       iconColor: AppColors.success,
@@ -250,82 +258,124 @@ class AdminDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // 5. Inspection Status Donut Chart Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Inspection Status', style: TextStyles.titleLg),
-                          Text('Nov 2026', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
-                        ],
+                Builder(
+                  builder: (context) {
+                    final hasCounts = state.counts != null;
+                    final completed = hasCounts
+                        ? state.counts!.totalCertificates
+                        : 142;
+                    final pending = hasCounts
+                        ? state.counts!.inspections
+                        : 19;
+                    final overdue = hasCounts
+                        ? state.counts!.renewalsPending
+                        : 5;
+                    final total = completed + pending + overdue;
+
+                    final completedPct =
+                        total > 0 ? ((completed / total) * 100).round() : 0;
+                    final pendingPct =
+                        total > 0 ? ((pending / total) * 100).round() : 0;
+                    final overduePct = total > 0
+                        ? (100 - completedPct - pendingPct).clamp(0, 100)
+                        : 0;
+
+                    final completedSweep =
+                        total > 0 ? (completed / total) : 0.0;
+                    final pendingSweep =
+                        total > 0 ? (pending / total) : 0.0;
+                    final overdueSweep =
+                        total > 0 ? (overdue / total) : 0.0;
+
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius:
+                            BorderRadius.circular(AppSizes.radiusDefault),
+                        border: Border.all(color: AppColors.outlineVariant),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
+                      child: Column(
                         children: [
-                          SizedBox(
-                            width: 90,
-                            height: 90,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                CustomPaint(
-                                  size: const Size(90, 90),
-                                  painter: _DonutChartPainter(),
-                                ),
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Inspection Status',
+                                  style: TextStyles.titleLg),
+                              Text(
+                                DateTimeUtils.formatMonthYear(DateTime.now()),
+                                style: TextStyles.bodySm
+                                    .copyWith(color: AppColors.outline),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 90,
+                                height: 90,
+                                child: Stack(
+                                  alignment: Alignment.center,
                                   children: [
-                                    Text(
-                                      '166',
-                                      style: TextStyles.titleLg.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.onSurface,
+                                    CustomPaint(
+                                      size: const Size(90, 90),
+                                      painter: _DonutChartPainter(
+                                        completedSweep: completedSweep,
+                                        pendingSweep: pendingSweep,
+                                        overdueSweep: overdueSweep,
                                       ),
                                     ),
-                                    Text(
-                                      'Total',
-                                      style: TextStyles.labelSm.copyWith(color: AppColors.outline),
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '$total',
+                                          style: TextStyles.titleLg.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.onSurface,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Total',
+                                          style: TextStyles.labelSm
+                                              .copyWith(color: AppColors.outline),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                _buildStatusRow(
-                                  label: 'Completed',
-                                  count: '142 (85%)',
-                                  color: AppColors.success,
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    _buildStatusRow(
+                                      label: 'Completed',
+                                      count: '$completed ($completedPct%)',
+                                      color: AppColors.success,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _buildStatusRow(
+                                      label: 'Pending',
+                                      count: '$pending ($pendingPct%)',
+                                      color: AppColors.warning,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _buildStatusRow(
+                                      label: 'Overdue',
+                                      count: '$overdue ($overduePct%)',
+                                      color: AppColors.error,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 8),
-                                _buildStatusRow(
-                                  label: 'Pending',
-                                  count: '19 (11%)',
-                                  color: AppColors.warning,
-                                ),
-                                const SizedBox(height: 8),
-                                _buildStatusRow(
-                                  label: 'Overdue',
-                                  count: '5 (4%)',
-                                  color: AppColors.error,
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 20),
 
@@ -338,10 +388,12 @@ class AdminDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 BlocBuilder<NotificationBloc, NotificationState>(
                   builder: (context, notifState) {
-                    final recentItems = (notifState.hasLoadedOnce
-                            ? notifState.notifications
-                            : state.notifications)
-                        .take(3)
+                    final recentItems = (state.recentFeed.isNotEmpty
+                            ? state.recentFeed
+                            : (notifState.hasLoadedOnce
+                                ? notifState.notifications
+                                : state.notifications))
+                        .take(5)
                         .toList();
 
                     if (recentItems.isEmpty) {
@@ -600,6 +652,16 @@ class AdminDashboardScreen extends StatelessWidget {
 }
 
 class _DonutChartPainter extends CustomPainter {
+  final double completedSweep;
+  final double pendingSweep;
+  final double overdueSweep;
+
+  const _DonutChartPainter({
+    this.completedSweep = 0.85,
+    this.pendingSweep = 0.11,
+    this.overdueSweep = 0.04,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -612,6 +674,10 @@ class _DonutChartPainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
 
     canvas.drawCircle(center, radius, bgPaint);
+
+    if (completedSweep <= 0 && pendingSweep <= 0 && overdueSweep <= 0) {
+      return;
+    }
 
     final greenPaint = Paint()
       ..color = AppColors.success
@@ -633,14 +699,26 @@ class _DonutChartPainter extends CustomPainter {
 
     const rect = Rect.fromLTWH(7, 7, 76, 76);
 
-    // 85% completed (green)
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * 0.85, false, greenPaint);
-    // 11% pending (orange)
-    canvas.drawArc(rect, -math.pi / 2 + (2 * math.pi * 0.85), 2 * math.pi * 0.11, false, orangePaint);
-    // 4% overdue (red)
-    canvas.drawArc(rect, -math.pi / 2 + (2 * math.pi * 0.96), 2 * math.pi * 0.04, false, redPaint);
+    double startAngle = -math.pi / 2;
+    if (completedSweep > 0) {
+      final sweepAngle = 2 * math.pi * completedSweep;
+      canvas.drawArc(rect, startAngle, sweepAngle, false, greenPaint);
+      startAngle += sweepAngle;
+    }
+    if (pendingSweep > 0) {
+      final sweepAngle = 2 * math.pi * pendingSweep;
+      canvas.drawArc(rect, startAngle, sweepAngle, false, orangePaint);
+      startAngle += sweepAngle;
+    }
+    if (overdueSweep > 0) {
+      final sweepAngle = 2 * math.pi * overdueSweep;
+      canvas.drawArc(rect, startAngle, sweepAngle, false, redPaint);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) =>
+      oldDelegate.completedSweep != completedSweep ||
+      oldDelegate.pendingSweep != pendingSweep ||
+      oldDelegate.overdueSweep != overdueSweep;
 }

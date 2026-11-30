@@ -19,6 +19,9 @@ import '../../features/common/auth/presentation/bloc/auth_bloc.dart';
 
 // Admin Modular Slices
 import '../../features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
+import '../../features/admin/dashboard/data/datasources/admin_dashboard_remote_datasource.dart';
+import '../../features/admin/dashboard/data/repositories/admin_dashboard_repository_impl.dart';
+import '../../features/admin/dashboard/domain/repositories/admin_dashboard_repository.dart';
 
 import '../../features/admin/customers/data/datasources/customer_remote_datasource.dart';
 import '../../features/admin/customers/data/repositories/customer_repository_impl.dart';
@@ -123,9 +126,18 @@ Future<void> initDependencies() async {
     ),
   );
 
+  // ------------------ Admin Dashboard Slice ------------------
+  sl.registerLazySingleton<AdminDashboardRemoteDataSource>(
+    () => AdminDashboardRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<AdminDashboardRepository>(
+    () => AdminDashboardRepositoryImpl(remoteDataSource: sl()),
+  );
+
   // ------------------ Admin Dashboard Bloc ------------------
   sl.registerFactory(
     () => AdminBloc(
+      adminDashboardRepository: sl(),
       customerRepository: sl(),
       siteRepository: sl(),
       equipmentRepository: sl(),

@@ -30,6 +30,9 @@ class ApiEndpoints {
   static const String notificationMarkAllRead = '/notifications/read-all';
 
   // ==================== Admin ====================
+  // Dashboard
+  static const String adminDashboardCounts = '/admin/dashboard/counts';
+
   // Auth & Profile
   static const String adminSignup = '/admin/auth/signup';
   static const String adminProfile = profile;
