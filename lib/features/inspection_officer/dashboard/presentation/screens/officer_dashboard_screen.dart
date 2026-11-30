@@ -9,6 +9,7 @@ import 'package:astha_engineering/core/widgets/section_header.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:astha_engineering/features/common/auth/presentation/bloc/auth_bloc.dart';
 import 'package:astha_engineering/features/common/auth/presentation/widgets/user_avatar_badge.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
@@ -47,13 +48,29 @@ class OfficerDashboardScreen extends StatelessWidget {
                         child: const Icon(Icons.engineering, size: 20, color: AppColors.onPrimary),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Rajesh Nair', style: TextStyles.titleLg),
-                          Text('AE-OFF-018 • Field Online', style: TextStyles.monoSm.copyWith(color: AppColors.success)),
-                        ],
+                      BlocBuilder<AuthBloc, AuthState>(
+                        builder: (context, authState) {
+                          final user = authState is AuthAuthenticatedState
+                              ? authState.user
+                              : context.read<AuthBloc>().currentUser;
+                          final officerName = (user?.name != null && user!.name.trim().isNotEmpty)
+                              ? user.name.trim()
+                              : 'Inspection Officer';
+                          final employeeId = (user?.employeeCode != null && user!.employeeCode!.trim().isNotEmpty)
+                              ? user.employeeCode!.trim()
+                              : 'AE-OFF';
+
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(officerName, style: TextStyles.titleLg),
+                              Text('$employeeId • Field Online',
+                                  style: TextStyles.monoSm
+                                      .copyWith(color: AppColors.success)),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -106,6 +123,7 @@ class OfficerDashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      const SizedBox(width: 4),
                       UserAvatarBadge(
                         onTap: onProfileTap ??
                             () => Navigator.pushNamed(context, AppRoutes.officerProfile),

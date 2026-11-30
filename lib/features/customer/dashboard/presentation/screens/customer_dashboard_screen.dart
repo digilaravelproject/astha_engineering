@@ -7,6 +7,7 @@ import 'package:astha_engineering/core/widgets/kpi_card.dart';
 import 'package:astha_engineering/core/widgets/section_header.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
 import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:astha_engineering/features/common/auth/presentation/bloc/auth_bloc.dart';
 import 'package:astha_engineering/features/common/auth/presentation/widgets/user_avatar_badge.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
@@ -45,13 +46,33 @@ class CustomerDashboardScreen extends StatelessWidget {
                         child: const Icon(Icons.domain, size: 20, color: AppColors.onPrimary),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Tata Steel Systems', style: TextStyles.titleLg),
-                          Text('Customer Portal • 3 Sites', style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
-                        ],
+                      BlocBuilder<AuthBloc, AuthState>(
+                        builder: (context, authState) {
+                          final user = authState is AuthAuthenticatedState
+                              ? authState.user
+                              : context.read<AuthBloc>().currentUser;
+                          final customerName = (user?.name != null && user!.name.trim().isNotEmpty)
+                              ? user.name.trim()
+                              : ((user?.companyName != null && user!.companyName!.trim().isNotEmpty)
+                                  ? user.companyName!.trim()
+                                  : 'Customer');
+                          final subtitle = (user?.companyName != null &&
+                                  user!.companyName!.trim().isNotEmpty &&
+                                  user.companyName!.trim().toLowerCase() != customerName.toLowerCase())
+                              ? '${user.companyName!.trim()} • Portal'
+                              : 'Customer Portal';
+
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(customerName, style: TextStyles.titleLg),
+                              Text(subtitle,
+                                  style: TextStyles.bodySm
+                                      .copyWith(color: AppColors.outline)),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -104,6 +125,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      const SizedBox(width: 4),
                       UserAvatarBadge(
                         onTap: onProfileTap ??
                             () => Navigator.pushNamed(context, AppRoutes.customerProfile),
