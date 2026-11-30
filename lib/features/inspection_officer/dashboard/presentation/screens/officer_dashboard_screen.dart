@@ -13,7 +13,9 @@ import 'package:astha_engineering/features/common/auth/presentation/widgets/user
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class OfficerDashboardScreen extends StatelessWidget {
-  const OfficerDashboardScreen({super.key});
+  final VoidCallback? onProfileTap;
+
+  const OfficerDashboardScreen({super.key, this.onProfileTap});
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +106,10 @@ class OfficerDashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      const UserAvatarBadge(),
+                      UserAvatarBadge(
+                        onTap: onProfileTap ??
+                            () => Navigator.pushNamed(context, AppRoutes.officerProfile),
+                      ),
                     ],
                   ),
                 ],

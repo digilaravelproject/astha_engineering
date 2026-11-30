@@ -11,7 +11,9 @@ import 'package:astha_engineering/features/common/auth/presentation/widgets/user
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class CustomerDashboardScreen extends StatelessWidget {
-  const CustomerDashboardScreen({super.key});
+  final VoidCallback? onProfileTap;
+
+  const CustomerDashboardScreen({super.key, this.onProfileTap});
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +104,10 @@ class CustomerDashboardScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      const UserAvatarBadge(),
+                      UserAvatarBadge(
+                        onTap: onProfileTap ??
+                            () => Navigator.pushNamed(context, AppRoutes.customerProfile),
+                      ),
                     ],
                   ),
                 ],

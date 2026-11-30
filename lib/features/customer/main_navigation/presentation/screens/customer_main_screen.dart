@@ -18,13 +18,21 @@ class CustomerMainScreen extends StatefulWidget {
 class _CustomerMainScreenState extends State<CustomerMainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    CustomerDashboardScreen(),
-    CustomerMySitesScreen(isEmbedded: true),
-    CustomerEquipmentListScreen(isEmbedded: true),
-    CustomerReportListScreen(isEmbedded: true),
-    ProfileScreen(isEmbedded: true),
-  ];
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      CustomerDashboardScreen(
+        onProfileTap: () => setState(() => _currentIndex = 4),
+      ),
+      const CustomerMySitesScreen(isEmbedded: true),
+      const CustomerEquipmentListScreen(isEmbedded: true),
+      const CustomerReportListScreen(isEmbedded: true),
+      const ProfileScreen(isEmbedded: true),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {

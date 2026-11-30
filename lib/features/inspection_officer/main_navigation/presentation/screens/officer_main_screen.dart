@@ -17,12 +17,20 @@ class OfficerMainScreen extends StatefulWidget {
 class _OfficerMainScreenState extends State<OfficerMainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    OfficerDashboardScreen(),
-    MyAssignedInspectionsScreen(isEmbedded: true),
-    OfficerInspectionHistoryScreen(isEmbedded: true),
-    ProfileScreen(isEmbedded: true),
-  ];
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      OfficerDashboardScreen(
+        onProfileTap: () => setState(() => _currentIndex = 3),
+      ),
+      const MyAssignedInspectionsScreen(isEmbedded: true),
+      const OfficerInspectionHistoryScreen(isEmbedded: true),
+      const ProfileScreen(isEmbedded: true),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
