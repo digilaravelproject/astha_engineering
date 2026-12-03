@@ -55,8 +55,7 @@ class ApiEndpoints {
   static String adminCustomerDetails(String id) => '/admin/customers/$id';
   static String adminCustomerUpdate(String id) => '/admin/customers/$id';
   static String adminCustomerDelete(String id) => '/admin/customers/$id';
-  // Temporary target until '/admin/customers/$id/sites' is deployed on server.
-  static String adminCustomerSites(String id) => '/admin/sites';
+
 
   // Sites
   static const String adminSiteList = '/admin/sites';

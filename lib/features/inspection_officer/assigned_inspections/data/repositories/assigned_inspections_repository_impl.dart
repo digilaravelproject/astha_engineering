@@ -96,11 +96,13 @@ class AssignedInspectionsRepositoryImpl
       })> getHistory({
     int page = 1,
     int perPage = 15,
+    String? equipmentId,
   }) async {
     try {
       final res = await remoteDataSource.getHistory(
         page: page,
         perPage: perPage,
+        equipmentId: equipmentId,
       );
       return (
         inspections: res.items,

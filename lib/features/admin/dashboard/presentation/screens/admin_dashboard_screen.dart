@@ -175,55 +175,6 @@ class AdminDashboardScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // 3. Critical Equipment Alert Strip
-                InkWell(
-                  onTap: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.adminEquipment,
-                    arguments: 'critical',
-                  ),
-                  borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.errorContainer,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                      border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.error,
-                            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                          ),
-                          child: const Icon(Icons.warning_amber_rounded, size: 22, color: AppColors.onError),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '5 Critical Equipment Alerts',
-                                style: TextStyles.titleMd.copyWith(
-                                  color: AppColors.onErrorContainer,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                'Immediate maintenance inspection required',
-                                style: TextStyles.bodySm.copyWith(color: AppColors.onErrorContainer),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, size: 20, color: AppColors.error),
-                      ],
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 20),
 
                 // 4. Quick Actions Row

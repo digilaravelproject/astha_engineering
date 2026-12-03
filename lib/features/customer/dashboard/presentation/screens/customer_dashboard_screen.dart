@@ -239,10 +239,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Critical Alert Banner
-            _buildAlertBanner(context, counts.criticalEquipmentAlerts),
-            const SizedBox(height: 16),
-
             // 2. 4 KPI Cards
             GridView.count(
               crossAxisCount: 2,
@@ -265,8 +261,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   count: '${counts.totalEquipment}',
                   subtitle: 'Registered assets',
                   icon: Icons.precision_manufacturing,
-                  onTap: () =>
-                      Navigator.pushNamed(context, AppRoutes.customerEquipment),
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.customerEquipment,
+                    arguments: const {
+                      'condition': 'operational',
+                      'title': 'Operational Equipment',
+                    },
+                  ),
                 ),
                 KpiCard(
                   title: 'Operational',
@@ -277,8 +279,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   icon: Icons.check_circle_outline,
                   iconColor: AppColors.success,
                   subtitleColor: AppColors.success,
-                  onTap: () =>
-                      Navigator.pushNamed(context, AppRoutes.customerEquipment),
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.customerEquipment,
+                    arguments: const {
+                      'condition': 'operational',
+                      'title': 'Operational Equipment',
+                    },
+                  ),
                 ),
                 KpiCard(
                   title: 'Maintenance',
@@ -295,7 +303,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                       : AppColors.outline,
                   onTap: () => Navigator.pushNamed(
                     context,
-                    AppRoutes.customerMaintenanceRequired,
+                    AppRoutes.customerEquipment,
+                    arguments: const {
+                      'condition': 'maintenance',
+                      'title': 'Maintenance Equipment',
+                    },
                   ),
                 ),
               ],
@@ -464,79 +476,4 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     );
   }
 
-  Widget _buildAlertBanner(BuildContext context, int alertCount) {
-    final hasAlerts = alertCount > 0;
-    return InkWell(
-      onTap: () => Navigator.pushNamed(
-        context,
-        AppRoutes.customerCriticalEquipment,
-      ),
-      borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: hasAlerts ? AppColors.errorContainer : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-          border: Border.all(
-            color: hasAlerts
-                ? AppColors.error.withValues(alpha: 0.3)
-                : AppColors.outlineVariant,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: hasAlerts ? AppColors.error : AppColors.successContainer,
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-              ),
-              child: Icon(
-                hasAlerts
-                    ? Icons.warning_amber_rounded
-                    : Icons.check_circle_outline,
-                size: 22,
-                color: hasAlerts ? AppColors.onError : AppColors.success,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    hasAlerts
-                        ? '$alertCount Critical Equipment Alerts'
-                        : 'All Equipment Operational',
-                    style: TextStyles.titleMd.copyWith(
-                      color: hasAlerts
-                          ? AppColors.onErrorContainer
-                          : AppColors.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    hasAlerts
-                        ? 'Immediate maintenance review advised'
-                        : 'No critical alerts or pending actions',
-                    style: TextStyles.bodySm.copyWith(
-                      color: hasAlerts
-                          ? AppColors.onErrorContainer
-                          : AppColors.outline,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: hasAlerts ? AppColors.error : AppColors.outline,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

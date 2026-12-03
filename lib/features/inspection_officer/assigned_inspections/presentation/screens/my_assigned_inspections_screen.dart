@@ -18,11 +18,15 @@ import 'package:astha_engineering/routes/app_routes.dart';
 class MyAssignedInspectionsScreen extends StatefulWidget {
   final bool isEmbedded;
   final bool initialToday;
+  final String? initialStatus;
+  final String? title;
 
   const MyAssignedInspectionsScreen({
     super.key,
     this.isEmbedded = false,
     this.initialToday = false,
+    this.initialStatus,
+    this.title,
   });
 
   @override
@@ -42,9 +46,12 @@ class _MyAssignedInspectionsScreenState
     super.initState();
     _todayOnly = widget.initialToday;
     _scrollController.addListener(_onScroll);
-    context
-        .read<AssignedInspectionsBloc>()
-        .add(LoadAssignedInspectionsEvent(today: _todayOnly));
+    context.read<AssignedInspectionsBloc>().add(
+          LoadAssignedInspectionsEvent(
+            statusFilter: widget.initialStatus,
+            today: _todayOnly,
+          ),
+        );
   }
 
   @override
@@ -109,7 +116,10 @@ class _MyAssignedInspectionsScreenState
       appBar: widget.isEmbedded
           ? null
           : CustomAppBar(
-              title: widget.initialToday ? "Today's Visits" : 'My Assigned Visits',
+              title: widget.title ??
+                  (widget.initialToday
+                      ? "Today's Visits"
+                      : 'My Assigned Visits'),
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
@@ -220,54 +230,56 @@ class _MyAssignedInspectionsScreenState
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _FilterChipItem(
-                  label: 'All',
-                  selected: state.statusFilter == null,
-                  onTap: () => context
-                      .read<AssignedInspectionsBloc>()
-                      .add(LoadAssignedInspectionsEvent(today: _todayOnly)),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipItem(
-                  label: 'Pending',
-                  selected: state.statusFilter == 'pending',
-                  onTap: () => context.read<AssignedInspectionsBloc>().add(
-                        LoadAssignedInspectionsEvent(
-                          statusFilter: 'pending',
-                          today: _todayOnly,
+          if (widget.initialStatus == null) ...[
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _FilterChipItem(
+                    label: 'All',
+                    selected: state.statusFilter == null,
+                    onTap: () => context
+                        .read<AssignedInspectionsBloc>()
+                        .add(LoadAssignedInspectionsEvent(today: _todayOnly)),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipItem(
+                    label: 'Pending',
+                    selected: state.statusFilter == 'pending',
+                    onTap: () => context.read<AssignedInspectionsBloc>().add(
+                          LoadAssignedInspectionsEvent(
+                            statusFilter: 'pending',
+                            today: _todayOnly,
+                          ),
                         ),
-                      ),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipItem(
-                  label: 'In Progress',
-                  selected: state.statusFilter == 'in_progress',
-                  onTap: () => context.read<AssignedInspectionsBloc>().add(
-                        LoadAssignedInspectionsEvent(
-                          statusFilter: 'in_progress',
-                          today: _todayOnly,
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipItem(
+                    label: 'In Progress',
+                    selected: state.statusFilter == 'in_progress',
+                    onTap: () => context.read<AssignedInspectionsBloc>().add(
+                          LoadAssignedInspectionsEvent(
+                            statusFilter: 'in_progress',
+                            today: _todayOnly,
+                          ),
                         ),
-                      ),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipItem(
-                  label: 'Completed',
-                  selected: state.statusFilter == 'completed',
-                  onTap: () => context.read<AssignedInspectionsBloc>().add(
-                        LoadAssignedInspectionsEvent(
-                          statusFilter: 'completed',
-                          today: _todayOnly,
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipItem(
+                    label: 'Completed',
+                    selected: state.statusFilter == 'completed',
+                    onTap: () => context.read<AssignedInspectionsBloc>().add(
+                          LoadAssignedInspectionsEvent(
+                            statusFilter: 'completed',
+                            today: _todayOnly,
+                          ),
                         ),
-                      ),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

@@ -34,5 +34,6 @@ abstract class AssignedInspectionsRepository {
       })> getHistory({
     int page = 1,
     int perPage = 15,
+    String? equipmentId,
   });
 }

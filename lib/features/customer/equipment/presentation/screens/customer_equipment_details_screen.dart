@@ -228,6 +228,7 @@ class _CustomerEquipmentDetailsScreenState
                                 onPressed: () => Navigator.pushNamed(
                                   context,
                                   AppRoutes.customerReports,
+                                  arguments: item['id']?.toString(),
                                 ),
                               ),
                             ),
@@ -238,7 +239,7 @@ class _CustomerEquipmentDetailsScreenState
                                 icon: Icons.support_agent,
                                 onPressed: () => Navigator.pushNamed(
                                   context,
-                                  AppRoutes.customerEquipmentHistory,
+                                  AppRoutes.customerHelpSupport,
                                 ),
                               ),
                             ),

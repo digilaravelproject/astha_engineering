@@ -18,8 +18,13 @@ import 'package:astha_engineering/routes/app_routes.dart';
 
 class OfficerInspectionHistoryScreen extends StatefulWidget {
   final bool isEmbedded;
+  final String? equipmentId;
 
-  const OfficerInspectionHistoryScreen({super.key, this.isEmbedded = false});
+  const OfficerInspectionHistoryScreen({
+    super.key,
+    this.isEmbedded = false,
+    this.equipmentId,
+  });
 
   @override
   State<OfficerInspectionHistoryScreen> createState() =>
@@ -36,7 +41,7 @@ class _OfficerInspectionHistoryScreenState
     _scrollController.addListener(_onScroll);
     context
         .read<AssignedInspectionsBloc>()
-        .add(const LoadOfficerHistoryEvent());
+        .add(LoadOfficerHistoryEvent(equipmentId: widget.equipmentId));
   }
 
   @override

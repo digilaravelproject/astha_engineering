@@ -61,12 +61,17 @@ class CompleteInspectionSubmitEvent extends AssignedInspectionsEvent {
 
 class LoadOfficerHistoryEvent extends AssignedInspectionsEvent {
   final bool refresh;
+  final String? equipmentId;
   final Completer<void>? completer;
 
-  const LoadOfficerHistoryEvent({this.refresh = false, this.completer});
+  const LoadOfficerHistoryEvent({
+    this.refresh = false,
+    this.equipmentId,
+    this.completer,
+  });
 
   @override
-  List<Object?> get props => [refresh];
+  List<Object?> get props => [refresh, equipmentId];
 }
 
 class LoadMoreOfficerHistoryEvent extends AssignedInspectionsEvent {
@@ -353,7 +358,10 @@ class AssignedInspectionsBloc
       ));
     }
     try {
-      final res = await getOfficerHistoryUseCase(page: 1);
+      final res = await getOfficerHistoryUseCase(
+        page: 1,
+        equipmentId: event.equipmentId,
+      );
       if (res.failure != null) {
         emit(state.copyWith(
           historyStatus: AssignedInspectionsViewStatus.error,

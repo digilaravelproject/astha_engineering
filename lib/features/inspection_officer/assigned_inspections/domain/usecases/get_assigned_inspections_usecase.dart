@@ -60,6 +60,11 @@ class GetOfficerHistoryUseCase {
       })> call({
     int page = 1,
     int perPage = 15,
+    String? equipmentId,
   }) =>
-      repository.getHistory(page: page, perPage: perPage);
+      repository.getHistory(
+        page: page,
+        perPage: perPage,
+        equipmentId: equipmentId,
+      );
 }

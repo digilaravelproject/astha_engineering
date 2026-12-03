@@ -16,11 +16,15 @@ import 'package:astha_engineering/routes/app_routes.dart';
 class CustomerEquipmentListScreen extends StatefulWidget {
   final bool isEmbedded;
   final int? initialSiteId;
+  final String? initialCondition;
+  final String? title;
 
   const CustomerEquipmentListScreen({
     super.key,
     this.isEmbedded = false,
     this.initialSiteId,
+    this.initialCondition,
+    this.title,
   });
 
   @override
@@ -58,6 +62,7 @@ class _CustomerEquipmentListScreenState
   void initState() {
     super.initState();
     _selectedSiteId = widget.initialSiteId;
+    _selectedCondition = widget.initialCondition ?? '';
     _scrollController.addListener(_onScroll);
     _fetchEquipment(reset: true);
   }
@@ -206,7 +211,7 @@ class _CustomerEquipmentListScreenState
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: widget.isEmbedded
           ? null
-          : const CustomAppBar(title: 'My Equipment Inventory'),
+          : CustomAppBar(title: widget.title ?? 'My Equipment Inventory'),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,32 +268,34 @@ class _CustomerEquipmentListScreenState
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _conditionFilters.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final filter = _conditionFilters[index];
-                        final isSelected =
-                            _selectedCondition == filter['value'];
-                        return ChoiceChip(
-                          label: Text(filter['label']!),
-                          selected: isSelected,
-                          onSelected: (_) {
-                            if (_selectedCondition != filter['value']) {
-                              setState(() {
-                                _selectedCondition = filter['value']!;
-                              });
-                              _fetchEquipment(reset: true);
-                            }
-                          },
-                        );
-                      },
+                  if (widget.initialCondition == null) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 36,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _conditionFilters.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final filter = _conditionFilters[index];
+                          final isSelected =
+                              _selectedCondition == filter['value'];
+                          return ChoiceChip(
+                            label: Text(filter['label']!),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              if (_selectedCondition != filter['value']) {
+                                setState(() {
+                                  _selectedCondition = filter['value']!;
+                                });
+                                _fetchEquipment(reset: true);
+                              }
+                            },
+                          );
+                        },
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

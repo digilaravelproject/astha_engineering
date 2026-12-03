@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
+import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 
 import 'app_routes.dart';
 import '../features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
@@ -43,12 +46,9 @@ import '../features/admin/officers/presentation/screens/officer_details_screen.d
 import '../features/admin/officers/presentation/screens/edit_officer_screen.dart';
 import '../features/admin/inspections/presentation/screens/assign_inspection_screen.dart';
 import '../features/admin/inspections/presentation/screens/inspection_assignment_details_screen.dart';
-import '../features/admin/inspections/presentation/screens/all_inspections_screen.dart';
 import '../features/admin/inspections/presentation/screens/inspection_details_screen.dart';
 import '../features/admin/inspections/presentation/screens/pending_inspections_screen.dart';
-import '../features/admin/inspections/presentation/screens/completed_inspections_screen.dart';
 import '../features/admin/inspections/presentation/screens/reschedule_inspection_screen.dart';
-import '../features/admin/reports/presentation/screens/inspection_reports_list_screen.dart';
 import '../features/admin/reports/presentation/screens/report_details_preview_screen.dart';
 import '../features/common/notifications/presentation/screens/notifications_screen.dart';
 import '../features/common/notifications/presentation/screens/notification_details_screen.dart';
@@ -219,20 +219,48 @@ class RouteGenerator {
         final inspection = settings.arguments as InspectionEntity?;
         return MaterialPageRoute(builder: (_) => InspectionAssignmentDetailsScreen(inspection: inspection));
       case AppRoutes.adminInspections:
-        return MaterialPageRoute(builder: (_) => const AllInspectionsScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<AssignedInspectionsBloc>(),
+            child: const MyAssignedInspectionsScreen(
+              title: 'All Inspections',
+            ),
+          ),
+        );
       case AppRoutes.adminInspectionDetails:
         final inspection = settings.arguments as InspectionEntity?;
         return MaterialPageRoute(builder: (_) => InspectionDetailsScreen(inspection: inspection));
       case AppRoutes.adminPendingInspections:
-        return MaterialPageRoute(builder: (_) => const PendingInspectionsScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<AssignedInspectionsBloc>(),
+            child: const MyAssignedInspectionsScreen(
+              initialStatus: 'pending',
+              title: 'Pending Inspections',
+            ),
+          ),
+        );
       case AppRoutes.adminCompletedInspections:
-        return MaterialPageRoute(builder: (_) => const CompletedInspectionsScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<AssignedInspectionsBloc>(),
+            child: const MyAssignedInspectionsScreen(
+              initialStatus: 'completed',
+              title: 'Completed Inspections',
+            ),
+          ),
+        );
       case AppRoutes.adminRescheduleInspection:
         final inspection = settings.arguments as InspectionEntity?;
         return MaterialPageRoute(builder: (_) => RescheduleInspectionScreen(inspection: inspection));
 
       case AppRoutes.adminReports:
-        return MaterialPageRoute(builder: (_) => const InspectionReportsListScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<AssignedInspectionsBloc>(),
+            child: const OfficerInspectionHistoryScreen(isEmbedded: false),
+          ),
+        );
       case AppRoutes.adminReportDetails:
         final report = settings.arguments as ReportEntity?;
         return MaterialPageRoute(builder: (_) => ReportDetailsPreviewScreen(report: report));
@@ -415,13 +443,23 @@ class RouteGenerator {
       case AppRoutes.customerEquipment:
         final arg = settings.arguments;
         int? siteId;
+        String? condition;
+        String? title;
         if (arg is SiteEntity) {
           siteId = int.tryParse(arg.id);
         } else if (arg is int) {
           siteId = arg;
+        } else if (arg is Map<String, dynamic>) {
+          siteId = arg['siteId'] as int?;
+          condition = arg['condition'] as String?;
+          title = arg['title'] as String?;
         }
         return MaterialPageRoute(
-          builder: (_) => CustomerEquipmentListScreen(initialSiteId: siteId),
+          builder: (_) => CustomerEquipmentListScreen(
+            initialSiteId: siteId,
+            initialCondition: condition,
+            title: title,
+          ),
         );
       case AppRoutes.customerEquipmentDetails:
       case AppRoutes.customerEquipmentSpecs:
@@ -444,7 +482,10 @@ class RouteGenerator {
       case AppRoutes.customerRepairHistory:
         return MaterialPageRoute(builder: (_) => const CustomerPdfPreviewScreen());
       case AppRoutes.customerReports:
-        return MaterialPageRoute(builder: (_) => const CustomerReportListScreen());
+        final equipmentId = settings.arguments?.toString();
+        return MaterialPageRoute(
+          builder: (_) => CustomerReportListScreen(equipmentId: equipmentId),
+        );
       case AppRoutes.customerReportDetails:
         final report = settings.arguments as ReportEntity?;
         return MaterialPageRoute(builder: (_) => ReportDetailsPreviewScreen(report: report));

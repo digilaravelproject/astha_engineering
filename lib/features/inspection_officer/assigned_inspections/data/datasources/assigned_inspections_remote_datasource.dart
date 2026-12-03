@@ -28,6 +28,7 @@ abstract class AssignedInspectionsRemoteDataSource {
   Future<PaginatedAssignedInspectionsResponse> getHistory({
     int page = 1,
     int perPage = 15,
+    String? equipmentId,
   });
 }
 
@@ -109,10 +110,16 @@ class AssignedInspectionsRemoteDataSourceImpl
   Future<PaginatedAssignedInspectionsResponse> getHistory({
     int page = 1,
     int perPage = 15,
+    String? equipmentId,
   }) async {
     final response = await apiClient.get(
       ApiEndpoints.officerHistory,
-      queryParameters: {'page': page, 'per_page': perPage},
+      queryParameters: {
+        'page': page,
+        'per_page': perPage,
+        if (equipmentId != null && equipmentId.isNotEmpty)
+          'equipment_id': equipmentId,
+      },
     );
 
     final raw = response.body;

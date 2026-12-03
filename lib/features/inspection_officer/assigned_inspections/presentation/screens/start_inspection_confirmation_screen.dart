@@ -332,8 +332,21 @@ class _StartInspectionConfirmationScreenState
             ),
             const SizedBox(height: 24),
 
-            // Start Inspection Action Button
-            if ((widget.inspection?.status ?? '').toLowerCase() != 'completed')
+            // Start Inspection Action Button (or History when completed)
+            if ((widget.inspection?.status ?? '').toLowerCase() == 'completed')
+              CustomButton(
+                text: 'View History',
+                icon: Icons.history,
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.customerReports,
+                  arguments: (inspection != null &&
+                          inspection.equipmentId.isNotEmpty
+                      ? inspection.equipmentId
+                      : null),
+                ),
+              )
+            else
               CustomButton(
               text: 'Start Inspection',
               icon: Icons.play_arrow_rounded,
