@@ -4,21 +4,29 @@ import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
-import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class OverallConditionScreen extends StatefulWidget {
   final EquipmentTemplateEntity? template;
+  final String? inspectionId;
+  final Map<String, dynamic>? step1Data;
 
-  const OverallConditionScreen({super.key, this.template});
+  const OverallConditionScreen({
+    super.key,
+    this.template,
+    this.inspectionId,
+    this.step1Data,
+  });
 
   @override
   State<OverallConditionScreen> createState() => _OverallConditionScreenState();
 }
 
 class _OverallConditionScreenState extends State<OverallConditionScreen> {
-  final EquipmentTemplateLocalDataSource _dataSource = EquipmentTemplateLocalDataSourceImpl();
+  final GetEquipmentTemplatesUseCase _getTemplatesUseCase = sl<GetEquipmentTemplatesUseCase>();
   List<ResultOptionEntity> _resultOptions = EquipmentTemplateEntity.defaultResults;
   String _selectedResult = 'Fit for use';
   bool _isLoading = true;
@@ -42,7 +50,7 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
     }
 
     try {
-      final templates = await _dataSource.loadTemplates();
+      final templates = await _getTemplatesUseCase();
       if (templates.isNotEmpty && templates.first.resultOptions.isNotEmpty) {
         if (mounted) {
           setState(() {
@@ -219,6 +227,8 @@ class _OverallConditionScreenState extends State<OverallConditionScreen> {
                     AppRoutes.officerDigitalSignature,
                     arguments: {
                       'template': widget.template,
+                      'inspectionId': widget.inspectionId ?? '',
+                      'step1Data': widget.step1Data ?? <String, dynamic>{},
                       'result': _selectedResult,
                     },
                   );

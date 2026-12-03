@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:astha_engineering/core/constants/app_assets.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
@@ -175,7 +176,11 @@ class AdminDashboardScreen extends StatelessWidget {
 
                 // 3. Critical Equipment Alert Strip
                 InkWell(
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.adminEquipment),
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.adminEquipment,
+                    arguments: 'critical',
+                  ),
                   borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
                   child: Container(
                     padding: const EdgeInsets.all(14),
@@ -264,31 +269,46 @@ class AdminDashboardScreen extends StatelessWidget {
                     final completed = hasCounts
                         ? state.counts!.totalCertificates
                         : 142;
+                    final inProgress = hasCounts
+                        ? state.counts!.activeSites
+                        : 12;
                     final pending = hasCounts
                         ? state.counts!.inspections
                         : 19;
                     final overdue = hasCounts
                         ? state.counts!.renewalsPending
                         : 5;
-                    final total = completed + pending + overdue;
+                    final total = completed + inProgress + pending + overdue;
 
                     final completedPct =
                         total > 0 ? ((completed / total) * 100).round() : 0;
+                    final inProgressPct =
+                        total > 0 ? ((inProgress / total) * 100).round() : 0;
                     final pendingPct =
                         total > 0 ? ((pending / total) * 100).round() : 0;
                     final overduePct = total > 0
-                        ? (100 - completedPct - pendingPct).clamp(0, 100)
+                        ? (100 - completedPct - inProgressPct - pendingPct)
+                            .clamp(0, 100)
                         : 0;
 
                     final completedSweep =
                         total > 0 ? (completed / total) : 0.0;
+                    final inProgressSweep =
+                        total > 0 ? (inProgress / total) : 0.0;
                     final pendingSweep =
                         total > 0 ? (pending / total) : 0.0;
                     final overdueSweep =
                         total > 0 ? (overdue / total) : 0.0;
 
-                    return Container(
-                      padding: const EdgeInsets.all(16),
+                    return InkWell(
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.adminInspections,
+                      ),
+                      borderRadius:
+                          BorderRadius.circular(AppSizes.radiusDefault),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius:
@@ -322,6 +342,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                       size: const Size(90, 90),
                                       painter: _DonutChartPainter(
                                         completedSweep: completedSweep,
+                                        inProgressSweep: inProgressSweep,
                                         pendingSweep: pendingSweep,
                                         overdueSweep: overdueSweep,
                                       ),
@@ -357,6 +378,12 @@ class AdminDashboardScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 8),
                                     _buildStatusRow(
+                                      label: 'In Progress',
+                                      count: '$inProgress ($inProgressPct%)',
+                                      color: AppColors.primary,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _buildStatusRow(
                                       label: 'Pending',
                                       count: '$pending ($pendingPct%)',
                                       color: AppColors.warning,
@@ -374,6 +401,7 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
                     );
                   },
                 ),
@@ -503,14 +531,11 @@ class AdminDashboardScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
+                    Image.asset(
+                      AppAssets.logoTransparent,
                       width: 36,
                       height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                      ),
-                      child: const Icon(Icons.engineering, size: 20, color: AppColors.onPrimary),
+                      fit: BoxFit.contain,
                     ),
                     const SizedBox(width: 10),
                     Column(
@@ -653,11 +678,13 @@ class AdminDashboardScreen extends StatelessWidget {
 
 class _DonutChartPainter extends CustomPainter {
   final double completedSweep;
+  final double inProgressSweep;
   final double pendingSweep;
   final double overdueSweep;
 
   const _DonutChartPainter({
-    this.completedSweep = 0.85,
+    this.completedSweep = 0.75,
+    this.inProgressSweep = 0.10,
     this.pendingSweep = 0.11,
     this.overdueSweep = 0.04,
   });
@@ -675,12 +702,21 @@ class _DonutChartPainter extends CustomPainter {
 
     canvas.drawCircle(center, radius, bgPaint);
 
-    if (completedSweep <= 0 && pendingSweep <= 0 && overdueSweep <= 0) {
+    if (completedSweep <= 0 &&
+        inProgressSweep <= 0 &&
+        pendingSweep <= 0 &&
+        overdueSweep <= 0) {
       return;
     }
 
     final greenPaint = Paint()
       ..color = AppColors.success
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt;
+
+    final bluePaint = Paint()
+      ..color = AppColors.primary
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.butt;
@@ -705,6 +741,11 @@ class _DonutChartPainter extends CustomPainter {
       canvas.drawArc(rect, startAngle, sweepAngle, false, greenPaint);
       startAngle += sweepAngle;
     }
+    if (inProgressSweep > 0) {
+      final sweepAngle = 2 * math.pi * inProgressSweep;
+      canvas.drawArc(rect, startAngle, sweepAngle, false, bluePaint);
+      startAngle += sweepAngle;
+    }
     if (pendingSweep > 0) {
       final sweepAngle = 2 * math.pi * pendingSweep;
       canvas.drawArc(rect, startAngle, sweepAngle, false, orangePaint);
@@ -719,6 +760,7 @@ class _DonutChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) =>
       oldDelegate.completedSweep != completedSweep ||
+      oldDelegate.inProgressSweep != inProgressSweep ||
       oldDelegate.pendingSweep != pendingSweep ||
       oldDelegate.overdueSweep != overdueSweep;
 }

@@ -48,23 +48,46 @@ class CustomerUpcomingInspectionItemModel
 
   factory CustomerUpcomingInspectionItemModel.fromJson(
       Map<String, dynamic> json) {
+    final eqMap = json['equipment'] is Map ? json['equipment'] as Map : null;
+    final siteMap = json['site'] is Map ? json['site'] as Map : null;
+
+    final eqName = (eqMap?['name'] ?? json['equipment_name'] ?? '').toString();
+    final inspNo = (json['inspection_number'] ?? '').toString();
+    final title = (json['title'] ??
+            (eqName.isNotEmpty
+                ? eqName
+                : (inspNo.isNotEmpty ? inspNo : 'Inspection')))
+        .toString();
+
+    final siteName =
+        (siteMap?['site_name'] ?? json['site_name'] ?? json['location'] ?? '')
+            .toString();
+    final rawDate =
+        (json['date'] ?? json['scheduled_date'] ?? json['scheduled_at'] ?? '')
+            .toString();
+    final dt = DateTime.tryParse(rawDate)?.toLocal();
+    final dateStr = dt != null
+        ? '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}'
+        : rawDate;
+
+    final subtitle = (json['subtitle'] ??
+            [siteName, dateStr].where((s) => s.isNotEmpty).join(' • '))
+        .toString();
+
+    final rawStatus = (json['status'] ?? 'Scheduled').toString();
+    final formattedStatus = rawStatus
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map((w) =>
+            w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+        .join(' ');
+
     return CustomerUpcomingInspectionItemModel(
       id: (json['id'] ?? '').toString(),
-      title: (json['title'] ??
-              json['equipment_name'] ??
-              json['name'] ??
-              'Inspection')
-          .toString(),
-      subtitle: (json['subtitle'] ??
-              json['site_name'] ??
-              json['location'] ??
-              '')
-          .toString(),
-      status: (json['status'] ?? 'Scheduled').toString(),
-      date: (json['date'] ??
-              json['scheduled_date'] ??
-              json['scheduled_at'])
-          ?.toString(),
+      title: title,
+      subtitle: subtitle,
+      status: formattedStatus,
+      date: dateStr,
       raw: json,
     );
   }
@@ -80,6 +103,19 @@ class CustomerRecentReportItemModel extends CustomerRecentReportItemEntity {
   });
 
   factory CustomerRecentReportItemModel.fromJson(Map<String, dynamic> json) {
+    final certNo =
+        (json['certificate_number'] ?? json['report_number'] ?? '').toString();
+    final rawDate =
+        (json['issued_at'] ?? json['date'] ?? json['created_at'] ?? '')
+            .toString();
+    final dt = DateTime.tryParse(rawDate)?.toLocal();
+    final dateStr = dt != null
+        ? '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}'
+        : rawDate;
+    final subtitle = (json['subtitle'] ??
+            [certNo, dateStr].where((s) => s.isNotEmpty).join(' • '))
+        .toString();
+
     return CustomerRecentReportItemModel(
       id: (json['id'] ?? '').toString(),
       title: (json['title'] ??
@@ -87,11 +123,7 @@ class CustomerRecentReportItemModel extends CustomerRecentReportItemEntity {
               json['report_number'] ??
               'Audit Report')
           .toString(),
-      subtitle: (json['subtitle'] ??
-              json['date'] ??
-              json['created_at'] ??
-              '')
-          .toString(),
+      subtitle: subtitle,
       fileUrl: (json['file_url'] ??
               json['pdf_url'] ??
               json['download_url'])

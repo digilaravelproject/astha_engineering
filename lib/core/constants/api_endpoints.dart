@@ -66,6 +66,16 @@ class ApiEndpoints {
   static String adminSiteUpdate(String id) => '/admin/sites/$id';
   static String adminSiteDelete(String id) => '/admin/sites/$id';
 
+  // Equipment
+  static const String adminEquipmentList = '/admin/equipment';
+  static const String adminEquipmentAdd = '/admin/equipment';
+  static String adminEquipmentDetails(String id) => '/admin/equipment/$id';
+  static String adminEquipmentUpdate(String id) => '/admin/equipment/$id';
+  static String adminEquipmentDelete(String id) => '/admin/equipment/$id';
+
+  // Inspections
+  static const String adminInspectionAssign = '/admin/inspections/assign';
+
   // Notifications (Aliases pointing to Common Notifications)
   static const String adminNotificationList = notifications;
   static String adminNotificationDetails(String id) => notificationDetails(id);
@@ -81,4 +91,12 @@ class ApiEndpoints {
   // ==================== Officer ====================
   // Officer uses Common `/auth/login` with account_type: "officer"
   static const String officerDashboardCounts = '/admin/dashboard/counts';
+  static const String officerAssignedInspections = '/inspections/assigned';
+  static String officerAssignedSiteDetails(String id) => '/assigned-sites/$id';
+  static String officerCompleteInspection(String id) =>
+      '/inspections/$id/complete';
+  static const String officerHistory = '/history';
+
+  // ==================== Equipment Audit Types ====================
+  static const String equipmentAuditTypes = '/equipment-audit-types';
 }

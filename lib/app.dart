@@ -10,6 +10,8 @@ import 'features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
 import 'features/common/notifications/presentation/bloc/notification_bloc.dart';
 import 'features/admin/officers/presentation/bloc/officer_bloc.dart';
 import 'features/admin/sites/presentation/bloc/site_bloc.dart';
+import 'features/admin/equipment/presentation/bloc/equipment_bloc.dart';
+import 'features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 import 'features/common/auth/presentation/bloc/auth_bloc.dart';
 import 'features/customer/dashboard/presentation/bloc/customer_dashboard_bloc.dart';
 import 'features/customer/sites/presentation/bloc/customer_sites_bloc.dart';
@@ -50,6 +52,12 @@ class AsthaEngineeringApp extends StatelessWidget {
         ),
         BlocProvider<OfficerDashboardBloc>(
           create: (_) => sl<OfficerDashboardBloc>(),
+        ),
+        BlocProvider<EquipmentBloc>(
+          create: (_) => sl<EquipmentBloc>(),
+        ),
+        BlocProvider<AssignedInspectionsBloc>(
+          create: (_) => sl<AssignedInspectionsBloc>(),
         ),
       ],
       child: MaterialApp(

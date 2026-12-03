@@ -109,8 +109,9 @@ class CustomerRemoteDataSourceImpl implements CustomerRemoteDataSource {
     int perPage = 15,
   }) async {
     final response = await apiClient.get(
-      ApiEndpoints.adminCustomerSites(customerId),
+      ApiEndpoints.adminSiteList,
       queryParameters: {
+        'customer_id': customerId,
         'per_page': perPage,
         'page': page,
       },

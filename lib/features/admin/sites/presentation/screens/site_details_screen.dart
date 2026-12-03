@@ -280,8 +280,11 @@ class _SiteDetailsScreenState extends State<SiteDetailsScreen> {
                     text: 'View Equipment',
                     variant: ButtonVariant.secondary,
                     icon: Icons.precision_manufacturing,
-                    onPressed: () =>
-                        Navigator.pushNamed(context, AppRoutes.adminEquipment),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.adminEquipment,
+                      arguments: {'siteId': s.id},
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

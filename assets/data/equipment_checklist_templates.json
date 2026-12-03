@@ -1,7 +1,7 @@
 {
   "templates": [
     {
-      "id": "TOWER_CRANE_LUFFING_CRANE",
+      "id": "1",
       "name": "Tower Crane / Luffing Crane",
       "subtitle": "Inspection Checklist for Tower Crane / Luffing Crane",
       "documentCode": "ASLE-CHK-TC-01",
@@ -618,7 +618,7 @@
       }
     },
     {
-      "id": "PASSENGER_MATERIAL_HOIST",
+      "id": "2",
       "name": "Passenger / Material Hoist",
       "subtitle": "Inspection and Safety Audit Checklist for Passenger / Material Hoist",
       "documentCode": "ASLE-CHK-MH-02",
@@ -1306,7 +1306,7 @@
       }
     },
     {
-      "id": "ROPE_SUSPENDED_PLATFORM_CRADLES",
+      "id": "3",
       "name": "Rope Suspended Platform (SRP) / Cradles",
       "subtitle": "Inspection and Safety Audit Checklist for Rope Suspended Platform / Cradles",
       "documentCode": "ASLE-CHK-SRP-03",

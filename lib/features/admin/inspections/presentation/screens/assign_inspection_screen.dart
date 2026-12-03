@@ -10,13 +10,16 @@ import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/admin/customers/domain/entities/customer_entity.dart';
 import 'package:astha_engineering/features/admin/customers/presentation/bloc/customer_bloc.dart';
+import 'package:astha_engineering/features/admin/equipment/domain/entities/equipment_entity.dart';
+import 'package:astha_engineering/features/admin/equipment/presentation/bloc/equipment_bloc.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/features/admin/officers/domain/entities/officer_entity.dart';
 import 'package:astha_engineering/features/admin/officers/presentation/bloc/officer_bloc.dart';
 import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
 import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
-import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
 
 class AssignInspectionScreen extends StatefulWidget {
   const AssignInspectionScreen({super.key});
@@ -26,9 +29,9 @@ class AssignInspectionScreen extends StatefulWidget {
 }
 
 class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
-  // ── Equipment Templates (local JSON) ─────────────────────────────
-  final EquipmentTemplateLocalDataSource _templateDataSource =
-      EquipmentTemplateLocalDataSourceImpl();
+  // ── Equipment Templates (API with local fallback) ─────────────────
+  final GetEquipmentTemplatesUseCase _getTemplatesUseCase =
+      sl<GetEquipmentTemplatesUseCase>();
   List<EquipmentTemplateEntity> _templates = [];
   bool _isLoadingTemplates = true;
   String _selectedEquipmentTypeId = '';
@@ -36,6 +39,7 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
   // ── Selected values (entities with real IDs) ─────────────────────
   CustomerEntity? _selectedCustomer;
   SiteEntity? _selectedSite;
+  EquipmentEntity? _selectedEquipment;
   OfficerEntity? _selectedOfficer;
 
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 2));
@@ -48,11 +52,12 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
     // Load customers and officers via existing global Blocs
     context.read<CustomerBloc>().add(const LoadCustomersEvent(refresh: true));
     context.read<OfficerBloc>().add(const LoadOfficersEvent(refresh: true));
+    context.read<EquipmentBloc>().add(const LoadEquipmentEvent(refresh: true));
   }
 
   Future<void> _loadTemplates() async {
     try {
-      final templates = await _templateDataSource.loadTemplates();
+      final templates = await _getTemplatesUseCase();
       if (mounted) {
         setState(() {
           _templates = templates;
@@ -118,7 +123,12 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
     final site = _selectedSite;
     final officer = _selectedOfficer;
 
-    if (customer == null || site == null || officer == null) {
+    final equipment = _selectedEquipment;
+
+    if (customer == null ||
+        site == null ||
+        equipment == null ||
+        officer == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill all required fields.'),
@@ -165,13 +175,15 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               final ts = DateTime.now().millisecondsSinceEpoch % 1000;
+              final scheduledAt =
+                  '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')} 10:00:00';
               final newInsp = InspectionEntity(
                 id: 'INSP-$ts',
                 inspectionCode: 'AE-INSP-$ts',
-                equipmentId: 'EQ-${DateTime.now().millisecondsSinceEpoch % 10000}',
-                equipmentName: 'Site Inspection',
+                equipmentId: equipment.id,
+                equipmentName: equipment.name,
                 equipmentTypeId: _selectedEquipmentTypeId,
                 siteId: site.id,
                 siteName: site.name,
@@ -179,24 +191,36 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                 customerName: customer.name,
                 officerId: officer.id,
                 officerName: officer.name,
-                scheduledDate: DateTimeUtils.formatDate(_selectedDate),
+                scheduledDate: scheduledAt,
                 status: 'Pending',
                 condition: 'Good',
-                remarks: _notesController.text,
+                remarks: _notesController.text.trim(),
                 summary: 'Dispatched for dynamic site safety audit.',
               );
 
-              context
-                  .read<AdminBloc>()
-                  .add(AssignNewInspectionEvent(newInsp));
               Navigator.pop(dialogCtx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Inspection visit assigned successfully!'),
-                  backgroundColor: AppColors.success,
-                ),
-              );
-              Navigator.pop(context);
+              final adminBloc = context.read<AdminBloc>();
+              final result = await adminBloc.inspectionRepository.assignInspection(newInsp);
+              if (!mounted) return;
+              if (result.success) {
+                adminBloc.add(LoadAdminDashboardEvent());
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Inspection assigned successfully'),
+                    backgroundColor: AppColors.success,
+                  ),
+                );
+                Navigator.pop(context);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result.failure?.message ?? 'Failed to assign inspection',
+                    ),
+                    backgroundColor: AppColors.error,
+                  ),
+                );
+              }
             },
             child: const Text('Confirm Assign'),
           ),
@@ -224,35 +248,6 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
               final isLoadingOfficers =
                   officerState.status == OfficerViewStatus.loading &&
                       officers.isEmpty;
-
-              // Auto-select first customer if none selected yet
-              if (_selectedCustomer == null && customers.isNotEmpty) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && _selectedCustomer == null) {
-                    _onCustomerChanged(customers.first);
-                  }
-                });
-              }
-
-              // Auto-select first site
-              if (_selectedSite == null &&
-                  customerSites.isNotEmpty &&
-                  !isLoadingSites) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && _selectedSite == null) {
-                    setState(() => _selectedSite = customerSites.first);
-                  }
-                });
-              }
-
-              // Auto-select first officer
-              if (_selectedOfficer == null && officers.isNotEmpty) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && _selectedOfficer == null) {
-                    setState(() => _selectedOfficer = officers.first);
-                  }
-                });
-              }
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSizes.pageMargin),
@@ -302,6 +297,7 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                       CustomDropdownField<String>(
                         label: 'Customer Entity',
                         isRequired: true,
+                        hint: 'Select customer',
                         value: _selectedCustomer?.id,
                         prefixIcon: Icons.business_outlined,
                         items: customers
@@ -343,6 +339,7 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                       CustomDropdownField<String>(
                         label: 'Plant / Site',
                         isRequired: true,
+                        hint: 'Select site',
                         value: _selectedSite?.id,
                         prefixIcon: Icons.factory_outlined,
                         items: customerSites
@@ -358,9 +355,77 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                           if (val == null) return;
                           final site =
                               customerSites.firstWhere((s) => s.id == val);
-                          setState(() => _selectedSite = site);
+                          setState(() {
+                            _selectedSite = site;
+                            _selectedEquipment = null;
+                          });
                         },
                       ),
+                    const SizedBox(height: 16),
+
+                    // ── 3b. Select Equipment ────────────────────────────
+                    if (_selectedSite == null)
+                      _buildDisabledDropdown(
+                        'Select Equipment',
+                        hint: 'Select a site first',
+                      )
+                    else
+                      BlocBuilder<EquipmentBloc, EquipmentState>(
+                      builder: (context, eqState) {
+                        final allEq = eqState.equipment;
+                        final siteEq = _selectedSite != null
+                            ? allEq
+                                .where((e) => e.siteId == _selectedSite!.id)
+                                .toList()
+                            : allEq;
+                        final eqList = siteEq.isNotEmpty ? siteEq : allEq;
+                        final isLoadingEq =
+                            eqState.status == EquipmentViewStatus.loading &&
+                                allEq.isEmpty;
+
+                        if (isLoadingEq) {
+                          return _buildLoadingDropdown('Select Equipment');
+                        }
+                        if (eqList.isEmpty) {
+                          return _buildEmptyDropdown(
+                            'Select Equipment',
+                            'No equipment found',
+                            onRetry: () => context
+                                .read<EquipmentBloc>()
+                                .add(const LoadEquipmentEvent(refresh: true)),
+                          );
+                        }
+
+                        final currentId = _selectedEquipment != null &&
+                                eqList.any((e) => e.id == _selectedEquipment!.id)
+                            ? _selectedEquipment!.id
+                            : null;
+
+                        return CustomDropdownField<String>(
+                          label: 'Select Equipment',
+                          isRequired: true,
+                          hint: 'Select equipment',
+                          value: currentId,
+                          prefixIcon: Icons.precision_manufacturing_outlined,
+                          items: eqList
+                              .map(
+                                (e) => DropdownMenuItem<String>(
+                                  value: e.id,
+                                  child: Text(
+                                    '${e.name} (${e.serialNumber})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (val) {
+                            if (val == null) return;
+                            final eq = eqList.firstWhere((e) => e.id == val);
+                            setState(() => _selectedEquipment = eq);
+                          },
+                        );
+                      },
+                    ),
                     const SizedBox(height: 16),
 
                     // ── 4. Select Inspection Officer ────────────────────
@@ -378,6 +443,7 @@ class _AssignInspectionScreenState extends State<AssignInspectionScreen> {
                       CustomDropdownField<String>(
                         label: 'Select Inspection Officer',
                         isRequired: true,
+                        hint: 'Select inspection officer',
                         value: _selectedOfficer?.id,
                         prefixIcon: Icons.badge_outlined,
                         items: officers

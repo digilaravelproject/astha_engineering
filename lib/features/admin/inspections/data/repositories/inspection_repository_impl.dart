@@ -27,6 +27,7 @@ class InspectionRepositoryImpl implements InspectionRepository {
         inspectionCode: inspection.inspectionCode,
         equipmentId: inspection.equipmentId,
         equipmentName: inspection.equipmentName,
+        equipmentTypeId: inspection.equipmentTypeId,
         siteId: inspection.siteId,
         siteName: inspection.siteName,
         customerId: inspection.customerId,

@@ -125,7 +125,7 @@ void main() {
 
       // 1. Tower Crane
       final tc = list[0];
-      expect(tc.id, equals('TOWER_CRANE_LUFFING_CRANE'));
+      expect(tc.id, equals('1'));
       expect(tc.checkpoints.length, equals(29));
       expect(tc.tests.length, equals(1));
       expect(tc.tests[0].options.length, equals(2));
@@ -134,7 +134,7 @@ void main() {
 
       // 2. Passenger / Material Hoist
       final mh = list[1];
-      expect(mh.id, equals('PASSENGER_MATERIAL_HOIST'));
+      expect(mh.id, equals('2'));
       expect(mh.checkpoints.length, equals(36));
       expect(mh.checkpoints[34].code, equals('3.35'));
       expect(mh.checkpoints[34].inputType, equals('drop_test'));

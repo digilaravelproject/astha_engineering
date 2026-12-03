@@ -16,6 +16,11 @@ import '../../features/common/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/common/auth/domain/repositories/auth_repository.dart';
 import '../../features/common/auth/domain/usecases/auth_usecases.dart';
 import '../../features/common/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import '../../features/common/equipment_templates/data/datasources/equipment_template_remote_datasource.dart';
+import '../../features/common/equipment_templates/data/repositories/equipment_template_repository_impl.dart';
+import '../../features/common/equipment_templates/domain/repositories/equipment_template_repository.dart';
+import '../../features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
 
 // Admin Modular Slices
 import '../../features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
@@ -39,6 +44,12 @@ import '../../features/admin/equipment/data/datasources/equipment_remote_datasou
 import '../../features/admin/equipment/data/repositories/equipment_repository_impl.dart';
 import '../../features/admin/equipment/domain/repositories/equipment_repository.dart';
 import '../../features/admin/equipment/domain/usecases/equipment_usecases.dart';
+import '../../features/admin/equipment/presentation/bloc/equipment_bloc.dart';
+import '../../features/inspection_officer/assigned_inspections/data/datasources/assigned_inspections_remote_datasource.dart';
+import '../../features/inspection_officer/assigned_inspections/data/repositories/assigned_inspections_repository_impl.dart';
+import '../../features/inspection_officer/assigned_inspections/domain/repositories/assigned_inspections_repository.dart';
+import '../../features/inspection_officer/assigned_inspections/domain/usecases/get_assigned_inspections_usecase.dart';
+import '../../features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 
 import '../../features/admin/officers/data/datasources/officer_remote_datasource.dart';
 import '../../features/admin/officers/data/repositories/officer_repository_impl.dart';
@@ -222,10 +233,26 @@ Future<void> initDependencies() async {
   );
 
   // ------------------ Admin Equipment Slice ------------------
-  sl.registerLazySingleton<EquipmentRemoteDataSource>(() => EquipmentRemoteDataSourceImpl());
-  sl.registerLazySingleton<EquipmentRepository>(() => EquipmentRepositoryImpl(remoteDataSource: sl()));
+  sl.registerLazySingleton<EquipmentRemoteDataSource>(
+    () => EquipmentRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<EquipmentRepository>(
+    () => EquipmentRepositoryImpl(remoteDataSource: sl()),
+  );
   sl.registerLazySingleton(() => GetEquipmentUseCase(sl()));
+  sl.registerLazySingleton(() => GetEquipmentByIdUseCase(sl()));
   sl.registerLazySingleton(() => AddEquipmentUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateEquipmentUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteEquipmentUseCase(sl()));
+  sl.registerFactory(
+    () => EquipmentBloc(
+      getEquipmentUseCase: sl(),
+      getEquipmentByIdUseCase: sl(),
+      addEquipmentUseCase: sl(),
+      updateEquipmentUseCase: sl(),
+      deleteEquipmentUseCase: sl(),
+    ),
+  );
 
   // ------------------ Admin Officers Slice ------------------
   sl.registerLazySingleton<OfficerRemoteDataSource>(
@@ -254,7 +281,9 @@ Future<void> initDependencies() async {
   );
 
   // ------------------ Admin Inspections Slice ------------------
-  sl.registerLazySingleton<InspectionRemoteDataSource>(() => InspectionRemoteDataSourceImpl());
+  sl.registerLazySingleton<InspectionRemoteDataSource>(
+    () => InspectionRemoteDataSourceImpl(apiClient: sl()),
+  );
   sl.registerLazySingleton<InspectionRepository>(() => InspectionRepositoryImpl(remoteDataSource: sl()));
   sl.registerLazySingleton(() => GetInspectionsUseCase(sl()));
   sl.registerLazySingleton(() => AssignInspectionUseCase(sl()));
@@ -323,5 +352,40 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => GetOfficerDashboardUseCase(sl()));
   sl.registerFactory(
     () => OfficerDashboardBloc(getOfficerDashboardUseCase: sl()),
+  );
+
+  // ------------------ Equipment Audit Templates Slice ------------------
+  sl.registerLazySingleton<EquipmentTemplateRemoteDataSource>(
+    () => EquipmentTemplateRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<EquipmentTemplateLocalDataSource>(
+    () => EquipmentTemplateLocalDataSourceImpl(),
+  );
+  sl.registerLazySingleton<EquipmentTemplateRepository>(
+    () => EquipmentTemplateRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+  sl.registerLazySingleton(() => GetEquipmentTemplatesUseCase(sl()));
+
+  // ------------------ Officer Assigned Inspections Slice ------------------
+  sl.registerLazySingleton<AssignedInspectionsRemoteDataSource>(
+    () => AssignedInspectionsRemoteDataSourceImpl(apiClient: sl()),
+  );
+  sl.registerLazySingleton<AssignedInspectionsRepository>(
+    () => AssignedInspectionsRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetAssignedInspectionsUseCase(sl()));
+  sl.registerLazySingleton(() => GetAssignedSiteDetailsUseCase(sl()));
+  sl.registerLazySingleton(() => CompleteInspectionUseCase(sl()));
+  sl.registerLazySingleton(() => GetOfficerHistoryUseCase(sl()));
+  sl.registerFactory(
+    () => AssignedInspectionsBloc(
+      getAssignedInspectionsUseCase: sl(),
+      getAssignedSiteDetailsUseCase: sl(),
+      completeInspectionUseCase: sl(),
+      getOfficerHistoryUseCase: sl(),
+    ),
   );
 }

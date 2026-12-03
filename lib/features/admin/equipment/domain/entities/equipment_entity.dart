@@ -1,5 +1,27 @@
 import 'package:equatable/equatable.dart';
 
+class EquipmentCertificateEntity extends Equatable {
+  final String id;
+  final String certificateNumber;
+  final String title;
+  final String issuedAt;
+  final String? expiresAt;
+  final String fileUrl;
+
+  const EquipmentCertificateEntity({
+    required this.id,
+    required this.certificateNumber,
+    required this.title,
+    required this.issuedAt,
+    this.expiresAt,
+    required this.fileUrl,
+  });
+
+  @override
+  List<Object?> get props =>
+      [id, certificateNumber, title, issuedAt, expiresAt, fileUrl];
+}
+
 class EquipmentEntity extends Equatable {
   final String id;
   final String name;
@@ -17,6 +39,12 @@ class EquipmentEntity extends Equatable {
   final String? lastInspectionDate;
   final String? nextInspectionDate;
   final Map<String, String> specifications;
+  final String siteAddress;
+  final String customerContactPerson;
+  final String customerEmail;
+  final String customerPhone;
+  final String customerAddress;
+  final List<EquipmentCertificateEntity> certificates;
 
   const EquipmentEntity({
     required this.id,
@@ -35,6 +63,12 @@ class EquipmentEntity extends Equatable {
     this.lastInspectionDate,
     this.nextInspectionDate,
     this.specifications = const {},
+    this.siteAddress = '',
+    this.customerContactPerson = '',
+    this.customerEmail = '',
+    this.customerPhone = '',
+    this.customerAddress = '',
+    this.certificates = const [],
   });
 
   @override

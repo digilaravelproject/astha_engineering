@@ -8,7 +8,9 @@ import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_dropdown_field.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
 import 'package:astha_engineering/features/admin/equipment/domain/entities/equipment_entity.dart';
-import 'package:astha_engineering/features/admin/dashboard/presentation/bloc/admin_dashboard_bloc.dart';
+import 'package:astha_engineering/features/admin/equipment/presentation/bloc/equipment_bloc.dart';
+import 'package:astha_engineering/features/admin/sites/domain/entities/site_entity.dart';
+import 'package:astha_engineering/features/admin/sites/presentation/bloc/site_bloc.dart';
 
 class AddEquipmentScreen extends StatefulWidget {
   const AddEquipmentScreen({super.key});
@@ -20,79 +22,120 @@ class AddEquipmentScreen extends StatefulWidget {
 class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _shortNameController = TextEditingController();
   final _codeController = TextEditingController();
+  final _modelController = TextEditingController();
   final _serialController = TextEditingController();
-  final _manufacturerController = TextEditingController();
+  final _makeController = TextEditingController();
+  final _ratedCapacityController = TextEditingController();
+  final _swlCapacityController = TextEditingController();
+  final _descriptionController = TextEditingController();
 
-  final List<String> _categories = [
-    'Compressors',
-    'Boilers',
-    'Slurry Pumps',
-    'Hydraulic Presses',
-    'Steam Turbines',
-    'Power Transformers',
-    'Piping & Valves',
-  ];
-
-  final List<String> _sites = [
-    'Jamshedpur Plant B',
-    'Haridwar Turbine Shop',
-    'Angul Blast Furnace Unit',
-    'Hazira Manufacturing Complex',
-  ];
-
-  late String _selectedCategory;
-  late String _selectedSite;
+  String _status = 'active';
+  SiteEntity? _selectedSite;
 
   @override
   void initState() {
     super.initState();
-    _selectedCategory = _categories.first;
-    _selectedSite = _sites.first;
+    context.read<SiteBloc>().add(const LoadSitesEvent());
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _shortNameController.dispose();
     _codeController.dispose();
+    _modelController.dispose();
     _serialController.dispose();
-    _manufacturerController.dispose();
+    _makeController.dispose();
+    _ratedCapacityController.dispose();
+    _swlCapacityController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
   void _saveEquipment() {
-    if (_formKey.currentState?.validate() ?? false) {
-      final newEquipment = EquipmentEntity(
-        id: 'EQ-${DateTime.now().millisecondsSinceEpoch % 1000}',
-        name: _nameController.text.trim(),
-        equipmentCode: _codeController.text.trim(),
-        serialNumber: _serialController.text.trim(),
-        customerId: 'CUST-001',
-        customerName: 'Tata Steel Systems',
-        siteId: 'SITE-001',
-        siteName: _selectedSite,
-        category: _selectedCategory,
-        manufacturer: _manufacturerController.text.trim(),
-        installationDate: '23 Nov 2026',
-        status: 'Operational',
-        condition: 'Good',
-        nextInspectionDate: '23 Dec 2026',
-      );
-
-      context.read<AdminBloc>().add(CreateEquipmentEvent(newEquipment));
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_selectedSite == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Equipment registered into system!'),
-          backgroundColor: AppColors.success,
+          content: Text('Please select a site'),
+          backgroundColor: AppColors.error,
         ),
       );
-      Navigator.pop(context);
+      return;
     }
+
+    final site = _selectedSite!;
+    final specs = <String, String>{
+      'Model': _modelController.text.trim(),
+      if (_shortNameController.text.trim().isNotEmpty)
+        'Short Name': _shortNameController.text.trim(),
+      if (_ratedCapacityController.text.trim().isNotEmpty)
+        'Rated Capacity': _ratedCapacityController.text.trim(),
+      if (_swlCapacityController.text.trim().isNotEmpty)
+        'SWL Capacity': _swlCapacityController.text.trim(),
+      if (_descriptionController.text.trim().isNotEmpty)
+        'Description': _descriptionController.text.trim(),
+    };
+
+    final newEquipment = EquipmentEntity(
+      id: '',
+      name: _nameController.text.trim(),
+      equipmentCode: _codeController.text.trim().isNotEmpty
+          ? _codeController.text.trim()
+          : _modelController.text.trim(),
+      serialNumber: _serialController.text.trim(),
+      customerId: site.customerId,
+      customerName: site.customerName,
+      siteId: site.id,
+      siteName: site.name,
+      category: _shortNameController.text.trim().isNotEmpty
+          ? _shortNameController.text.trim()
+          : 'General',
+      manufacturer: _makeController.text.trim(),
+      installationDate: '',
+      status: _status,
+      condition: 'operational',
+      specifications: specs,
+    );
+
+    context.read<EquipmentBloc>().add(AddEquipmentSubmitEvent(newEquipment));
+  }
+
+  String _formatSiteLabel(SiteEntity site) {
+    final addr = site.address.trim();
+    if (addr.isNotEmpty) {
+      return '${site.name} ($addr)';
+    }
+    return site.name;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<EquipmentBloc, EquipmentState>(
+      listenWhen: (prev, curr) =>
+          prev.actionStatus != curr.actionStatus &&
+          curr.actionType == EquipmentActionType.add,
+      listener: (context, state) {
+        if (state.actionStatus == EquipmentActionStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.actionMessage ?? 'Equipment added!'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+          Navigator.pop(context);
+        } else if (state.actionStatus == EquipmentActionStatus.failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.actionMessage ?? 'Failed to add equipment'),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
       appBar: const CustomAppBar(title: 'Add New Equipment'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.pageMargin),
@@ -101,63 +144,137 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
           child: Column(
             children: [
               CustomTextField(
-                label: 'Equipment Name / Model',
-                hint: 'Enter equipment name / model',
+                label: 'Name',
+                hint: 'Enter equipment name',
                 controller: _nameController,
-                validator: (val) => InputValidators.validateRequired(val, 'Equipment name'),
+                validator: (val) => InputValidators.validateRequired(val, 'Name'),
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'Equipment Asset Code',
-                hint: 'Enter equipment asset code',
-                controller: _codeController,
-                validator: (val) => InputValidators.validateRequired(val, 'Asset code'),
+                label: 'Model',
+                hint: 'Enter equipment model',
+                controller: _modelController,
+                validator: (val) => InputValidators.validateRequired(val, 'Model'),
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'Manufacturer Serial Number',
-                hint: 'Enter manufacturer serial number',
+                label: 'Serial No',
+                hint: 'Enter serial number',
                 controller: _serialController,
-                validator: (val) => InputValidators.validateRequired(val, 'Serial number'),
+                validator: (val) => InputValidators.validateRequired(val, 'Serial no'),
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'Make',
+                hint: 'Enter make / manufacturer',
+                controller: _makeController,
+                validator: (val) => InputValidators.validateRequired(val, 'Make'),
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'Short Name',
+                hint: 'e.g. RSC',
+                controller: _shortNameController,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'Equipment Code',
+                hint: 'e.g. AE-EQ-1042',
+                controller: _codeController,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'Rated Capacity',
+                hint: 'e.g. 75 kW / 100 HP',
+                controller: _ratedCapacityController,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'SWL Capacity',
+                hint: 'e.g. 8.5 bar',
+                controller: _swlCapacityController,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: 'Description',
+                hint: 'Enter equipment description',
+                controller: _descriptionController,
+                maxLines: 2,
               ),
               const SizedBox(height: 16),
               CustomDropdownField<String>(
-                label: 'Category',
+                label: 'Status',
                 isRequired: true,
-                value: _selectedCategory,
-                prefixIcon: Icons.category_outlined,
-                items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                value: _status,
+                prefixIcon: Icons.toggle_on_outlined,
+                items: const [
+                  DropdownMenuItem(value: 'active', child: Text('Active')),
+                  DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
+                ],
                 onChanged: (val) {
-                  if (val != null) setState(() => _selectedCategory = val);
+                  if (val != null) setState(() => _status = val);
                 },
               ),
               const SizedBox(height: 16),
-              CustomTextField(
-                label: 'Manufacturer / OEM Brand',
-                hint: 'Enter manufacturer / OEM brand',
-                controller: _manufacturerController,
-                validator: (val) => InputValidators.validateRequired(val, 'Manufacturer'),
-              ),
-              const SizedBox(height: 16),
-              CustomDropdownField<String>(
-                label: 'Plant / Site Assigned',
-                isRequired: true,
-                value: _selectedSite,
-                prefixIcon: Icons.factory_outlined,
-                items: _sites.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedSite = val);
+              BlocBuilder<SiteBloc, SiteState>(
+                builder: (context, state) {
+                  final sites = state.sites;
+                  final isLoading =
+                      state.status == SiteViewStatus.loading && sites.isEmpty;
+
+                  if (_selectedSite == null && sites.isNotEmpty) {
+                    _selectedSite = sites.first;
+                  } else if (_selectedSite != null &&
+                      sites.isNotEmpty &&
+                      !sites.any((s) => s.id == _selectedSite!.id)) {
+                    _selectedSite = sites.first;
+                  }
+
+                  return CustomDropdownField<SiteEntity>(
+                    label: 'Site',
+                    isRequired: true,
+                    hint: isLoading ? 'Loading sites...' : 'Select site',
+                    value: _selectedSite != null &&
+                            sites.any((s) => s.id == _selectedSite!.id)
+                        ? sites.firstWhere((s) => s.id == _selectedSite!.id)
+                        : null,
+                    prefixIcon: Icons.factory_outlined,
+                    items: sites
+                        .map(
+                          (s) => DropdownMenuItem<SiteEntity>(
+                            value: s,
+                            child: Text(
+                              _formatSiteLabel(s),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: isLoading
+                        ? null
+                        : (val) {
+                            if (val != null) setState(() => _selectedSite = val);
+                          },
+                  );
                 },
               ),
               const SizedBox(height: 28),
-              CustomButton(
-                text: 'Save Equipment Asset',
-                icon: Icons.save_outlined,
-                onPressed: _saveEquipment,
+              BlocBuilder<EquipmentBloc, EquipmentState>(
+                builder: (context, state) {
+                  return CustomButton(
+                    text: 'Save Equipment Asset',
+                    icon: Icons.save_outlined,
+                    isLoading: state.isSubmitting &&
+                        state.actionType == EquipmentActionType.add,
+                    onPressed: state.isSubmitting ? null : _saveEquipment,
+                  );
+                },
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }

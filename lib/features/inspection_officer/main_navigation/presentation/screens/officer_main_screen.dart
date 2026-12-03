@@ -6,6 +6,7 @@ import 'package:astha_engineering/features/inspection_officer/dashboard/presenta
 import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/screens/my_assigned_inspections_screen.dart';
 import 'package:astha_engineering/features/inspection_officer/history/presentation/screens/officer_inspection_history_screen.dart';
 import 'package:astha_engineering/features/common/profile/presentation/screens/profile_screen.dart';
+import 'package:astha_engineering/features/common/qr_scanner/presentation/screens/qr_scanner_screen.dart';
 
 class OfficerMainScreen extends StatefulWidget {
   const OfficerMainScreen({super.key});
@@ -49,11 +50,49 @@ class _OfficerMainScreenState extends State<OfficerMainScreen> {
               children: [
                 _buildNavItem(0, Icons.home, 'Home'),
                 _buildNavItem(1, Icons.assignment_outlined, 'My Visits'),
+                _buildCenterQrButton(),
                 _buildNavItem(2, Icons.history, 'History'),
                 _buildNavItem(3, Icons.person_outline, 'Profile'),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterQrButton() {
+    return Expanded(
+      child: InkWell(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.qr_code_scanner,
+                size: 20,
+                color: AppColors.onPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Scan QR',
+              style: TextStyles.labelSm.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                fontSize: 10,
+              ),
+            ),
+          ],
         ),
       ),
     );

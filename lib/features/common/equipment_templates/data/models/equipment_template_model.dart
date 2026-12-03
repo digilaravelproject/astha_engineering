@@ -91,7 +91,7 @@ class TestOptionModel extends TestOptionEntity {
 
   factory TestOptionModel.fromJson(Map<String, dynamic> json) {
     return TestOptionModel(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
       label: json['label'] as String? ?? '',
       fields: (json['fields'] as List<dynamic>?)
               ?.map((f) => TemplateFieldModel.fromJson(f as Map<String, dynamic>))
@@ -151,7 +151,7 @@ class ResultOptionModel extends ResultOptionEntity {
 
   factory ResultOptionModel.fromJson(Map<String, dynamic> json) {
     return ResultOptionModel(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
       label: json['label'] as String? ?? '',
     );
   }
@@ -211,7 +211,7 @@ class TemplateSignatureModel extends TemplateSignatureEntity {
 
   factory TemplateSignatureModel.fromJson(Map<String, dynamic> json) {
     return TemplateSignatureModel(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
       title: json['title'] as String? ?? '',
       signerRole: json['signerRole'] as String? ?? json['role'] as String? ?? '',
       signerNameHint: json['signerNameHint'] as String? ?? json['signerName'] as String?,
@@ -291,7 +291,7 @@ class EquipmentTemplateModel extends EquipmentTemplateEntity {
     }
 
     return EquipmentTemplateModel(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
       name: json['name'] as String? ?? '',
       subtitle: json['subtitle'] as String? ?? '',
       documentCode: json['documentCode'] as String? ?? '',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:astha_engineering/core/constants/app_assets.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
@@ -17,6 +18,7 @@ import 'package:astha_engineering/features/common/auth/presentation/widgets/user
 import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:astha_engineering/features/inspection_officer/dashboard/domain/entities/officer_dashboard_entity.dart';
 import 'package:astha_engineering/features/inspection_officer/dashboard/presentation/bloc/officer_dashboard_bloc.dart';
+import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class OfficerDashboardScreen extends StatefulWidget {
@@ -71,19 +73,11 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(
+                      Image.asset(
+                        AppAssets.logoTransparent,
                         width: 36,
                         height: 36,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusSm),
-                        ),
-                        child: const Icon(
-                          Icons.engineering,
-                          size: 20,
-                          color: AppColors.onPrimary,
-                        ),
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(width: 10),
                       BlocBuilder<AuthBloc, AuthState>(
@@ -215,9 +209,6 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                   if (data.nextVisit != null) ...[
                     _buildNextVisitBanner(context, data.nextVisit!),
                     const SizedBox(height: 16),
-                  ] else if (counts.pending > 0) ...[
-                    _buildPendingDraftBanner(context, counts.pending),
-                    const SizedBox(height: 16),
                   ],
 
                   // 3. 4-Card KPI Grid
@@ -292,104 +283,6 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                   const SizedBox(height: 16),
 
                   // 4. Field Tools Row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.officerEquipmentList,
-                          ),
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusDefault),
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusDefault),
-                              border:
-                                  Border.all(color: AppColors.outlineVariant),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x08124A91),
-                                  blurRadius: 3,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.secondaryContainer,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.qr_code_scanner,
-                                    size: 20,
-                                    color: AppColors.secondary,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text('Scan QR', style: TextStyles.titleMd),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.officerSiteMap,
-                          ),
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.radiusDefault),
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusDefault),
-                              border:
-                                  Border.all(color: AppColors.outlineVariant),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x08124A91),
-                                  blurRadius: 3,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.secondaryContainer,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.near_me,
-                                    size: 20,
-                                    color: AppColors.secondary,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text('Site Map', style: TextStyles.titleMd),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
 
                   // 5. Recent Reports Section
                   SectionHeader(
@@ -512,6 +405,15 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                if (counts.pending > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${counts.pending} Pending Inspection${counts.pending == 1 ? '' : 's'}',
+                    style: TextStyles.bodySm.copyWith(
+                      color: AppColors.primaryContainer,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -548,14 +450,39 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
     BuildContext context,
     OfficerDashboardNextVisitEntity nextVisit,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
+    return InkWell(
+      onTap: () {
+        if (nextVisit.id.isEmpty) return;
+        final entity = InspectionEntity(
+          id: nextVisit.id,
+          inspectionCode: 'AE-INSP-${nextVisit.id}',
+          equipmentId: '',
+          equipmentName: nextVisit.title,
+          siteId: '',
+          siteName: nextVisit.siteName,
+          customerId: '',
+          customerName: '',
+          officerId: '',
+          officerName: '',
+          scheduledDate: nextVisit.scheduledTime,
+          status: nextVisit.status,
+          condition: 'Operational',
+        );
+        Navigator.pushNamed(
+          context,
+          AppRoutes.officerStartInspection,
+          arguments: entity,
+        );
+      },
+      borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.secondaryContainer,
+          borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
+          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
+        ),
+        child: Row(
         children: [
           Container(
             width: 40,
@@ -586,63 +513,26 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
               ],
             ),
           ),
+          StatusBadge(
+            label: nextVisit.status
+                .replaceAll('_', ' ')
+                .split(' ')
+                .map((w) => w.isEmpty
+                    ? w
+                    : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+                .join(' '),
+            type: nextVisit.status.toLowerCase() == 'completed'
+                ? BadgeType.success
+                : nextVisit.status.toLowerCase() == 'in_progress'
+                    ? BadgeType.info
+                    : BadgeType.warning,
+          ),
+          const SizedBox(width: 6),
           const Icon(Icons.chevron_right, size: 20, color: AppColors.secondary),
         ],
+      ),
       ),
     );
   }
 
-  Widget _buildPendingDraftBanner(BuildContext context, int pendingCount) {
-    return InkWell(
-      onTap: () => Navigator.pushNamed(
-        context,
-        AppRoutes.officerPendingInspections,
-      ),
-      borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.warningContainer,
-          borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-          border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.warning,
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-              ),
-              child: const Icon(
-                Icons.edit_note,
-                size: 24,
-                color: AppColors.onWarning,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$pendingCount Pending Inspection${pendingCount > 1 ? 's' : ''}',
-                    style: TextStyles.titleMd
-                        .copyWith(color: AppColors.onWarningContainer),
-                  ),
-                  Text(
-                    'Tap to view and resume pending audits',
-                    style: TextStyles.bodySm
-                        .copyWith(color: AppColors.onWarningContainer),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: 20, color: AppColors.warning),
-          ],
-        ),
-      ),
-    );
-  }
 }

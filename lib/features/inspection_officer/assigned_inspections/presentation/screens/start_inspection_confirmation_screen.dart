@@ -1,47 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
+import 'package:astha_engineering/core/network/api_client.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
+import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
-class StartInspectionConfirmationScreen extends StatelessWidget {
+class StartInspectionConfirmationScreen extends StatefulWidget {
   final InspectionEntity? inspection;
 
   const StartInspectionConfirmationScreen({super.key, this.inspection});
 
   @override
-  Widget build(BuildContext context) {
-    // Dynamic or fallback metadata from Aastha Safe Link Engineering templates
-    final eqName = inspection?.equipmentName ?? 'Tower Crane / Luffing Crane (Potain MC 205 B)';
-    final eqCode = inspection?.equipmentId ?? 'AE-TC-1041';
-    final inspCode = inspection?.inspectionCode ?? 'AE-INSP-2026-892';
-    final templateId = inspection?.equipmentTypeId ?? 'TOWER_CRANE_LUFFING_CRANE';
-    final customerName = inspection?.customerName ?? 'Tata Steel Systems Pvt. Ltd.';
-    final siteName = inspection?.siteName ?? 'Jamshedpur Plant B • Bay 2 (Gate 4)';
-    final scheduledDate = inspection?.scheduledDate ?? '28 Nov 2026 • 10:00 AM';
-    final repName = inspection?.customerRepName ?? 'Ramesh Deshmukh (Operations Lead)';
-    final repPhone = inspection?.customerRepPhone ?? '+91 98220 12345';
+  State<StartInspectionConfirmationScreen> createState() =>
+      _StartInspectionConfirmationScreenState();
+}
 
-    // Document code and template name mapping
-    String docCode = 'ASLE-CHK-TC-01';
-    String auditCategory = 'Tower Crane / Luffing Crane Statutory Audit';
-    int checkpointCount = 29;
+class _StartInspectionConfirmationScreenState
+    extends State<StartInspectionConfirmationScreen> {
+  List<EquipmentTemplateEntity> _templates = [];
 
-    if (templateId == 'PASSENGER_MATERIAL_HOIST') {
-      docCode = 'ASLE-CHK-MH-02';
-      auditCategory = 'Passenger / Material Hoist Safety Audit';
-      checkpointCount = 36;
-    } else if (templateId == 'ROPE_SUSPENDED_PLATFORM_CRADLES') {
-      docCode = 'ASLE-CHK-SRP-03';
-      auditCategory = 'Rope Suspended Platform (SRP) / Cradle Audit';
-      checkpointCount = 29;
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.inspection?.id;
+    if (id != null && id.isNotEmpty) {
+      context
+          .read<AssignedInspectionsBloc>()
+          .add(LoadAssignedSiteDetailsEvent(id));
     }
+    _loadTemplates();
+  }
 
-    return Scaffold(
+  Future<void> _loadTemplates() async {
+    try {
+      final list = await sl<GetEquipmentTemplatesUseCase>()();
+      if (mounted) {
+        setState(() => _templates = list);
+      }
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AssignedInspectionsBloc, AssignedInspectionsState>(
+      builder: (context, state) {
+        final inspection = (widget.inspection?.id != null &&
+                state.selectedInspection?.id == widget.inspection!.id)
+            ? state.selectedInspection
+            : (widget.inspection ?? state.selectedInspection);
+
+        final eqName = inspection?.equipmentName ?? 'Site Safety Inspection';
+        final eqCode = inspection?.equipmentId ?? '';
+        final inspCode = inspection?.inspectionCode ?? '';
+        final templateId = inspection?.equipmentTypeId ?? '';
+        final customerName = inspection?.customerName ?? '';
+        final siteName = inspection?.siteName ?? '';
+        final siteAddress = (inspection?.summary?.isNotEmpty == true)
+            ? inspection!.summary!
+            : siteName;
+        final scheduledDate = inspection?.scheduledDate ?? '';
+        final repName = inspection?.customerRepName ?? 'N/A';
+        final repPhone = inspection?.customerRepPhone ?? 'N/A';
+
+        EquipmentTemplateEntity? matchedTemplate;
+        if (_templates.isNotEmpty && templateId.isNotEmpty) {
+          try {
+            matchedTemplate =
+                _templates.firstWhere((t) => t.id == templateId);
+          } catch (_) {}
+        }
+
+        final docCode = matchedTemplate?.documentCode ??
+            (templateId.isNotEmpty ? 'TYPE-$templateId' : 'N/A');
+        final auditCategory = matchedTemplate?.name ??
+            (templateId.isNotEmpty ? 'Audit Type #$templateId' : 'N/A');
+        final checkpointCount = matchedTemplate?.checkpoints.length ?? 0;
+
+        return Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: const CustomAppBar(title: 'Start Inspection'),
       body: SingleChildScrollView(
@@ -83,7 +127,22 @@ class StartInspectionConfirmationScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const StatusBadge(label: 'Pending', type: BadgeType.warning),
+                      StatusBadge(
+                        label: (inspection?.status ?? 'Pending')
+                            .replaceAll('_', ' ')
+                            .split(' ')
+                            .map((w) => w.isEmpty
+                                ? w
+                                : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+                            .join(' '),
+                        type: (inspection?.status ?? '').toLowerCase() ==
+                                'completed'
+                            ? BadgeType.success
+                            : (inspection?.status ?? '').toLowerCase() ==
+                                    'in_progress'
+                                ? BadgeType.info
+                                : BadgeType.warning,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -143,7 +202,7 @@ class StartInspectionConfirmationScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Plot 42, Heavy Industrial Area, Phase-II, Jamshedpur, Jharkhand - 831001',
+                    siteAddress,
                     style: TextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: 10),
@@ -274,20 +333,54 @@ class StartInspectionConfirmationScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Start Inspection Action Button
-            CustomButton(
+            if ((widget.inspection?.status ?? '').toLowerCase() != 'completed')
+              CustomButton(
               text: 'Start Inspection',
               icon: Icons.play_arrow_rounded,
-              onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRoutes.officerChecklist,
-                  arguments: templateId,
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Start Inspection'),
+                    content: const Text(
+                      'Are you sure you want to start this inspection?',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('No'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('Yes'),
+                      ),
+                    ],
+                  ),
                 );
+                if (confirmed == true && context.mounted) {
+                  final inspId = inspection?.id ?? '';
+                  if (inspId.isNotEmpty) {
+                    try {
+                      await sl<ApiClient>().post('/inspections/$inspId/start');
+                    } catch (_) {}
+                  }
+                  if (!context.mounted) return;
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.officerChecklist,
+                    arguments: {
+                      'templateId': templateId,
+                      'inspectionId': inspId,
+                    },
+                  );
+                }
               },
             ),
           ],
         ),
       ),
+        );
+      },
     );
   }
 

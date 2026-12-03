@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:astha_engineering/core/constants/app_assets.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
@@ -76,19 +77,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                     children: [
                       Row(
                         children: [
-                          Container(
+                          Image.asset(
+                            AppAssets.logoTransparent,
                             width: 36,
                             height: 36,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusSm),
-                            ),
-                            child: const Icon(
-                              Icons.domain,
-                              size: 20,
-                              color: AppColors.onPrimary,
-                            ),
+                            fit: BoxFit.contain,
                           ),
                           const SizedBox(width: 10),
                           BlocBuilder<AuthBloc, AuthState>(
@@ -310,13 +303,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             const SizedBox(height: 20),
 
             // 3. Upcoming Inspections
-            SectionHeader(
+            const SectionHeader(
               title: 'Upcoming Inspections',
-              actionLabel: 'View All',
-              onActionTap: () => Navigator.pushNamed(
-                context,
-                AppRoutes.customerUpcomingInspections,
-              ),
             ),
             const SizedBox(height: 10),
             if (upcomingInspections.isEmpty)

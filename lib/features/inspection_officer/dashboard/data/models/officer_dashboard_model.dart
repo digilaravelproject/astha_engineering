@@ -45,12 +45,35 @@ class OfficerDashboardNextVisitModel extends OfficerDashboardNextVisitEntity {
   });
 
   factory OfficerDashboardNextVisitModel.fromJson(Map<String, dynamic> json) {
+    final siteMap = json['site'] is Map ? json['site'] as Map : null;
+    final eqMap = json['equipment'] is Map ? json['equipment'] as Map : null;
+    final customerMap =
+        siteMap != null && siteMap['customer'] is Map ? siteMap['customer'] as Map : null;
+
+    final eqName = (eqMap?['name'] ?? json['equipment_name'] ?? '').toString();
+    final inspNo = (json['inspection_number'] ?? '').toString();
+    final title = (json['title'] ?? (eqName.isNotEmpty ? eqName : (inspNo.isNotEmpty ? inspNo : 'Visit'))).toString();
+
+    final siteName = (siteMap?['site_name'] ?? json['site_name'] ?? '').toString();
+    final customerName = (customerMap?['company_name'] ?? '').toString();
+    final subtitle = (json['subtitle'] ??
+            [customerName, siteName].where((s) => s.isNotEmpty).join(' • '))
+        .toString();
+
+    final rawTime =
+        (json['scheduled_at'] ?? json['scheduled_time'] ?? json['time'] ?? json['scheduled_date'] ?? '')
+            .toString();
+    final dt = DateTime.tryParse(rawTime)?.toLocal();
+    final formattedTime = dt != null
+        ? '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}'
+        : rawTime;
+
     return OfficerDashboardNextVisitModel(
       id: (json['id'] ?? '').toString(),
-      title: (json['title'] ?? json['equipment_name'] ?? json['name'] ?? 'Visit').toString(),
-      subtitle: (json['subtitle'] ?? json['site_name'] ?? '').toString(),
-      scheduledTime: (json['scheduled_time'] ?? json['time'] ?? json['scheduled_date'] ?? '').toString(),
-      siteName: (json['site_name'] ?? '').toString(),
+      title: title,
+      subtitle: subtitle,
+      scheduledTime: formattedTime,
+      siteName: siteName,
       status: (json['status'] ?? 'Scheduled').toString(),
     );
   }
@@ -93,13 +116,23 @@ class OfficerDashboardReportModel extends OfficerDashboardReportEntity {
   });
 
   factory OfficerDashboardReportModel.fromJson(Map<String, dynamic> json) {
+    final eqMap = json['equipment'] is Map ? json['equipment'] as Map : null;
+    final siteMap = eqMap != null && eqMap['site'] is Map ? eqMap['site'] as Map : null;
+    final eqName = (eqMap?['name'] ?? json['equipment_name'] ?? '').toString();
+    final siteName = (siteMap?['site_name'] ?? json['site_name'] ?? '').toString();
+    final rawDate = (json['issued_at'] ?? json['date'] ?? json['created_at'] ?? '').toString();
+    final dt = DateTime.tryParse(rawDate)?.toLocal();
+    final formattedDate = dt != null
+        ? '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}'
+        : rawDate;
+
     return OfficerDashboardReportModel(
       id: (json['id'] ?? '').toString(),
-      reportCode: (json['report_code'] ?? json['code'] ?? 'RPT').toString(),
-      title: (json['title'] ?? json['equipment_name'] ?? 'Inspection Report').toString(),
-      subtitle: (json['subtitle'] ?? json['site_name'] ?? '').toString(),
+      reportCode: (json['certificate_number'] ?? json['report_number'] ?? json['report_code'] ?? json['code'] ?? 'RPT').toString(),
+      title: (json['title'] ?? (eqName.isNotEmpty ? eqName : 'Inspection Report')).toString(),
+      subtitle: (json['subtitle'] ?? siteName).toString(),
       status: (json['status'] ?? 'Completed').toString(),
-      date: (json['date'] ?? json['created_at'] ?? '').toString(),
+      date: formattedDate,
     );
   }
 }

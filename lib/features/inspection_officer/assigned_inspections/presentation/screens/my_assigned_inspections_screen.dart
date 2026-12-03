@@ -1,113 +1,371 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
+import 'package:astha_engineering/core/widgets/empty_state_widget.dart';
+import 'package:astha_engineering/core/widgets/error_view_widget.dart';
+import 'package:astha_engineering/core/widgets/pagination_footer.dart';
+import 'package:astha_engineering/core/widgets/skeleton_loader.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
+import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
-class MyAssignedInspectionsScreen extends StatelessWidget {
+class MyAssignedInspectionsScreen extends StatefulWidget {
   final bool isEmbedded;
+  final bool initialToday;
 
-  const MyAssignedInspectionsScreen({super.key, this.isEmbedded = false});
+  const MyAssignedInspectionsScreen({
+    super.key,
+    this.isEmbedded = false,
+    this.initialToday = false,
+  });
+
+  @override
+  State<MyAssignedInspectionsScreen> createState() =>
+      _MyAssignedInspectionsScreenState();
+}
+
+class _MyAssignedInspectionsScreenState
+    extends State<MyAssignedInspectionsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  Timer? _searchDebounce;
+  bool _todayOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _todayOnly = widget.initialToday;
+    _scrollController.addListener(_onScroll);
+    context
+        .read<AssignedInspectionsBloc>()
+        .add(LoadAssignedInspectionsEvent(today: _todayOnly));
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.maxScrollExtent > 0 && pos.pixels >= pos.maxScrollExtent - 200) {
+      context
+          .read<AssignedInspectionsBloc>()
+          .add(const LoadMoreAssignedInspectionsEvent());
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {});
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      context
+          .read<AssignedInspectionsBloc>()
+          .add(SearchAssignedInspectionsEvent(value));
+    });
+  }
+
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    setState(() {});
+    context
+        .read<AssignedInspectionsBloc>()
+        .add(const SearchAssignedInspectionsEvent(''));
+  }
+
+  Future<void> _onRefresh(String? statusFilter) async {
+    final completer = Completer<void>();
+    context.read<AssignedInspectionsBloc>().add(
+          LoadAssignedInspectionsEvent(
+            statusFilter: statusFilter,
+            refresh: true,
+            completer: completer,
+          ),
+        );
+    await completer.future.timeout(
+      const Duration(seconds: 15),
+      onTimeout: () {},
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final inspections = [
-      const InspectionEntity(
-        id: 'AE-INSP-2026-892',
-        inspectionCode: 'AE-INSP-2026-892',
-        equipmentId: 'AE-TC-1041',
-        equipmentName: 'Tower Crane / Luffing Crane (Potain MC 205 B)',
-        equipmentTypeId: 'TOWER_CRANE_LUFFING_CRANE',
-        siteId: 'SITE-01',
-        siteName: 'Jamshedpur Plant B • Bay 2 (Gate 4)',
-        customerId: 'CUST-01',
-        customerName: 'Tata Steel Systems Pvt. Ltd.',
-        officerId: 'OFF-01',
-        officerName: 'Vikram Sharma',
-        scheduledDate: 'Today, 10:00 AM',
-        status: 'Pending',
-        condition: 'Operational',
-        customerRepName: 'Praveen Mehta (EHS Safety Head)',
-        customerRepPhone: '+91 98765 43210',
-      ),
-      const InspectionEntity(
-        id: 'AE-INSP-2026-894',
-        inspectionCode: 'AE-INSP-2026-894',
-        equipmentId: 'AE-MH-2035',
-        equipmentName: 'Passenger & Material Hoist (Alimak SC45/30)',
-        equipmentTypeId: 'PASSENGER_MATERIAL_HOIST',
-        siteId: 'SITE-02',
-        siteName: 'L&T Metro Construction • Station 12',
-        customerId: 'CUST-02',
-        customerName: 'Larsen & Toubro ECC',
-        officerId: 'OFF-01',
-        officerName: 'Vikram Sharma',
-        scheduledDate: 'Today, 02:30 PM',
-        status: 'Scheduled',
-        condition: 'Operational',
-        customerRepName: 'Sunil Verma (Plant Supervisor)',
-        customerRepPhone: '+91 98112 33445',
-      ),
-      const InspectionEntity(
-        id: 'AE-INSP-2026-901',
-        inspectionCode: 'AE-INSP-2026-901',
-        equipmentId: 'AE-SRP-3012',
-        equipmentName: 'Rope Suspended Platform (ZLP 800 Cradle)',
-        equipmentTypeId: 'ROPE_SUSPENDED_PLATFORM_CRADLES',
-        siteId: 'SITE-03',
-        siteName: 'DLF Cybercity Phase III • Tower C',
-        customerId: 'CUST-03',
-        customerName: 'DLF Assets Limited',
-        officerId: 'OFF-01',
-        officerName: 'Vikram Sharma',
-        scheduledDate: 'Tomorrow, 11:00 AM',
-        status: 'Critical Alert',
-        condition: 'Needs Repair',
-        isCritical: true,
-        customerRepName: 'Rajesh Nair (Safety Engineer)',
-        customerRepPhone: '+91 97451 98765',
-      ),
-    ];
-
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
-      appBar: isEmbedded ? null : const CustomAppBar(title: 'My Assigned Inspections'),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.pageMargin),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (isEmbedded) ...[
-                Text('Assigned Inspection Schedule', style: TextStyles.headlineSm),
-                const SizedBox(height: 12),
+      appBar: widget.isEmbedded
+          ? null
+          : CustomAppBar(
+              title: widget.initialToday ? "Today's Visits" : 'My Assigned Visits',
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Center(
+                    child: _FilterChipItem(
+                      label: 'Today',
+                      selected: _todayOnly,
+                      onTap: () {
+                        setState(() => _todayOnly = !_todayOnly);
+                        final currentStatus = context
+                            .read<AssignedInspectionsBloc>()
+                            .state
+                            .statusFilter;
+                        context.read<AssignedInspectionsBloc>().add(
+                              LoadAssignedInspectionsEvent(
+                                statusFilter: currentStatus,
+                                today: _todayOnly,
+                              ),
+                            );
+                      },
+                    ),
+                  ),
+                ),
               ],
-              ...inspections.map((insp) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _buildVisitCard(context, inspection: insp),
-                  )),
-            ],
-          ),
+            ),
+      body: SafeArea(
+        child: BlocBuilder<AssignedInspectionsBloc, AssignedInspectionsState>(
+          builder: (context, state) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeaderAndFilters(state),
+                Expanded(child: _buildBody(context, state)),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildVisitCard(
-    BuildContext context, {
-    required InspectionEntity inspection,
-  }) {
-    final isCritical = inspection.isCritical;
-    final isPending = inspection.status == 'Pending';
+  Widget _buildHeaderAndFilters(AssignedInspectionsState state) {
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.pageMargin,
+        12,
+        AppSizes.pageMargin,
+        12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.isEmbedded) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Assigned Inspection Schedule',
+                    style: TextStyles.headlineSm,
+                  ),
+                ),
+                _FilterChipItem(
+                  label: 'Today',
+                  selected: _todayOnly,
+                  onTap: () {
+                    setState(() => _todayOnly = !_todayOnly);
+                    context.read<AssignedInspectionsBloc>().add(
+                          LoadAssignedInspectionsEvent(
+                            statusFilter: state.statusFilter,
+                            today: _todayOnly,
+                          ),
+                        );
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Search by inspection ID, site, or customer',
+              hintStyle: TextStyles.bodyMd.copyWith(color: AppColors.outline),
+              prefixIcon: const Icon(Icons.search, color: AppColors.outline),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.close, color: AppColors.outline),
+                      onPressed: _clearSearch,
+                    )
+                  : null,
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderSide: const BorderSide(color: AppColors.outlineVariant),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _FilterChipItem(
+                  label: 'All',
+                  selected: state.statusFilter == null,
+                  onTap: () => context
+                      .read<AssignedInspectionsBloc>()
+                      .add(LoadAssignedInspectionsEvent(today: _todayOnly)),
+                ),
+                const SizedBox(width: 8),
+                _FilterChipItem(
+                  label: 'Pending',
+                  selected: state.statusFilter == 'pending',
+                  onTap: () => context.read<AssignedInspectionsBloc>().add(
+                        LoadAssignedInspectionsEvent(
+                          statusFilter: 'pending',
+                          today: _todayOnly,
+                        ),
+                      ),
+                ),
+                const SizedBox(width: 8),
+                _FilterChipItem(
+                  label: 'In Progress',
+                  selected: state.statusFilter == 'in_progress',
+                  onTap: () => context.read<AssignedInspectionsBloc>().add(
+                        LoadAssignedInspectionsEvent(
+                          statusFilter: 'in_progress',
+                          today: _todayOnly,
+                        ),
+                      ),
+                ),
+                const SizedBox(width: 8),
+                _FilterChipItem(
+                  label: 'Completed',
+                  selected: state.statusFilter == 'completed',
+                  onTap: () => context.read<AssignedInspectionsBloc>().add(
+                        LoadAssignedInspectionsEvent(
+                          statusFilter: 'completed',
+                          today: _todayOnly,
+                        ),
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AssignedInspectionsState state) {
+    if (state.status == AssignedInspectionsViewStatus.loading &&
+        state.inspections.isEmpty) {
+      return const SkeletonListLoader();
+    }
+
+    if (state.status == AssignedInspectionsViewStatus.error &&
+        state.inspections.isEmpty) {
+      return ErrorViewWidget(
+        message: state.errorMessage ?? 'Failed to load assigned inspections',
+        onRetry: () => context.read<AssignedInspectionsBloc>().add(
+              LoadAssignedInspectionsEvent(statusFilter: state.statusFilter),
+            ),
+      );
+    }
+
+    final items = state.filteredInspections;
+    final hasQuery =
+        state.searchQuery.isNotEmpty || state.statusFilter != null;
+
+    if (items.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: () => _onRefresh(state.statusFilter),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSizes.pageMargin),
+          child: EmptyStateWidget(
+            icon: Icons.assignment_outlined,
+            title: hasQuery ? 'No Matching Visits' : 'No Assigned Visits',
+            description: hasQuery
+                ? 'Try a different search or status filter.'
+                : 'You have no assigned inspections right now.',
+            buttonText: hasQuery ? 'Reset Filters' : 'Refresh',
+            onButtonPressed: () {
+              if (hasQuery) {
+                _clearSearch();
+                context
+                    .read<AssignedInspectionsBloc>()
+                    .add(const LoadAssignedInspectionsEvent());
+              } else {
+                _onRefresh(state.statusFilter);
+              }
+            },
+          ),
+        ),
+      );
+    }
+
+    final isLoadingMore =
+        state.status == AssignedInspectionsViewStatus.loadingMore;
+
+    return RefreshIndicator(
+      onRefresh: () => _onRefresh(state.statusFilter),
+      child: ListView.separated(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSizes.pageMargin),
+        itemCount: items.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          if (index >= items.length) {
+            return PaginationFooter(
+              isLoadingMore: isLoadingMore,
+              hasMore: state.hasMore,
+              loadedCount: items.length,
+              totalCount: state.total,
+              currentPage: state.currentPage,
+              lastPage: state.lastPage,
+              onLoadMore: () => context
+                  .read<AssignedInspectionsBloc>()
+                  .add(const LoadMoreAssignedInspectionsEvent()),
+            );
+          }
+
+          final item = items[index];
+          return _buildVisitCard(context, item);
+        },
+      ),
+    );
+  }
+
+  Widget _buildVisitCard(BuildContext context, InspectionEntity item) {
+    final badgeType = item.status.toLowerCase() == 'completed'
+        ? BadgeType.success
+        : (item.status.toLowerCase() == 'pending'
+            ? BadgeType.warning
+            : BadgeType.info);
 
     return InkWell(
       onTap: () => Navigator.pushNamed(
         context,
-        AppRoutes.officerInspectionDetails,
-        arguments: inspection,
+        AppRoutes.officerStartInspection,
+        arguments: item,
       ),
       borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
       child: Container(
@@ -116,8 +374,7 @@ class MyAssignedInspectionsScreen extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
           border: Border.all(
-            color: isCritical ? AppColors.error : AppColors.outlineVariant,
-            width: isCritical ? 1.5 : 1.0,
+            color: item.isCritical ? AppColors.error : AppColors.outlineVariant,
           ),
         ),
         child: Column(
@@ -126,49 +383,106 @@ class MyAssignedInspectionsScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(inspection.inspectionCode, style: TextStyles.monoSm.copyWith(fontWeight: FontWeight.bold)),
+                Text(item.inspectionCode, style: TextStyles.monoSm),
                 StatusBadge(
-                  label: inspection.status,
-                  type: isCritical ? BadgeType.error : (isPending ? BadgeType.warning : BadgeType.info),
+                  label: item.status
+                      .replaceAll('_', ' ')
+                      .split(' ')
+                      .map((w) => w.isEmpty
+                          ? w
+                          : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+                      .join(' '),
+                  type: badgeType,
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(inspection.equipmentName, style: TextStyles.titleLg),
-            const SizedBox(height: 4),
-            Text('${inspection.customerName} • ${inspection.siteName}',
-                style: TextStyles.bodySm.copyWith(color: AppColors.outline)),
+            Text(item.equipmentName, style: TextStyles.titleMd),
+            const SizedBox(height: 2),
+            Text(
+              '${item.customerName} • ${item.siteName}',
+              style: TextStyles.bodySm.copyWith(color: AppColors.outline),
+            ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.access_time, size: 16, color: AppColors.primary),
+                    const Icon(
+                      Icons.access_time,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
-                      inspection.scheduledDate,
-                      style: TextStyles.bodySm.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                      item.scheduledDate,
+                      style:
+                          TextStyles.labelSm.copyWith(color: AppColors.primary),
                     ),
                   ],
                 ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.officerStartInspection,
-                    arguments: inspection,
+                if (item.status.toLowerCase() != 'completed')
+                  ElevatedButton(
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.officerStartInspection,
+                      arguments: item,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      minimumSize: Size.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                    ),
+                    child: const Text('Start', style: TextStyle(fontSize: 12)),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    minimumSize: const Size(80, 32),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusSm)),
-                  ),
-                  child: Text('Start', style: TextStyles.labelSm.copyWith(color: AppColors.onPrimary)),
-                ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterChipItem extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FilterChipItem({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.outlineVariant,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyles.labelSm.copyWith(
+            color: selected ? AppColors.onPrimary : AppColors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

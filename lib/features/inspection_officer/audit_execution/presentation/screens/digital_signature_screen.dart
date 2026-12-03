@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
@@ -7,14 +10,25 @@ import 'package:astha_engineering/core/widgets/country_code_phone_field.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
-import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
+import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class DigitalSignatureScreen extends StatefulWidget {
   final EquipmentTemplateEntity? template;
+  final String? inspectionId;
+  final Map<String, dynamic>? step1Data;
+  final String? selectedResult;
 
-  const DigitalSignatureScreen({super.key, this.template});
+  const DigitalSignatureScreen({
+    super.key,
+    this.template,
+    this.inspectionId,
+    this.step1Data,
+    this.selectedResult,
+  });
 
   @override
   State<DigitalSignatureScreen> createState() => _DigitalSignatureScreenState();
@@ -41,7 +55,7 @@ class _SignatureItemState {
 }
 
 class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
-  final EquipmentTemplateLocalDataSource _dataSource = EquipmentTemplateLocalDataSourceImpl();
+  final GetEquipmentTemplatesUseCase _getTemplatesUseCase = sl<GetEquipmentTemplatesUseCase>();
   List<_SignatureItemState> _signatureItems = [];
   bool _isLoading = true;
 
@@ -57,7 +71,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
       configs = widget.template!.signatures;
     } else {
       try {
-        final templates = await _dataSource.loadTemplates();
+        final templates = await _getTemplatesUseCase();
         if (templates.isNotEmpty && templates.first.signatures.isNotEmpty) {
           configs = templates.first.signatures;
         }
@@ -110,7 +124,44 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
     );
   }
 
-  void _handleProceed() {
+  Future<String> _encodeSignatureToBase64(List<Offset?> points) async {
+    final nonNull = points.whereType<Offset>().toList();
+    if (nonNull.isEmpty) return '';
+
+    const width = 400.0;
+    const height = 180.0;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(
+      recorder,
+      const Rect.fromLTWH(0, 0, width, height),
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, width, height),
+      Paint()..color = Colors.white,
+    );
+
+    final paint = Paint()
+      ..color = Colors.black
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3.0;
+
+    for (int i = 0; i < points.length - 1; i++) {
+      final p1 = points[i];
+      final p2 = points[i + 1];
+      if (p1 != null && p2 != null) {
+        canvas.drawLine(p1, p2, paint);
+      }
+    }
+
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(width.toInt(), height.toInt());
+    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    if (byteData == null) return '';
+    final bytes = byteData.buffer.asUint8List();
+    return 'data:image/png;base64,${base64Encode(bytes)}';
+  }
+
+  Future<void> _handleProceed() async {
     // Check if any visible signature has isRequired == true and is not signed
     final missingRequired = _signatureItems
         .where((s) => s.config.isVisible && s.config.isRequired && !s.isSigned)
@@ -128,25 +179,106 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sign-off recorded successfully!'),
-        backgroundColor: AppColors.success,
-        duration: Duration(milliseconds: 900),
-      ),
-    );
-    Navigator.pushNamed(
-      context,
-      AppRoutes.officerInspectionSummary,
-      arguments: widget.template,
-    );
+    final signaturesMap = <String, dynamic>{};
+    for (final s in _signatureItems) {
+      if (!s.config.isVisible) continue;
+      final sigBase64 =
+          s.isSigned ? await _encodeSignatureToBase64(s.points) : '';
+      signaturesMap[s.config.id] = {
+        'name': s.nameController.text.trim(),
+        'designation': s.designationController.text.trim(),
+        if (s.config.id == 'customer') 'phone': s.phoneController.text.trim(),
+        'signature': sigBase64,
+      };
+    }
+
+    final resultRaw = (widget.selectedResult ?? '').toLowerCase();
+    final resultCode = resultRaw.contains('unfit')
+        ? 'UNFIT_FOR_USE'
+        : (resultRaw.contains('repair')
+            ? 'NEED_REPAIRS'
+            : (resultRaw.isNotEmpty ? 'FIT_FOR_USE' : ''));
+
+    final conditionStatus = resultCode == 'UNFIT_FOR_USE'
+        ? 'critical'
+        : (resultCode == 'NEED_REPAIRS'
+            ? 'maintenance'
+            : (resultCode == 'FIT_FOR_USE' ? 'operational' : ''));
+
+    final complianceStatus = resultCode == 'UNFIT_FOR_USE'
+        ? 'rejected'
+        : (resultCode == 'NEED_REPAIRS'
+            ? 'pending'
+            : (resultCode == 'FIT_FOR_USE' ? 'approved' : ''));
+
+    final step1 = widget.step1Data ?? <String, dynamic>{};
+    final id = widget.inspectionId;
+    final templateId = widget.template?.id ?? '';
+    final payload = <String, dynamic>{
+      'inspection_id': int.tryParse(id ?? '') ?? (id ?? ''),
+      'audit_type': int.tryParse(templateId) ?? templateId,
+      'inspection_data': {
+        'identification_fields':
+            step1['identification_fields'] ?? <String, dynamic>{},
+        'checkpoints': step1['checkpoints'] ?? <String, dynamic>{},
+        'tests': step1['tests'] ?? <String, dynamic>{},
+        'additional_info': step1['additional_info'] ?? <String, dynamic>{},
+        'signatures': signaturesMap,
+        'result': resultCode,
+      },
+      'condition_status': conditionStatus,
+      'compliance_status': complianceStatus,
+      'observations':
+          (step1['additional_info'] as Map<String, dynamic>?)?['notes'] ?? '',
+      'notes': widget.selectedResult ?? '',
+    };
+
+    if (!mounted) return;
+    if (id != null && id.isNotEmpty) {
+      context
+          .read<AssignedInspectionsBloc>()
+          .add(CompleteInspectionSubmitEvent(id, payload));
+    } else {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.officerInspectionSummary,
+        arguments: widget.template,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final docCode = widget.template?.documentCode ?? 'ASLE-STATUTORY';
 
-    return Scaffold(
+    return BlocListener<AssignedInspectionsBloc, AssignedInspectionsState>(
+      listenWhen: (prev, curr) =>
+          prev.submitSuccess != curr.submitSuccess ||
+          prev.submitError != curr.submitError,
+      listener: (context, state) {
+        if (state.submitSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Inspection submitted successfully!'),
+              backgroundColor: AppColors.success,
+              duration: Duration(milliseconds: 900),
+            ),
+          );
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRoutes.officerSubmissionSuccess,
+            (route) => route.isFirst,
+          );
+        } else if (state.submitError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.submitError!),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: CustomAppBar(
         title: 'Sign-off & Digital Signatures',
@@ -201,6 +333,7 @@ class _DigitalSignatureScreenState extends State<DigitalSignatureScreen> {
                   ],
                 ),
               ),
+            ),
       ),
     );
   }

@@ -7,14 +7,20 @@ import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/custom_loader.dart';
 import 'package:astha_engineering/core/widgets/custom_text_field.dart';
-import 'package:astha_engineering/features/common/equipment_templates/data/datasources/equipment_template_local_datasource.dart';
+import 'package:astha_engineering/core/di/injection_container.dart';
 import 'package:astha_engineering/features/common/equipment_templates/domain/entities/equipment_template_entity.dart';
+import 'package:astha_engineering/features/common/equipment_templates/domain/usecases/get_equipment_templates_usecase.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class InspectionChecklistScreen extends StatefulWidget {
   final String? initialTemplateId;
+  final String? inspectionId;
 
-  const InspectionChecklistScreen({super.key, this.initialTemplateId});
+  const InspectionChecklistScreen({
+    super.key,
+    this.initialTemplateId,
+    this.inspectionId,
+  });
 
   @override
   State<InspectionChecklistScreen> createState() =>
@@ -22,9 +28,8 @@ class InspectionChecklistScreen extends StatefulWidget {
 }
 
 class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
-  final EquipmentTemplateLocalDataSource _dataSource =
-      EquipmentTemplateLocalDataSourceImpl();
-  List<EquipmentTemplateEntity> _allTemplates = [];
+  final GetEquipmentTemplatesUseCase _getTemplatesUseCase =
+      sl<GetEquipmentTemplatesUseCase>();
   EquipmentTemplateEntity? _activeTemplate;
   bool _isLoading = true;
 
@@ -61,21 +66,29 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
   Future<void> _loadTemplates() async {
     try {
-      final templates = await _dataSource.loadTemplates();
+      final templates = await _getTemplatesUseCase();
       if (!mounted) return;
 
+      final list = List<EquipmentTemplateEntity>.from(templates);
+      EquipmentTemplateEntity? matched;
+      final targetId = widget.initialTemplateId;
+      if (targetId != null && targetId.isNotEmpty) {
+        for (final t in list) {
+          if (t.id == targetId) {
+            matched = t;
+            break;
+          }
+        }
+      }
       setState(() {
-        _allTemplates = templates;
-        final targetId =
-            widget.initialTemplateId ?? 'TOWER_CRANE_LUFFING_CRANE';
-        _activeTemplate = templates.firstWhere(
-          (t) => t.id == targetId,
-          orElse: () => templates.first,
-        );
-        _initResponsesForTemplate(_activeTemplate!);
+        _activeTemplate = matched;
+        if (matched != null) {
+          _initResponsesForTemplate(matched);
+        }
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('InspectionChecklistScreen _loadTemplates error: $e\n$st');
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -98,11 +111,51 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
     _loadTestKg = '';
   }
 
-  void _switchTemplate(EquipmentTemplateEntity template) {
-    setState(() {
-      _activeTemplate = template;
-      _initResponsesForTemplate(template);
+  Map<String, dynamic> _buildStep1Data() {
+    final ident = <String, dynamic>{};
+    _identificationValues.forEach((k, v) {
+      if (v.trim().isNotEmpty) ident[k] = v.trim();
     });
+
+    final checks = <String, dynamic>{};
+    _checkpointResponses.forEach((k, v) {
+      if (v.trim().isNotEmpty) {
+        final extraWeight = _checkpointTextResponses['${k}_kg']?.trim();
+        if (extraWeight != null && extraWeight.isNotEmpty) {
+          checks[k] = {'selected': v.trim(), 'weight_kg': num.tryParse(extraWeight) ?? extraWeight};
+        } else {
+          checks[k] = v.trim();
+        }
+      }
+    });
+    _checkpointTextResponses.forEach((k, v) {
+      if (!k.endsWith('_kg') && v.trim().isNotEmpty) {
+        checks[k] = v.trim();
+      }
+    });
+
+    final tests = <String, dynamic>{};
+    if (_selectedTestType.isNotEmpty) {
+      tests['test_selection'] = {
+        'id': _selectedTestType,
+        if (_selectedTestType == 'load_test' && _loadTestRadiusM.trim().isNotEmpty)
+          'radius_distance_m': num.tryParse(_loadTestRadiusM.trim()) ?? _loadTestRadiusM.trim(),
+        if (_selectedTestType == 'load_test' && _loadTestKg.trim().isNotEmpty)
+          'load_test_weight_kg': num.tryParse(_loadTestKg.trim()) ?? _loadTestKg.trim(),
+      };
+    }
+
+    final additionalInfo = <String, dynamic>{};
+    if (_additionalInfoController.text.trim().isNotEmpty) {
+      additionalInfo['notes'] = _additionalInfoController.text.trim();
+    }
+
+    return {
+      'identification_fields': ident,
+      'checkpoints': checks,
+      'tests': tests,
+      'additional_info': additionalInfo,
+    };
   }
 
   @override
@@ -135,49 +188,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Template Switcher Tabs (Crane, Hoist, Cradle)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _allTemplates.map((template) {
-                  final isSelected = _activeTemplate!.id == template.id;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: ChoiceChip(
-                      label: Text(
-                        template.name,
-                        style: TextStyles.labelSm.copyWith(
-                          color: isSelected
-                              ? AppColors.onPrimary
-                              : AppColors.onSurface,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.normal,
-                        ),
-                      ),
-                      selected: isSelected,
-                      selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.surface,
-                      showCheckmark: false,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                        side: BorderSide(
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.outlineVariant,
-                        ),
-                      ),
-                      onSelected: (selected) {
-                        if (selected) _switchTemplate(template);
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 2. Document Banner & Completion Progress
+            // Document Banner & Completion Progress
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -709,7 +720,11 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                 Navigator.pushNamed(
                   context,
                   AppRoutes.officerOverallCondition,
-                  arguments: _activeTemplate,
+                  arguments: {
+                    'template': _activeTemplate,
+                    'inspectionId': widget.inspectionId ?? '',
+                    'step1Data': _buildStep1Data(),
+                  },
                 );
               },
             ),

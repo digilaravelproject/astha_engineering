@@ -1,112 +1,136 @@
+import 'package:astha_engineering/core/constants/api_endpoints.dart';
+import 'package:astha_engineering/core/network/api_client.dart';
 import '../models/equipment_model.dart';
 
+class PaginatedEquipmentResponse {
+  final List<EquipmentModel> items;
+  final int currentPage;
+  final int lastPage;
+  final int total;
+
+  const PaginatedEquipmentResponse({
+    required this.items,
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+  });
+}
+
 abstract class EquipmentRemoteDataSource {
-  Future<List<EquipmentModel>> getEquipment();
-  Future<bool> addEquipment(EquipmentModel equipment);
+  Future<PaginatedEquipmentResponse> getEquipment({
+    int page = 1,
+    int perPage = 15,
+    String? conditionStatus,
+    String? siteId,
+  });
+  Future<EquipmentModel> getEquipmentById(String id);
+  Future<EquipmentModel> addEquipment(EquipmentModel equipment);
+  Future<EquipmentModel> updateEquipment(String id, Map<String, dynamic> body);
+  Future<bool> deleteEquipment(String id);
 }
 
 class EquipmentRemoteDataSourceImpl implements EquipmentRemoteDataSource {
-  final List<EquipmentModel> _equipment = [
-    const EquipmentModel(
-      id: 'EQ-1042',
-      name: 'Rotary Screw Compressor',
-      equipmentCode: 'AE-EQ-1042',
-      serialNumber: 'RSC-9921-2023',
-      customerId: 'CUST-001',
-      customerName: 'Tata Steel Systems',
-      siteId: 'SITE-001',
-      siteName: 'Jamshedpur Plant B',
-      category: 'Air Compression',
-      manufacturer: 'Atlas Copco India',
-      installationDate: '12 Jan 2023',
-      status: 'Operational',
-      condition: 'Good',
-      lastInspectionDate: '15 Aug 2026',
-      nextInspectionDate: '25 Nov 2026',
-      specifications: {
-        'Capacity': '75 kW / 100 HP',
-        'Working Pressure': '8.5 bar',
-        'Cooling': 'Air Cooled',
-      },
-    ),
-    const EquipmentModel(
-      id: 'EQ-1043',
-      name: 'High-Pressure Steam Boiler',
-      equipmentCode: 'AE-EQ-1043',
-      serialNumber: 'BOILER-HP-0881',
-      customerId: 'CUST-003',
-      customerName: 'Larsen & Toubro Heavy Engg.',
-      siteId: 'SITE-003',
-      siteName: 'Hazira Boiler Bay 4',
-      category: 'Boilers',
-      manufacturer: 'Thermax India',
-      installationDate: '04 Mar 2022',
-      status: 'Operational',
-      condition: 'Good',
-      lastInspectionDate: '21 Nov 2026',
-      nextInspectionDate: '21 Dec 2026',
-      specifications: {
-        'Capacity': '10 Tonnes/hr',
-        'Design Pressure': '25 kg/cm²',
-        'Fuel': 'Natural Gas',
-      },
-    ),
-    const EquipmentModel(
-      id: 'EQ-1044',
-      name: 'Slurry Transfer Pump 45kW',
-      equipmentCode: 'AE-EQ-1044',
-      serialNumber: 'STP-45-778',
-      customerId: 'CUST-001',
-      customerName: 'Tata Steel Systems',
-      siteId: 'SITE-002',
-      siteName: 'Kalinganagar Cold Rolling Mill',
-      category: 'Pumps',
-      manufacturer: 'Kirloskar Brothers Ltd.',
-      installationDate: '20 Jul 2022',
-      status: 'Maintenance',
-      condition: 'Moderate',
-      lastInspectionDate: '10 Nov 2026',
-      nextInspectionDate: '30 Nov 2026',
-      specifications: {
-        'Flow Rate': '450 m³/hr',
-        'Head': '48 meters',
-        'Impeller': 'High Chrome Alloy',
-      },
-    ),
-    const EquipmentModel(
-      id: 'EQ-1045',
-      name: 'Hydraulic Press 500T',
-      equipmentCode: 'AE-EQ-1045',
-      serialNumber: 'HP-500-2021',
-      customerId: 'CUST-002',
-      customerName: 'Bharat Heavy Electricals Ltd. (BHEL)',
-      siteId: 'SITE-004',
-      siteName: 'Haridwar Turbine Shop',
-      category: 'Presses',
-      manufacturer: 'HMT Machine Tools',
-      installationDate: '18 Nov 2021',
-      status: 'Critical',
-      condition: 'Critical',
-      lastInspectionDate: '05 Nov 2026',
-      nextInspectionDate: '24 Nov 2026',
-      specifications: {
-        'Capacity': '500 Metric Tonnes',
-        'Stroke': '800 mm',
-        'Hydraulic Oil': 'ISO VG 68',
-      },
-    ),
-  ];
+  final ApiClient apiClient;
+
+  EquipmentRemoteDataSourceImpl({required this.apiClient});
 
   @override
-  Future<List<EquipmentModel>> getEquipment() async {
-    await Future.delayed(const Duration(milliseconds: 200));
-    return _equipment;
+  Future<PaginatedEquipmentResponse> getEquipment({
+    int page = 1,
+    int perPage = 15,
+    String? conditionStatus,
+    String? siteId,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'per_page': perPage,
+      if (conditionStatus != null && conditionStatus.isNotEmpty)
+        'condition_status': conditionStatus,
+      if (siteId != null && siteId.isNotEmpty) 'site_id': siteId,
+    };
+
+    final response = await apiClient.get(
+      ApiEndpoints.adminEquipmentList,
+      queryParameters: query,
+    );
+
+    final raw = response.body;
+    Map<String, dynamic> dataMap = <String, dynamic>{};
+    if (raw is Map<String, dynamic>) {
+      dataMap = raw['data'] is Map<String, dynamic>
+          ? raw['data'] as Map<String, dynamic>
+          : raw;
+    }
+
+    final list = dataMap['data'] as List<dynamic>? ?? const [];
+    final items = list
+        .whereType<Map<String, dynamic>>()
+        .map(EquipmentModel.fromJson)
+        .toList();
+
+    return PaginatedEquipmentResponse(
+      items: items,
+      currentPage: (dataMap['current_page'] as num?)?.toInt() ?? page,
+      lastPage: (dataMap['last_page'] as num?)?.toInt() ?? 1,
+      total: (dataMap['total'] as num?)?.toInt() ?? items.length,
+    );
   }
 
   @override
-  Future<bool> addEquipment(EquipmentModel equipment) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _equipment.add(equipment);
-    return true;
+  Future<EquipmentModel> getEquipmentById(String id) async {
+    final response = await apiClient.get(
+      ApiEndpoints.adminEquipmentDetails(id),
+    );
+    final raw = response.body;
+    Map<String, dynamic> dataMap = <String, dynamic>{};
+    if (raw is Map<String, dynamic>) {
+      dataMap = raw['data'] is Map<String, dynamic>
+          ? raw['data'] as Map<String, dynamic>
+          : raw;
+    }
+    return EquipmentModel.fromJson(dataMap);
+  }
+
+  @override
+  Future<EquipmentModel> addEquipment(EquipmentModel equipment) async {
+    final response = await apiClient.post(
+      ApiEndpoints.adminEquipmentAdd,
+      data: equipment.toCreateJson(),
+    );
+    final raw = response.body;
+    Map<String, dynamic> dataMap = <String, dynamic>{};
+    if (raw is Map<String, dynamic>) {
+      dataMap = raw['data'] is Map<String, dynamic>
+          ? raw['data'] as Map<String, dynamic>
+          : raw;
+    }
+    return EquipmentModel.fromJson(dataMap);
+  }
+
+  @override
+  Future<EquipmentModel> updateEquipment(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await apiClient.patch(
+      ApiEndpoints.adminEquipmentUpdate(id),
+      data: body,
+    );
+    final raw = response.body;
+    Map<String, dynamic> dataMap = <String, dynamic>{};
+    if (raw is Map<String, dynamic>) {
+      dataMap = raw['data'] is Map<String, dynamic>
+          ? raw['data'] as Map<String, dynamic>
+          : raw;
+    }
+    return EquipmentModel.fromJson(dataMap);
+  }
+
+  @override
+  Future<bool> deleteEquipment(String id) async {
+    final response = await apiClient.delete(
+      ApiEndpoints.adminEquipmentDelete(id),
+    );
+    return response.isSuccess;
   }
 }

@@ -1,3 +1,5 @@
+import 'package:astha_engineering/core/constants/api_endpoints.dart';
+import 'package:astha_engineering/core/network/api_client.dart';
 import '../models/inspection_model.dart';
 
 abstract class InspectionRemoteDataSource {
@@ -7,6 +9,10 @@ abstract class InspectionRemoteDataSource {
 }
 
 class InspectionRemoteDataSourceImpl implements InspectionRemoteDataSource {
+  final ApiClient apiClient;
+
+  InspectionRemoteDataSourceImpl({required this.apiClient});
+
   final List<InspectionModel> _inspections = [
     const InspectionModel(
       id: 'INSP-892',
@@ -74,9 +80,23 @@ class InspectionRemoteDataSourceImpl implements InspectionRemoteDataSource {
 
   @override
   Future<bool> assignInspection(InspectionModel inspection) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _inspections.add(inspection);
-    return true;
+    final payload = <String, dynamic>{
+      'audit_type': inspection.equipmentTypeId.toString(),
+      'customer_id': int.tryParse(inspection.customerId) ?? inspection.customerId,
+      'site_id': int.tryParse(inspection.siteId) ?? inspection.siteId,
+      'equipment_id':
+          int.tryParse(inspection.equipmentId) ?? inspection.equipmentId,
+      'inspector_id': int.tryParse(inspection.officerId) ?? inspection.officerId,
+      'scheduled_at': inspection.scheduledDate,
+      if (inspection.remarks != null && inspection.remarks!.isNotEmpty)
+        'notes': inspection.remarks,
+    };
+
+    final response = await apiClient.post(
+      ApiEndpoints.adminInspectionAssign,
+      data: payload,
+    );
+    return response.isSuccess;
   }
 
   @override

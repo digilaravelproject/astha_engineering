@@ -176,7 +176,21 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => EditSiteScreen(site: site));
 
       case AppRoutes.adminEquipment:
-        return MaterialPageRoute(builder: (_) => const EquipmentListScreen());
+        String? initialFilter;
+        String? siteId;
+        if (settings.arguments is String) {
+          initialFilter = settings.arguments as String;
+        } else if (settings.arguments is Map<String, dynamic>) {
+          final args = settings.arguments as Map<String, dynamic>;
+          initialFilter = args['conditionFilter'] as String?;
+          siteId = args['siteId'] as String?;
+        }
+        return MaterialPageRoute(
+          builder: (_) => EquipmentListScreen(
+            initialConditionFilter: initialFilter,
+            siteId: siteId,
+          ),
+        );
       case AppRoutes.adminAddEquipment:
         return MaterialPageRoute(builder: (_) => const AddEquipmentScreen());
       case AppRoutes.adminEquipmentDetails:
@@ -253,6 +267,9 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const OfficerDashboardScreen());
       case AppRoutes.officerAssignedInspections:
       case AppRoutes.officerTodaysInspections:
+        return MaterialPageRoute(
+          builder: (_) => const MyAssignedInspectionsScreen(initialToday: true),
+        );
       case AppRoutes.officerUpcomingInspections:
       case AppRoutes.officerPendingInspections:
         return MaterialPageRoute(builder: (_) => const MyAssignedInspectionsScreen());
@@ -276,8 +293,21 @@ class RouteGenerator {
         final inspection = settings.arguments as InspectionEntity?;
         return MaterialPageRoute(builder: (_) => StartInspectionConfirmationScreen(inspection: inspection));
       case AppRoutes.officerChecklist:
-        final templateId = settings.arguments as String?;
-        return MaterialPageRoute(builder: (_) => InspectionChecklistScreen(initialTemplateId: templateId));
+        String? templateId;
+        String? inspectionId;
+        if (settings.arguments is String) {
+          templateId = settings.arguments as String;
+        } else if (settings.arguments is Map<String, dynamic>) {
+          final args = settings.arguments as Map<String, dynamic>;
+          templateId = args['templateId'] as String?;
+          inspectionId = args['inspectionId'] as String?;
+        }
+        return MaterialPageRoute(
+          builder: (_) => InspectionChecklistScreen(
+            initialTemplateId: templateId,
+            inspectionId: inspectionId,
+          ),
+        );
       case AppRoutes.officerParameterInspection:
       case AppRoutes.officerAddMeasurements:
         return MaterialPageRoute(builder: (_) => const ParameterInspectionScreen());
@@ -285,10 +315,24 @@ class RouteGenerator {
       case AppRoutes.officerDefectDetails:
       case AppRoutes.officerCapturePhotos:
       case AppRoutes.officerOverallCondition:
-        final template = settings.arguments is EquipmentTemplateEntity
-            ? settings.arguments as EquipmentTemplateEntity
-            : null;
-        return MaterialPageRoute(builder: (_) => OverallConditionScreen(template: template));
+        EquipmentTemplateEntity? template;
+        String? inspectionId;
+        Map<String, dynamic>? step1Data;
+        if (settings.arguments is EquipmentTemplateEntity) {
+          template = settings.arguments as EquipmentTemplateEntity;
+        } else if (settings.arguments is Map<String, dynamic>) {
+          final args = settings.arguments as Map<String, dynamic>;
+          template = args['template'] as EquipmentTemplateEntity?;
+          inspectionId = args['inspectionId'] as String?;
+          step1Data = args['step1Data'] as Map<String, dynamic>?;
+        }
+        return MaterialPageRoute(
+          builder: (_) => OverallConditionScreen(
+            template: template,
+            inspectionId: inspectionId,
+            step1Data: step1Data,
+          ),
+        );
       case AppRoutes.officerBeforeAfterPhotos:
         return MaterialPageRoute(builder: (_) => const BeforeAfterPhotosScreen());
       case AppRoutes.officerPartsReplaced:
@@ -298,12 +342,25 @@ class RouteGenerator {
       case AppRoutes.officerDigitalSignature:
         final args = settings.arguments;
         EquipmentTemplateEntity? template;
+        String? inspectionId;
+        Map<String, dynamic>? step1Data;
+        String? selectedResult;
         if (args is EquipmentTemplateEntity) {
           template = args;
         } else if (args is Map<String, dynamic>) {
           template = args['template'] as EquipmentTemplateEntity?;
+          inspectionId = args['inspectionId'] as String?;
+          step1Data = args['step1Data'] as Map<String, dynamic>?;
+          selectedResult = args['result'] as String?;
         }
-        return MaterialPageRoute(builder: (_) => DigitalSignatureScreen(template: template));
+        return MaterialPageRoute(
+          builder: (_) => DigitalSignatureScreen(
+            template: template,
+            inspectionId: inspectionId,
+            step1Data: step1Data,
+            selectedResult: selectedResult,
+          ),
+        );
       case AppRoutes.officerRecommendations:
       case AppRoutes.officerInspectionSummary:
         final args = settings.arguments;
@@ -321,7 +378,11 @@ class RouteGenerator {
       case AppRoutes.officerSubmissionSuccess:
         return MaterialPageRoute(builder: (_) => const InspectionSubmittedSuccessScreen());
       case AppRoutes.officerGeneratedReport:
-        return MaterialPageRoute(builder: (_) => const OfficerGeneratedReportPreviewScreen());
+        final insp = settings.arguments as InspectionEntity?;
+        return MaterialPageRoute(
+          builder: (_) =>
+              OfficerGeneratedReportPreviewScreen(inspection: insp),
+        );
       case AppRoutes.officerHistory:
       case AppRoutes.officerCompletedInspections:
         return MaterialPageRoute(builder: (_) => const OfficerInspectionHistoryScreen());
@@ -352,11 +413,27 @@ class RouteGenerator {
       case AppRoutes.customerSiteEquipment:
         return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
       case AppRoutes.customerEquipment:
-        return MaterialPageRoute(builder: (_) => const CustomerEquipmentListScreen());
+        final arg = settings.arguments;
+        int? siteId;
+        if (arg is SiteEntity) {
+          siteId = int.tryParse(arg.id);
+        } else if (arg is int) {
+          siteId = arg;
+        }
+        return MaterialPageRoute(
+          builder: (_) => CustomerEquipmentListScreen(initialSiteId: siteId),
+        );
       case AppRoutes.customerEquipmentDetails:
       case AppRoutes.customerEquipmentSpecs:
       case AppRoutes.customerEquipmentCondition:
-        return MaterialPageRoute(builder: (_) => const CustomerEquipmentDetailsScreen());
+        final equipmentArg = settings.arguments is Map<String, dynamic>
+            ? settings.arguments as Map<String, dynamic>
+            : null;
+        return MaterialPageRoute(
+          builder: (_) => CustomerEquipmentDetailsScreen(
+            equipment: equipmentArg,
+          ),
+        );
       case AppRoutes.customerEquipmentHistory:
         return MaterialPageRoute(builder: (_) => const EquipmentInspectionHistoryScreen());
       case AppRoutes.customerInspectionDetails:
