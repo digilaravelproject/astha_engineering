@@ -65,7 +65,11 @@ class _OfficerInspectionHistoryScreenState
   Future<void> _onRefresh() async {
     final completer = Completer<void>();
     context.read<AssignedInspectionsBloc>().add(
-          LoadOfficerHistoryEvent(refresh: true, completer: completer),
+          LoadOfficerHistoryEvent(
+            refresh: true,
+            equipmentId: widget.equipmentId,
+            completer: completer,
+          ),
         );
     await completer.future.timeout(
       const Duration(seconds: 15),
@@ -115,7 +119,9 @@ class _OfficerInspectionHistoryScreenState
                           'Failed to load inspection history',
                       onRetry: () => context
                           .read<AssignedInspectionsBloc>()
-                          .add(const LoadOfficerHistoryEvent()),
+                          .add(LoadOfficerHistoryEvent(
+                            equipmentId: widget.equipmentId,
+                          )),
                     );
                   }
 

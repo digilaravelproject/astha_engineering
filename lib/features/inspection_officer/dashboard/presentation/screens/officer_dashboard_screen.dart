@@ -238,6 +238,23 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                         ),
                       ),
                       KpiCard(
+                        title: 'In Progress',
+                        count: '${counts.inProgress}',
+                        subtitle: counts.inProgress > 0
+                            ? 'Active inspections'
+                            : 'None in progress',
+                        icon: Icons.timelapse_outlined,
+                        iconColor: AppColors.primary,
+                        subtitleColor: counts.inProgress > 0
+                            ? AppColors.primary
+                            : AppColors.outline,
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.officerPendingInspections,
+                          arguments: 'in_progress',
+                        ),
+                      ),
+                      KpiCard(
                         title: 'Pending',
                         count: '${counts.pending}',
                         subtitle: counts.pendingInspections > 0
@@ -252,6 +269,7 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                         onTap: () => Navigator.pushNamed(
                           context,
                           AppRoutes.officerPendingInspections,
+                          arguments: 'pending',
                         ),
                       ),
                       KpiCard(
@@ -300,7 +318,21 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                           onTap: () => Navigator.pushNamed(
                             context,
                             AppRoutes.officerGeneratedReport,
-                            arguments: report,
+                            arguments: InspectionEntity(
+                              id: report.id,
+                              inspectionCode: report.reportCode,
+                              equipmentId: '',
+                              equipmentName: report.title,
+                              siteId: '',
+                              siteName: report.subtitle,
+                              customerId: '',
+                              customerName: '',
+                              officerId: '',
+                              officerName: '',
+                              scheduledDate: report.date,
+                              status: report.status,
+                              condition: 'Operational',
+                            ),
                           ),
                           borderRadius:
                               BorderRadius.circular(AppSizes.radiusDefault),
@@ -312,36 +344,48 @@ class _OfficerDashboardScreenState extends State<OfficerDashboardScreen> {
                                   BorderRadius.circular(AppSizes.radiusDefault),
                               border:
                                   Border.all(color: AppColors.outlineVariant),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x08124A91),
-                                  blurRadius: 3,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(report.title,
-                                          style: TextStyles.titleMd),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${report.reportCode} • ${report.date}',
-                                        style: TextStyles.monoSm,
-                                      ),
-                                    ],
-                                  ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(report.reportCode,
+                                        style: TextStyles.monoSm),
+                                    const StatusBadge(
+                                      label: 'Completed',
+                                      type: BadgeType.success,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                StatusBadge(
-                                  label: report.status,
-                                  type: BadgeType.success,
+                                const SizedBox(height: 8),
+                                Text(report.title, style: TextStyles.titleMd),
+                                if (report.subtitle.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    report.subtitle,
+                                    style: TextStyles.bodySm
+                                        .copyWith(color: AppColors.outline),
+                                  ),
+                                ],
+                                const SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Completed: ${report.date}',
+                                      style: TextStyles.labelSm
+                                          .copyWith(color: AppColors.primary),
+                                    ),
+                                    const Icon(
+                                      Icons.picture_as_pdf_outlined,
+                                      size: 20,
+                                      color: AppColors.primary,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

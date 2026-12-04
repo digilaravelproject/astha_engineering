@@ -85,16 +85,17 @@ class _SystemSettingsScreenState extends State<SystemSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Preferences',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
+                if (false) ...[
+                  Text(
+                    'Preferences',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
                     border: Border.all(color: AppColors.outlineVariant),
@@ -128,6 +129,7 @@ class _SystemSettingsScreenState extends State<SystemSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                ],
                 Text(
                   'App Information',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 class OfficerDashboardCountsEntity extends Equatable {
   final int todaysVisits;
   final int pending;
+  final int inProgress;
   final int completedThisMonth;
   final int upcomingNext7Days;
   final int pendingInspections;
@@ -14,6 +15,7 @@ class OfficerDashboardCountsEntity extends Equatable {
   const OfficerDashboardCountsEntity({
     this.todaysVisits = 0,
     this.pending = 0,
+    this.inProgress = 0,
     this.completedThisMonth = 0,
     this.upcomingNext7Days = 0,
     this.pendingInspections = 0,
@@ -27,6 +29,7 @@ class OfficerDashboardCountsEntity extends Equatable {
   List<Object?> get props => [
         todaysVisits,
         pending,
+        inProgress,
         completedThisMonth,
         upcomingNext7Days,
         pendingInspections,

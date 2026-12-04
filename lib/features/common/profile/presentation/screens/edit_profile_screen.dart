@@ -109,6 +109,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     controller: _emailController,
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
+                    enabled: (context.read<AuthBloc>().currentUser?.role)
+                            ?.toString()
+                            .toLowerCase()
+                            .contains('admin') ??
+                        false,
                     validator: InputValidators.validateEmail,
                   ),
                   const SizedBox(height: 16),

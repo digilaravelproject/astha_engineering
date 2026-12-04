@@ -12,6 +12,14 @@ class DashboardCountsEntity extends Equatable {
   final int totalUsers;
   final int inspections;
   final int unreadNotifications;
+  final int newCustomersThisMonth;
+  final int activeOfficersToday;
+  final int pendingInspections;
+  final int inProgressInspections;
+  final int completedInspections;
+  final int overdueInspections;
+  final int onTimeCompletionRate;
+  final int renewalsDue;
 
   const DashboardCountsEntity({
     this.totalCustomers = 0,
@@ -25,6 +33,14 @@ class DashboardCountsEntity extends Equatable {
     this.totalUsers = 0,
     this.inspections = 0,
     this.unreadNotifications = 0,
+    this.newCustomersThisMonth = 0,
+    this.activeOfficersToday = 0,
+    this.pendingInspections = 0,
+    this.inProgressInspections = 0,
+    this.completedInspections = 0,
+    this.overdueInspections = 0,
+    this.onTimeCompletionRate = 0,
+    this.renewalsDue = 0,
   });
 
   @override
@@ -40,5 +56,13 @@ class DashboardCountsEntity extends Equatable {
         totalUsers,
         inspections,
         unreadNotifications,
+        newCustomersThisMonth,
+        activeOfficersToday,
+        pendingInspections,
+        inProgressInspections,
+        completedInspections,
+        overdueInspections,
+        onTimeCompletionRate,
+        renewalsDue,
       ];
 }

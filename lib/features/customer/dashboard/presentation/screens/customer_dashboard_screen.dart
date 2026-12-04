@@ -17,6 +17,7 @@ import 'package:astha_engineering/features/common/auth/presentation/widgets/user
 import 'package:astha_engineering/features/common/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:astha_engineering/features/customer/dashboard/domain/entities/customer_dashboard_entity.dart';
 import 'package:astha_engineering/features/customer/dashboard/presentation/bloc/customer_dashboard_bloc.dart';
+import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
@@ -411,15 +412,42 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                     (report) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: InkWell(
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.customerPdfPreview,
-                          arguments: report,
-                        ),
+                        onTap: () {
+                          final raw = report.raw ?? const <String, dynamic>{};
+                          final eqMap = raw['equipment'] is Map
+                              ? raw['equipment'] as Map
+                              : null;
+                          final siteMap =
+                              raw['site'] is Map ? raw['site'] as Map : null;
+                          Navigator.pushNamed(
+                            context,
+                            AppRoutes.officerGeneratedReport,
+                            arguments: InspectionEntity(
+                              id: report.id,
+                              inspectionCode:
+                                  raw['inspection_number']?.toString() ??
+                                      report.title,
+                              equipmentId:
+                                  raw['equipment_id']?.toString() ?? '',
+                              equipmentName: eqMap?['name']?.toString() ??
+                                  report.title,
+                              siteId: raw['site_id']?.toString() ?? '',
+                              siteName: siteMap?['site_name']?.toString() ?? '',
+                              customerId: '',
+                              customerName: '',
+                              officerId: '',
+                              officerName: '',
+                              scheduledDate: report.subtitle,
+                              status: raw['status']?.toString() ?? 'completed',
+                              condition: raw['condition_status']?.toString() ??
+                                  'Operational',
+                            ),
+                          );
+                        },
                         borderRadius:
                             BorderRadius.circular(AppSizes.radiusDefault),
                         child: Container(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius:
@@ -427,42 +455,57 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                             border:
                                 Border.all(color: AppColors.outlineVariant),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: AppColors.secondaryContainer,
-                                  borderRadius:
-                                      BorderRadius.circular(AppSizes.radiusSm),
-                                ),
-                                child: const Icon(
-                                  Icons.picture_as_pdf,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    (report.raw?['inspection_number'] ??
+                                            report.title)
+                                        .toString(),
+                                    style: TextStyles.monoSm,
+                                  ),
+                                  const StatusBadge(
+                                    label: 'Completed',
+                                    type: BadgeType.success,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(report.title,
-                                        style: TextStyles.titleMd),
-                                    Text(
-                                      report.subtitle,
-                                      style: TextStyles.bodySm
-                                          .copyWith(color: AppColors.outline),
-                                    ),
-                                  ],
-                                ),
+                              const SizedBox(height: 8),
+                              Text(
+                                (report.raw?['equipment'] is Map
+                                        ? (report.raw!['equipment']
+                                                as Map)['name'] ??
+                                            report.title
+                                        : report.title)
+                                    .toString(),
+                                style: TextStyles.titleMd,
                               ),
-                              const Icon(
-                                Icons.download,
-                                color: AppColors.primary,
-                                size: 20,
+                              const SizedBox(height: 2),
+                              Text(
+                                report.subtitle,
+                                style: TextStyles.bodySm
+                                    .copyWith(color: AppColors.outline),
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Completed: ${report.raw?['completed_at']?.toString().split('T').first ?? ''}',
+                                    style: TextStyles.labelSm
+                                        .copyWith(color: AppColors.primary),
+                                  ),
+                                  const Icon(
+                                    Icons.picture_as_pdf_outlined,
+                                    size: 20,
+                                    color: AppColors.primary,
+                                  ),
+                                ],
                               ),
                             ],
                           ),

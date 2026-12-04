@@ -113,7 +113,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     KpiCard(
                       title: 'Total Customers',
                       count: '${state.counts?.totalCustomers ?? state.customers.length}',
-                      subtitle: '+${state.counts?.totalCustomers ?? state.customers.length} this month',
+                      subtitle: '+${state.counts?.newCustomersThisMonth ?? 0} this month',
                       icon: Icons.apartment,
                       subtitleColor: AppColors.success,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminCustomers),
@@ -121,18 +121,14 @@ class AdminDashboardScreen extends StatelessWidget {
                     KpiCard(
                       title: 'Active Sites',
                       count: '${state.counts?.activeSites ?? state.sites.length}',
-                      subtitle: state.counts != null
-                          ? 'Total: ${state.counts!.totalSites} sites'
-                          : 'Across 6 states',
+                      subtitle: 'Total: ${state.counts?.totalSites ?? 0} sites',
                       icon: Icons.location_city,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminSites),
                     ),
                     KpiCard(
                       title: 'Equipment',
                       count: '${state.counts?.totalEquipment ?? state.equipment.length}',
-                      subtitle: state.counts != null
-                          ? '${state.counts!.equipmentAudited} audited'
-                          : '92% operational',
+                      subtitle: '${state.counts?.equipmentAudited ?? 0} audited',
                       icon: Icons.precision_manufacturing,
                       iconColor: AppColors.primary,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.adminEquipment),
@@ -140,9 +136,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     KpiCard(
                       title: 'Officers',
                       count: '${state.counts?.fieldEngineers ?? state.officers.length}',
-                      subtitle: state.counts != null
-                          ? '${state.counts!.fieldEngineers} active today'
-                          : '10 active today',
+                      subtitle: '${state.counts?.activeOfficersToday ?? 0} active today',
                       icon: Icons.badge_outlined,
                       iconColor: AppColors.primary,
                       subtitleColor: AppColors.success,
@@ -150,10 +144,8 @@ class AdminDashboardScreen extends StatelessWidget {
                     ),
                     KpiCard(
                       title: 'Pending',
-                      count: '${state.counts?.inspections ?? state.inspections.where((i) => i.status == "Pending").length}',
-                      subtitle: state.counts != null
-                          ? '${state.counts!.renewalsPending} renewals due'
-                          : '5 due this week',
+                      count: '${state.counts?.pendingInspections ?? 0}',
+                      subtitle: '${state.counts?.renewalsDue ?? 0} renewals due',
                       icon: Icons.pending_actions,
                       iconColor: AppColors.warning,
                       backgroundColor: AppColors.warningContainer.withValues(alpha: 0.6),
@@ -162,8 +154,8 @@ class AdminDashboardScreen extends StatelessWidget {
                     ),
                     KpiCard(
                       title: 'Completed',
-                      count: '${state.counts?.totalCertificates ?? 142}',
-                      subtitle: '96% on-time rate',
+                      count: '${state.counts?.completedInspections ?? 0}',
+                      subtitle: '${state.counts?.onTimeCompletionRate ?? 0}% on-time rate',
                       icon: Icons.task_alt,
                       iconColor: AppColors.success,
                       backgroundColor: AppColors.successContainer.withValues(alpha: 0.6),
@@ -218,17 +210,17 @@ class AdminDashboardScreen extends StatelessWidget {
                   builder: (context) {
                     final hasCounts = state.counts != null;
                     final completed = hasCounts
-                        ? state.counts!.totalCertificates
-                        : 142;
+                        ? state.counts!.completedInspections
+                        : 0;
                     final inProgress = hasCounts
-                        ? state.counts!.activeSites
-                        : 12;
+                        ? state.counts!.inProgressInspections
+                        : 0;
                     final pending = hasCounts
-                        ? state.counts!.inspections
-                        : 19;
+                        ? state.counts!.pendingInspections
+                        : 0;
                     final overdue = hasCounts
-                        ? state.counts!.renewalsPending
-                        : 5;
+                        ? state.counts!.overdueInspections
+                        : 0;
                     final total = completed + inProgress + pending + overdue;
 
                     final completedPct =

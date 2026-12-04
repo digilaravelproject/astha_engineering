@@ -4,6 +4,7 @@ class OfficerDashboardCountsModel extends OfficerDashboardCountsEntity {
   const OfficerDashboardCountsModel({
     super.todaysVisits,
     super.pending,
+    super.inProgress,
     super.completedThisMonth,
     super.upcomingNext7Days,
     super.pendingInspections,
@@ -17,6 +18,7 @@ class OfficerDashboardCountsModel extends OfficerDashboardCountsEntity {
     return OfficerDashboardCountsModel(
       todaysVisits: _parseInt(json['todays_visits']),
       pending: _parseInt(json['pending']),
+      inProgress: _parseInt(json['in_progress'] ?? json['in_progress_inspections']),
       completedThisMonth: _parseInt(json['completed_this_month']),
       upcomingNext7Days: _parseInt(json['upcoming_next_7_days']),
       pendingInspections: _parseInt(json['pending_inspections']),
@@ -151,9 +153,15 @@ class OfficerDashboardDataModel extends OfficerDashboardDataEntity {
         ? Map<String, dynamic>.from(json['counts'] as Map)
         : null;
 
-    final nextVisitMap = json['next_visit'] is Map
-        ? Map<String, dynamic>.from(json['next_visit'] as Map)
-        : null;
+    final rawNextVisit = json['next_visit'];
+    Map<String, dynamic>? nextVisitMap;
+    if (rawNextVisit is Map) {
+      nextVisitMap = Map<String, dynamic>.from(rawNextVisit);
+    } else if (rawNextVisit is List &&
+        rawNextVisit.isNotEmpty &&
+        rawNextVisit.first is Map) {
+      nextVisitMap = Map<String, dynamic>.from(rawNextVisit.first as Map);
+    }
 
     final assignmentsList = json['recent_assignments'] is List
         ? (json['recent_assignments'] as List)

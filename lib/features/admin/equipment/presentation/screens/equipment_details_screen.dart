@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
 import 'package:astha_engineering/core/constants/app_sizes.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
-import 'package:astha_engineering/core/utils/pdf_launcher_helper.dart';
 import 'package:astha_engineering/core/widgets/custom_app_bar.dart';
 import 'package:astha_engineering/core/widgets/custom_button.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
@@ -189,89 +188,6 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
               ),
             if (eq.customerName.isNotEmpty) const SizedBox(height: 16),
 
-            // Certificates Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
-                border: Border.all(color: AppColors.outlineVariant),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Certificates (${eq.certificates.length})',
-                    style: TextStyles.titleMd,
-                  ),
-                  const SizedBox(height: 12),
-                  if (eq.certificates.isEmpty)
-                    Text(
-                      'No certificates available',
-                      style: TextStyles.bodySm.copyWith(color: AppColors.outline),
-                    )
-                  else
-                    ...eq.certificates.map(
-                      (c) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          onTap: () =>
-                              PdfLauncherHelper.openPdf(context, c.fileUrl),
-                          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainerLow,
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusSm),
-                              border: Border.all(color: AppColors.outlineVariant),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.picture_as_pdf_outlined,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(c.title, style: TextStyles.labelMd),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${c.certificateNumber} • Issued: ${c.issuedAt}',
-                                        style: TextStyles.bodySm
-                                            .copyWith(color: AppColors.outline),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.download_outlined,
-                                    color: AppColors.primary,
-                                    size: 20,
-                                  ),
-                                  tooltip: 'Download PDF',
-                                  onPressed: () => PdfLauncherHelper.downloadPdf(
-                                    context,
-                                    url: c.fileUrl,
-                                    fileName: c.certificateNumber.isNotEmpty
-                                        ? c.certificateNumber
-                                        : 'certificate',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
             const SizedBox(height: 24),
 
             // Actions: Assign Inspection, View History
@@ -282,7 +198,11 @@ class _EquipmentDetailsScreenState extends State<EquipmentDetailsScreen> {
                     text: 'Inspection History',
                     variant: ButtonVariant.secondary,
                     icon: Icons.history,
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.adminEquipmentHistory, arguments: eq),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.customerReports,
+                      arguments: eq.id,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

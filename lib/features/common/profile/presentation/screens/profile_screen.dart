@@ -46,14 +46,6 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.settings_outlined, color: AppColors.primary),
-                    title: const Text('System Settings'),
-                    subtitle: const Text('Notifications, security & theme'),
-                    trailing: const Icon(Icons.chevron_right, size: 20),
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
                     leading: const Icon(Icons.lock_outline, color: AppColors.primary),
                     title: const Text('Change Password'),
                     subtitle: const Text('Update login credentials'),

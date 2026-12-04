@@ -224,6 +224,7 @@ class RouteGenerator {
             create: (_) => sl<AssignedInspectionsBloc>(),
             child: const MyAssignedInspectionsScreen(
               title: 'All Inspections',
+              openEquipmentDetails: true,
             ),
           ),
         );
@@ -237,6 +238,7 @@ class RouteGenerator {
             child: const MyAssignedInspectionsScreen(
               initialStatus: 'pending',
               title: 'Pending Inspections',
+              openEquipmentDetails: true,
             ),
           ),
         );
@@ -247,6 +249,7 @@ class RouteGenerator {
             child: const MyAssignedInspectionsScreen(
               initialStatus: 'completed',
               title: 'Completed Inspections',
+              openEquipmentDetails: true,
             ),
           ),
         );
@@ -299,8 +302,17 @@ class RouteGenerator {
           builder: (_) => const MyAssignedInspectionsScreen(initialToday: true),
         );
       case AppRoutes.officerUpcomingInspections:
-      case AppRoutes.officerPendingInspections:
         return MaterialPageRoute(builder: (_) => const MyAssignedInspectionsScreen());
+      case AppRoutes.officerPendingInspections:
+        final statusArg = settings.arguments as String?;
+        return MaterialPageRoute(
+          builder: (_) => MyAssignedInspectionsScreen(
+            initialStatus: statusArg,
+            title: statusArg == 'in_progress'
+                ? 'In Progress Inspections'
+                : (statusArg == 'pending' ? 'Pending Inspections' : null),
+          ),
+        );
       case AppRoutes.officerInspectionDetails:
         final inspection = settings.arguments as InspectionEntity?;
         return MaterialPageRoute(builder: (_) => InspectionDetailsScreen(inspection: inspection));

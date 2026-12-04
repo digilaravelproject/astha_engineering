@@ -11,6 +11,7 @@ import 'package:astha_engineering/core/widgets/error_view_widget.dart';
 import 'package:astha_engineering/core/widgets/pagination_footer.dart';
 import 'package:astha_engineering/core/widgets/skeleton_loader.dart';
 import 'package:astha_engineering/core/widgets/status_badge.dart';
+import 'package:astha_engineering/features/admin/equipment/domain/entities/equipment_entity.dart';
 import 'package:astha_engineering/features/admin/inspections/domain/entities/inspection_entity.dart';
 import 'package:astha_engineering/features/inspection_officer/assigned_inspections/presentation/bloc/assigned_inspections_bloc.dart';
 import 'package:astha_engineering/routes/app_routes.dart';
@@ -20,6 +21,7 @@ class MyAssignedInspectionsScreen extends StatefulWidget {
   final bool initialToday;
   final String? initialStatus;
   final String? title;
+  final bool openEquipmentDetails;
 
   const MyAssignedInspectionsScreen({
     super.key,
@@ -27,6 +29,7 @@ class MyAssignedInspectionsScreen extends StatefulWidget {
     this.initialToday = false,
     this.initialStatus,
     this.title,
+    this.openEquipmentDetails = false,
   });
 
   @override
@@ -374,11 +377,35 @@ class _MyAssignedInspectionsScreenState
             : BadgeType.info);
 
     return InkWell(
-      onTap: () => Navigator.pushNamed(
-        context,
-        AppRoutes.officerStartInspection,
-        arguments: item,
-      ),
+      onTap: () {
+        if (widget.openEquipmentDetails && item.equipmentId.isNotEmpty) {
+          Navigator.pushNamed(
+            context,
+            AppRoutes.adminEquipmentDetails,
+            arguments: EquipmentEntity(
+              id: item.equipmentId,
+              name: item.equipmentName,
+              equipmentCode: '',
+              category: '',
+              manufacturer: '',
+              serialNumber: '',
+              installationDate: '',
+              siteId: item.siteId,
+              siteName: item.siteName,
+              customerId: item.customerId,
+              customerName: item.customerName,
+              status: item.status,
+              condition: item.condition,
+            ),
+          );
+          return;
+        }
+        Navigator.pushNamed(
+          context,
+          AppRoutes.officerStartInspection,
+          arguments: item,
+        );
+      },
       borderRadius: BorderRadius.circular(AppSizes.radiusDefault),
       child: Container(
         padding: const EdgeInsets.all(16),
