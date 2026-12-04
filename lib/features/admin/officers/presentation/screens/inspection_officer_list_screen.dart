@@ -111,16 +111,14 @@ class _InspectionOfficerListScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLow,
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         title: 'Inspection Officers',
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add_alt, color: AppColors.primary),
-            tooltip: 'Add Officer',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.adminAddOfficer),
-          ),
-        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: AppColors.primary,
+        onPressed: () =>
+            Navigator.pushNamed(context, AppRoutes.adminAddOfficer),
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
       body: SafeArea(
         child: Column(

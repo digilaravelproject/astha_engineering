@@ -110,36 +110,23 @@ class _SiteListScreenState extends State<SiteListScreen> {
       backgroundColor: AppColors.surfaceContainerLow,
       appBar: widget.isEmbedded
           ? null
-          : CustomAppBar(
+          : const CustomAppBar(
               title: 'Sites',
-              actions: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.add_location_alt_outlined,
-                    color: AppColors.primary,
-                  ),
-                  tooltip: 'Add Site',
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.adminAddSite),
-                ),
-              ],
             ),
-      floatingActionButton: widget.isEmbedded
-          ? BlocBuilder<SiteBloc, SiteState>(
-              buildWhen: (prev, curr) => prev.sites.isEmpty != curr.sites.isEmpty,
-              builder: (context, state) {
-                if (state.sites.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return FloatingActionButton(
-                  backgroundColor: AppColors.primary,
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.adminAddSite),
-                  child: const Icon(Icons.add, color: AppColors.onPrimary),
-                );
-              },
-            )
-          : null,
+      floatingActionButton: BlocBuilder<SiteBloc, SiteState>(
+        buildWhen: (prev, curr) => prev.sites.isEmpty != curr.sites.isEmpty,
+        builder: (context, state) {
+          if (state.sites.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return FloatingActionButton(
+            backgroundColor: AppColors.primary,
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.adminAddSite),
+            child: const Icon(Icons.add, color: AppColors.onPrimary),
+          );
+        },
+      ),
       body: SafeArea(
         child: Column(
           children: [

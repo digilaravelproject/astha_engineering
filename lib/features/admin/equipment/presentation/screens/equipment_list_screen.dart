@@ -157,15 +157,14 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.surfaceContainerLow,
-        appBar: CustomAppBar(
+        appBar: const CustomAppBar(
           title: 'Equipment Inventory',
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.add_box_outlined, color: AppColors.primary),
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRoutes.adminAddEquipment),
-            ),
-          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: AppColors.primary,
+          onPressed: () =>
+              Navigator.pushNamed(context, AppRoutes.adminAddEquipment),
+          child: const Icon(Icons.add, color: AppColors.onPrimary),
         ),
         body: SafeArea(
           child: BlocBuilder<EquipmentBloc, EquipmentState>(
