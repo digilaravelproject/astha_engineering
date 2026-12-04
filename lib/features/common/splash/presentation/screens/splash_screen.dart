@@ -45,18 +45,12 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primary,
-              AppColors.secondary,
-            ],
-          ),
+          color: Colors.white,
         ),
         child: SafeArea(
           child: Center(
@@ -73,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 Text(
                   AppStrings.appName,
                   style: TextStyles.displayLgMobile.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColors.primary,
                     letterSpacing: -0.25,
                   ),
                   textAlign: TextAlign.center,
