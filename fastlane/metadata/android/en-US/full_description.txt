@@ -1,0 +1,7 @@
+Astha Engineering is a complete project and workforce management application designed for engineering teams and administrators.
+
+Key Features:
+- Role-based access for Admins and Engineers
+- Project and task tracking
+- Staff and attendance management
+- Real-time updates and reporting
