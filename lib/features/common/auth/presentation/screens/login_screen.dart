@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astha_engineering/core/constants/app_colors.dart';
+import 'package:astha_engineering/core/constants/app_strings.dart';
 import 'package:astha_engineering/core/services/token_manager.dart';
 import 'package:astha_engineering/core/theme/text_styles.dart';
 import 'package:astha_engineering/core/utils/input_validators.dart';
@@ -249,7 +250,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 20),
 
                       // Sign Up Option for Admin
-                      if (_selectedRole == UserRole.admin) ...[
+                      if (AppStrings.showSignupOption &&
+                          _selectedRole == UserRole.admin) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

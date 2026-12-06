@@ -2,6 +2,7 @@ class AppStrings {
   AppStrings._();
 
   static const String appName = 'Astha Engineering';
+  static const bool showSignupOption = false;
   static const String appTagline = 'Industrial Equipment Inspection & Maintenance Control';
   static const String adminPortal = 'ADMIN PORTAL';
   static const String officerPortal = 'OFFICER PORTAL';
